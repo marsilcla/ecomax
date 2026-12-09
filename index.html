@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-G8JoCLOrMsZvqJbThDvrOSOk2mM6h1R0EfUU+sQWnSI='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-3WB/rCMGr24DphiTuTmxgRpJ5ttqskhUpWnjmfer6go='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -453,7 +453,7 @@ ul.items.selmode li{display:flex;align-items:center;gap:8px}ul.items.selmode li 
 
 // ===== Laia (puesto Captación): ficha de llamadas dentro de Leads =====
 // Solo para el rol 'captacion' (Laia). Carmen (captcom) y el resto siguen con el apartado de siempre.
-const LLAM_SRC='captacion/llamadas.html?v=8',LLAM_STATE={};let LLAM_DIRTY=false,LLAM_ID=null;
+const LLAM_SRC='captacion/llamadas.html?v=9',LLAM_STATE={};let LLAM_DIRTY=false,LLAM_ID=null;
 function llamOn(){return !!me&&!!PEOPLE[me]&&PEOPLE[me].role==='captacion'&&view==='leads';}
 function llamCss(){if(document.getElementById('llamCss'))return;const st=document.createElement('style');st.id='llamCss';st.textContent='.llam-box p.llam-help{margin:4px 0 10px;font-size:.9rem;opacity:.85}.llam-box .row{flex-wrap:wrap;gap:8px}.llam-wrap{margin-top:10px}.llam-wrap iframe{display:block;width:100%;height:calc(100dvh - 150px);min-height:560px;border:1px solid rgba(127,127,127,.35);border-radius:12px;background:#f4f6f8}.llam-bar{display:none}.llam-wrap.llam-full{position:fixed;inset:0;z-index:1000;margin:0;background:var(--bg,#f4f6f8);display:flex;flex-direction:column}.llam-wrap.llam-full .llam-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px}.llam-wrap.llam-full .llam-bar strong{flex:1;min-width:120px;color:var(--ink,#182230)}.llam-wrap.llam-full iframe{flex:1;height:auto;min-height:0;border:0;border-radius:0}.llam-x{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(127,127,127,.45);background:var(--panel,#fff);color:var(--ink,#182230);font:700 20px/1 system-ui,sans-serif;cursor:pointer;margin-left:auto}.llam-new .row{flex-wrap:wrap;gap:8px}.llam-new .llam-req{color:#b42318}';document.head.appendChild(st);}
 function llamFrame(key,titulo,btns){
@@ -483,11 +483,12 @@ function llamMode(d){try{const m=d.defaultView.eval('current');if(m)return m;}ca
 function llamFields(d){return [...d.querySelectorAll('#calls-view input,#calls-view select,#calls-view textarea')].filter(el=>(el.id||el.name)&&!/^(file|button|submit|reset)$/.test(el.type));}
 function llamSnapOf(d){return {mode:llamMode(d),v:llamFields(d).map(el=>[el.id,el.name,el.type,el.type==='checkbox'||el.type==='radio'?(el.type==='radio'?el.value:el.checked):el.value,el.type==='radio'?el.checked:null])};}
 function llamSnap(){const d=llamDoc(),f=llamF();if(!d||!f)return;LLAM_STATE[f.dataset.lead]=llamSnapOf(d);}
-function llamF(){return document.getElementById('llamFrameVer')||document.getElementById('llamFrame');}
+function llamF(){return document.getElementById('llamFrameVer')||document.getElementById('llamFrameCq')||document.getElementById('llamFrame');}
 function llamFire(el){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
 function llamSet(d,id,v){const el=d.getElementById(id);if(el&&v!=null&&v!==''&&!el.value){el.value=v;llamFire(el);}}
 function llamLoad(f){
-  const d=llamDoc();if(!d)return;const w=d.defaultView,id=f.dataset.lead,ver=id.startsWith('ver:'),x=id==='new'?{cliente:{},tipos:[]}:E.find(e=>String(e.id)===(ver?id.slice(4):id));if(!x)return;
+  const d=llamDoc();if(!d)return;const w=d.defaultView,id=f.dataset.lead,cq=id.startsWith('cq:'),ver=id.startsWith('ver:')||cq,x=id==='new'?{cliente:{},tipos:[]}:E.find(e=>String(e.id)===id.replace(/^(ver|cq):/,''));if(!x)return;
+  if(cq)llamCqCss(d);
   const go=m=>{try{if(typeof w.activate==='function')w.activate(m);else{const b=d.querySelector('[data-mode="'+m+'"]');if(b)b.click();}}catch(e){}};
   const s=LLAM_STATE[id]||(ver&&x.llamada&&x.llamada.estado)||null;
   if(s){
@@ -504,7 +505,7 @@ function llamLoad(f){
     LLAM_DIRTY=false;
   }
   const nav=d.querySelector('#calls-view .ecomax-controls-row')||d.querySelector('.quick-nav');
-  if(nav&&!d.getElementById('llamSaveBtn')){const b=d.createElement('button');b.type='button';b.id='llamSaveBtn';b.textContent=id==='new'?'💾 Guardar lead':ver?'💾 Guardar cambios':'💾 Guardar en el lead';b.style.cssText='background:#185abc;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer';b.addEventListener('click',()=>llamGuardar());nav.appendChild(b);}
+  if(nav&&!cq&&!d.getElementById('llamSaveBtn')){const b=d.createElement('button');b.type='button';b.id='llamSaveBtn';b.textContent=id==='new'?'💾 Guardar lead':ver?'💾 Guardar cambios':'💾 Guardar en el lead';b.style.cssText='background:#185abc;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer';b.addEventListener('click',()=>llamGuardar());nav.appendChild(b);}
   const mark=()=>{LLAM_DIRTY=true;clearTimeout(llamLoad._t);llamLoad._t=setTimeout(llamSnap,250);};
   d.addEventListener('input',mark,true);d.addEventListener('change',mark,true);
   d.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-mode],.lang-btn'))setTimeout(llamSnap,50);},true);
@@ -594,7 +595,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(a==='cierraVer'){llamCierraVer();return;}
   if(a==='guardar')llamGuardar();else if(a==='nuevo')llamNuevo();else if(a==='descartar')llamDescartar();
   else if(a==='full'){const w=document.getElementById('llamWrap');if(!w)return;const on=w.classList.toggle('llam-full');document.body.style.overflow=on?'hidden':'';}});
-document.addEventListener('load',e=>{if(e.target&&(e.target.id==='llamFrame'||e.target.id==='llamFrameVer'))llamLoad(e.target);},true);
+document.addEventListener('load',e=>{if(e.target&&/^llamFrame(Ver|Cq)?$/.test(e.target.id))llamLoad(e.target);},true);
 {const _oc=ocupado;ocupado=function(){return _oc()||(LLAM_DIRTY&&!!llamF());};}
 window.addEventListener('beforeunload',e=>{if(LLAM_DIRTY&&llamF()){e.preventDefault();e.returnValue='';}});
 
@@ -668,7 +669,7 @@ function llamFichaSec(x){
   return '<div class="sec"><h4>📞 Ficha de llamada de captación</h4><p class="hint" style="margin:0 0 6px">Lo que recogió '+esc(first(L.who))+' al llamar al cliente ('+esc(L.w)+').</p>'+(L.estado&&!(llamOn()&&x.stage!=='lead')?'<p style="margin:0 0 10px"><button type="button" class="btn primary sm" data-llam="ver" data-id="'+x.id+'">📋 Abrir la ficha de llamada (mismo formato que Laia)</button></p>':'')+'<dl class="kv">'+L.datos.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl></div>';
 }
 {const _tr2=tabRes;tabRes=function(x){let h=_tr2.apply(this,arguments);try{const sec=llamFichaSec(x);if(!sec)return h;const c0=h.indexOf('<div class="sec"><h4>Lo que contó el cliente a captación</h4>');if(c0>=0){const c1=h.indexOf('<div class="sec"',c0+10);if(c1>0)h=h.slice(0,c0)+h.slice(c1);}const a='<div class="sec"><h4>Qué quiere</h4>',i=h.indexOf(a);if(i<0)return sec+h;const j=h.indexOf('</dl></div>',i);return j<0?sec+h:h.slice(0,j+11)+sec+h.slice(j+11);}catch(e){return h;}};}
-{const _bf=bindFicha;bindFicha=function(){const r=_bf.apply(this,arguments);try{const x=E.find(e=>e.id===sel),pre=x&&x.llamada&&x.llamada.pre;if(pre){
+{const _bf=bindFicha;bindFicha=function(){const r=_bf.apply(this,arguments);try{llamCqInsert();}catch(e){}try{const x=E.find(e=>e.id===sel),pre=x&&x.llamada&&x.llamada.pre;if(pre){
   const set=(id,v)=>{const el=document.getElementById(id);if(!el||!v)return;if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===v||o.text===v)){el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));}}else if(!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}};
   if(pre.tipo==='aero'&&!(x.tipos||[]).includes('aero')){const a=document.getElementById('tAe'),f=document.getElementById('tFv');if(a&&f){a.checked=true;f.checked=false;a.dispatchEvent(new Event('change',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}));}}
   ['fvInst','fvCub','fvAg','aeM','aePl','aeP','aeComb','aeEm','aeRM'].forEach(k=>set(k,pre[k]));
@@ -699,6 +700,30 @@ function llamGuardaVer(){
 function llamVerBox(x){llamCss();const btns='<button type="button" class="btn primary" data-llam="guardar">💾 Guardar cambios</button>';
   return '<div class="action llam-box"><h3>📋 Tu ficha de llamada</h3><p class="llam-help">Es lo que guardaste al llamar. Puedes corregirlo o completarlo y pulsar «Guardar cambios»; el comercial lo verá actualizado.</p><div class="row">'+btns+'<button type="button" class="btn ghost sm" data-llam="full">⤢ Pantalla completa</button></div>'+llamFrame('ver:'+x.id,x.cliente&&x.cliente.nombre,btns)+'</div>';}
 {const _ab0=actionBox0;actionBox0=function(x){const h=_ab0.apply(this,arguments);try{if(llamOn()&&x&&x.stage!=='lead'&&x.llamada&&x.llamada.estado)return h+llamVerBox(x);}catch(e){}return h;};}
+
+// ----- Cuestionario de la llamada dentro de «Rellenar ficha de visita» (comerciales) -----
+function llamCqCss(d){if(d.getElementById('llamCqCss'))return;const st=d.createElement('style');st.id='llamCqCss';
+  st.textContent='#ecomax-main-nav,#calls-view header,.ecomax-controls-row,.language-switch,#reset,.reset-top-button,.eco-summary-toolbar,.global-greeting,.ecomax-controls-spacer,.quick-nav,.caller-picker,#summary_card,#confirmation_card,.desk-col-left,.desk-col-right,.callback-card,#top-callback-trigger,.mode-switch [data-mode=noresponde],.mode-switch [data-mode=notas],#calls-view>p.note,#calls-view>.note,.eco-x,.eco-drag{display:none!important}body{padding-top:8px!important}form.ecomax-desk{display:block!important}form.ecomax-desk .desk-col-middle{width:auto!important;max-width:none!important}#calls-view{max-width:none!important}';
+  d.head.appendChild(st);}
+function llamCqInsert(){
+  const fm=document.getElementById('fFicha');if(!fm||document.getElementById('llamFrameCq'))return;
+  const x=E.find(e=>e.id===sel);const key=x?x.id:'0';llamCss();
+  fm.insertAdjacentHTML('beforebegin','<div id="llamCqFs" class="sec" style="margin:0 0 16px"><h4>📋 Cuestionario del cliente</h4><p class="hint" style="margin:0 0 8px">'+(x&&x.llamada&&x.llamada.estado?'Ya viene con lo que recogió '+esc(first(x.llamada.who))+' al llamar. Revísalo y complétalo con el cliente.':'Rellénalo con el cliente.')+' Se guarda al guardar la ficha.</p><iframe id="llamFrameCq" title="Cuestionario del cliente" src="'+LLAM_SRC+'" data-lead="cq:'+key+'" style="display:block;width:100%;height:75vh;min-height:480px;border:1px solid rgba(127,127,127,.35);border-radius:12px;background:#f4f6f8"></iframe></div>');
+}
+document.addEventListener('submit',e=>{
+  if(!e.target||e.target.id!=='fFicha')return;
+  try{const f=document.getElementById('llamFrameCq'),d=f&&f.contentDocument;if(!d||!d.getElementById('calls-view'))return;
+    const m=llamMode(d),ex=llamExtrae(d,m),est=llamSnapOf(d),k0=f.dataset.lead.slice(3);
+    const ap=x=>{if(!x)return;
+      if(!x.llamada)x.llamada={'w':now(),'who':me,'modo':m,'resumen':''};
+      x.llamada.estado=est;if(ex.datos&&ex.datos.length)x.llamada.datos=ex.datos;
+      x.llamada.pre=Object.assign({},x.llamada.pre,ex.pre);if(Object.keys(ex.cap).length)x.cap=Object.assign({},x.cap,ex.cap);
+      x.llamada.editada={'w':now(),'who':me};save();};
+    const x0=E.find(e2=>String(e2.id)===k0);
+    if(x0)ap(x0);else{const n=E.length;setTimeout(()=>{if(E.length>n)ap(E.find(e2=>e2.id===sel));},0);}
+    delete LLAM_STATE[f.dataset.lead];
+  }catch(err){}
+},true);
 </script>
 
 </body>
