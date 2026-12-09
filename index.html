@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-6E4Qz+qp4saGyvaiaCRrRQczrm+xATyBMpEI3ELdyMw='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-l3MC7YklGBj/RRpz59MxsYQMD5bht4xmV3S2SykBckQ='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -453,26 +453,39 @@ ul.items.selmode li{display:flex;align-items:center;gap:8px}ul.items.selmode li 
 
 // ===== Laia (puesto Captación): ficha de llamadas dentro de Leads =====
 // Solo para el rol 'captacion' (Laia). Carmen (captcom) y el resto siguen con el apartado de siempre.
-const LLAM_SRC='captacion/llamadas.html?v=3',LLAM_STATE={};let LLAM_DIRTY=false,LLAM_ID=null;
+const LLAM_SRC='captacion/llamadas.html?v=4',LLAM_STATE={};let LLAM_DIRTY=false,LLAM_ID=null;
 function llamOn(){return !!me&&!!PEOPLE[me]&&PEOPLE[me].role==='captacion'&&view==='leads';}
+function llamCss(){if(document.getElementById('llamCss'))return;const st=document.createElement('style');st.id='llamCss';st.textContent='.llam-box p.llam-help{margin:4px 0 10px;font-size:.9rem;opacity:.85}.llam-box .row{flex-wrap:wrap;gap:8px}.llam-wrap{margin-top:10px}.llam-wrap iframe{display:block;width:100%;height:calc(100dvh - 150px);min-height:560px;border:1px solid rgba(127,127,127,.35);border-radius:12px;background:#f4f6f8}.llam-bar{display:none}.llam-wrap.llam-full{position:fixed;inset:0;z-index:1000;margin:0;background:var(--bg,#f4f6f8);display:flex;flex-direction:column}.llam-wrap.llam-full .llam-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px}.llam-wrap.llam-full .llam-bar strong{flex:1;min-width:120px;color:var(--ink,#182230)}.llam-wrap.llam-full iframe{flex:1;height:auto;min-height:0;border:0;border-radius:0}.llam-x{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(127,127,127,.45);background:var(--panel,#fff);color:var(--ink,#182230);font:700 20px/1 system-ui,sans-serif;cursor:pointer;margin-left:auto}.llam-new .row{flex-wrap:wrap;gap:8px}.llam-new .llam-req{color:#b42318}';document.head.appendChild(st);}
+function llamFrame(key,titulo,btns){
+  return '<div class="llam-wrap" id="llamWrap"><div class="llam-bar"><strong>'+esc(titulo||'')+'</strong>'+btns+'<button type="button" class="llam-x" data-llam="full" title="Cerrar" aria-label="Cerrar pantalla completa">✕</button></div>'
+   +'<iframe id="llamFrame" title="Ficha de llamadas" src="'+LLAM_SRC+'" data-lead="'+key+'"></iframe></div>';
+}
 function llamBox(x){
-  LLAM_ID=x.id;
-  if(!document.getElementById('llamCss')){const st=document.createElement('style');st.id='llamCss';st.textContent='.llam-box p.llam-help{margin:4px 0 10px;font-size:.9rem;opacity:.85}.llam-box .row{flex-wrap:wrap;gap:8px}.llam-wrap{margin-top:10px}.llam-wrap iframe{display:block;width:100%;height:calc(100dvh - 150px);min-height:560px;border:1px solid rgba(127,127,127,.35);border-radius:12px;background:#f4f6f8}.llam-bar{display:none}.llam-wrap.llam-full{position:fixed;inset:0;z-index:1000;margin:0;background:var(--bg,#f4f6f8);display:flex;flex-direction:column}.llam-wrap.llam-full .llam-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px}.llam-wrap.llam-full .llam-bar strong{flex:1;min-width:120px;color:var(--ink,#182230)}.llam-wrap.llam-full iframe{flex:1;height:auto;min-height:0;border:0;border-radius:0}';document.head.appendChild(st);}
+  LLAM_ID=x.id;llamCss();
   const tel=String(x.cliente&&x.cliente.tel||'').replace(/[^0-9+]/g,'');
   const btns='<button type="button" class="btn primary" data-llam="guardar">💾 Guardar en el lead</button><button type="button" class="btn ghost" data-llam="descartar">Descartar lead</button>';
   return '<div class="action llam-box"><h3>📞 Ficha de llamada</h3><p class="llam-help">Rellena la ficha mientras hablas con el cliente. Al terminar pulsa «Guardar en el lead»: el resumen queda guardado en este lead y, si eliges técnico, fecha y hora de visita, la visita se agenda con ese comercial (le llega el aviso).</p>'
    +'<div class="row">'+(tel?'<a class="btn sm" href="tel:'+esc(tel)+'">📞 Llamar '+esc(x.cliente.tel)+'</a>':'')+btns+'<button type="button" class="btn ghost sm" data-llam="full">⤢ Pantalla completa</button></div>'
-   +'<div class="llam-wrap" id="llamWrap"><div class="llam-bar"><strong>'+esc(x.cliente&&x.cliente.nombre||'')+'</strong>'+btns+'<button type="button" class="btn ghost sm" data-llam="full">✕ Cerrar pantalla completa</button></div>'
-   +'<iframe id="llamFrame" title="Ficha de llamadas" src="'+LLAM_SRC+'" data-lead="'+x.id+'"></iframe></div></div>';
+   +llamFrame(x.id,x.cliente&&x.cliente.nombre,btns)+'</div>';
 }
+function llamNewForm(){
+  llamCss();const btns='<button type="button" class="btn sun" data-llam="nuevo">💾 Guardar lead</button>';
+  return '<button class="btn ghost sm back" data-act="back">← Volver</button><div class="d-head"><h1>Nuevo lead</h1></div><p class="d-meta">Rellena el teléfono y el origen aquí, y el resto en la ficha de llamada (nombre, dirección, población…). Al guardar, el lead se crea y, si eliges técnico, fecha y hora, la visita queda agendada.</p>'
+   +'<div class="action llam-box llam-new"><div class="row"><label class="fl">Teléfono *<input type="tel" id="llamTel"></label><label class="fl">Email<input type="email" id="llamMail"></label></div>'
+   +'<div class="row"><label class="fl">Origen<select id="llamOr">'+["Formulario web","Teléfono",'WhatsApp',"Recomendación","Feria",'Redes sociales'].map(o=>'<option>'+o+'</option>').join('')+'</select></label><label class="fl">Comarca<input type="text" id="llamCom"></label></div>'
+   +'<div class="row">'+btns+'<button type="button" class="btn ghost sm" data-llam="full">⤢ Pantalla completa</button></div>'
+   +llamFrame('new','Nuevo lead',btns)+'</div>';
+}
+function llamEsCapt(){return !!me&&!!PEOPLE[me]&&PEOPLE[me].role==='captacion';}
+{const _lf=leadForm,_bl=bindLead;leadForm=function(){return llamEsCapt()?llamNewForm():_lf.apply(this,arguments);};bindLead=function(){if(llamEsCapt())return;return _bl.apply(this,arguments);};}
 function llamDoc(){const f=document.getElementById('llamFrame');try{return f&&f.contentDocument&&f.contentDocument.getElementById('calls-view')?f.contentDocument:null;}catch(e){return null;}}
 function llamMode(d){try{const m=d.defaultView.eval('current');if(m)return m;}catch(e){}for(const m of ['solar','aero','rechazo','noresponde']){const p=d.getElementById(m+'_panel');if(p&&!p.hidden)return m;}return 'solar';}
 function llamFields(d){return [...d.querySelectorAll('#calls-view input,#calls-view select,#calls-view textarea')].filter(el=>(el.id||el.name)&&!/^(file|button|submit|reset)$/.test(el.type));}
-function llamSnap(){const d=llamDoc(),f=document.getElementById('llamFrame');if(!d||!f)return;const id=+f.dataset.lead;LLAM_STATE[id]={mode:llamMode(d),v:llamFields(d).map(el=>[el.id,el.name,el.type,el.type==='checkbox'||el.type==='radio'?(el.type==='radio'?el.value:el.checked):el.value,el.type==='radio'?el.checked:null])};}
+function llamSnap(){const d=llamDoc(),f=document.getElementById('llamFrame');if(!d||!f)return;const id=f.dataset.lead;LLAM_STATE[id]={mode:llamMode(d),v:llamFields(d).map(el=>[el.id,el.name,el.type,el.type==='checkbox'||el.type==='radio'?(el.type==='radio'?el.value:el.checked):el.value,el.type==='radio'?el.checked:null])};}
 function llamFire(el){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
 function llamSet(d,id,v){const el=d.getElementById(id);if(el&&v!=null&&v!==''&&!el.value){el.value=v;llamFire(el);}}
 function llamLoad(f){
-  const d=llamDoc();if(!d)return;const w=d.defaultView,id=+f.dataset.lead,x=E.find(e=>e.id===id);if(!x)return;
+  const d=llamDoc();if(!d)return;const w=d.defaultView,id=f.dataset.lead,x=id==='new'?{cliente:{},tipos:[]}:E.find(e=>String(e.id)===id);if(!x)return;
   const go=m=>{try{if(typeof w.activate==='function')w.activate(m);else{const b=d.querySelector('[data-mode="'+m+'"]');if(b)b.click();}}catch(e){}};
   const s=LLAM_STATE[id];
   if(s){
@@ -489,53 +502,79 @@ function llamLoad(f){
     LLAM_DIRTY=false;
   }
   const nav=d.querySelector('#calls-view .ecomax-controls-row')||d.querySelector('.quick-nav');
-  if(nav&&!d.getElementById('llamSaveBtn')){const b=d.createElement('button');b.type='button';b.id='llamSaveBtn';b.textContent='💾 Guardar en el lead';b.style.cssText='background:#185abc;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer';b.addEventListener('click',()=>llamGuardar());nav.appendChild(b);}
+  if(nav&&!d.getElementById('llamSaveBtn')){const b=d.createElement('button');b.type='button';b.id='llamSaveBtn';b.textContent=id==='new'?'💾 Guardar lead':'💾 Guardar en el lead';b.style.cssText='background:#185abc;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer';b.addEventListener('click',()=>llamGuardar());nav.appendChild(b);}
   const mark=()=>{LLAM_DIRTY=true;clearTimeout(llamLoad._t);llamLoad._t=setTimeout(llamSnap,250);};
   d.addEventListener('input',mark,true);d.addEventListener('change',mark,true);
   d.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-mode],.lang-btn'))setTimeout(llamSnap,50);},true);
 }
 function llamNorm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\./g,' ').replace(/\s+/g,' ').trim();}
 function llamComercial(t){const n=llamNorm(t);if(!n)return null;const L=COMS();return L.find(i=>llamNorm(PEOPLE[i].name)===n)||L.find(i=>llamNorm(PEOPLE[i].name).startsWith(n+' '))||L.find(i=>llamNorm(PEOPLE[i].name).split(' ')[0]===n.split(' ')[0])||null;}
-function llamGuardar(){
-  const d=llamDoc(),f=document.getElementById('llamFrame');if(!d||!f){toast('La ficha de llamada aún se está cargando.');return;}
-  const x=E.find(e=>e.id===+f.dataset.lead);if(!x){toast('No encuentro este lead.');return;}
-  if(x.stage!=='lead'){toast('Este lead ya no está pendiente de llamada.');return;}
+function llamLee(d,x){
   const w=d.defaultView,m=llamMode(d),$=i=>d.getElementById(i),val=i=>($(i)&&$(i).value||'').trim(),chk=i=>!!($(i)&&$(i).checked);
   try{w.update&&w.update();}catch(e){}
   let res=($('preview')&&$('preview').textContent||'').trim();if(!res){try{res=String(w.summary());}catch(e){}}
-  let tipo='Habla con cliente',ag=null;
-  if(m==='noresponde'){const r=val('noresponde_resultado');if(!r){alert('Elige el resultado de la llamada (No contesta, Buzón…) antes de guardar.');return;}tipo={'NC':'No contesta','NC ENVÍO WHATSAPP':'WhatsApp enviado','BUZÓN':'Buzón'}[r]||(($('noresponde_resultado').selectedOptions[0]||{}).textContent||r);}
-  else if(m==='rechazo'){tipo='Rechaza visita';}
+  const o={m,res,tipo:'Habla con cliente',ag:null,dir:'',pob:'',cp:'',nombre:''};
+  const qm=m==='rechazo'?(val('rechazo_tipo')==='aero'?'aero':'solar'):m;
+  if(qm==='solar'||qm==='aero'){o.dir=val(qm+'_direccion');o.pob=val(qm+'_poblacion');o.cp=val(qm+'_codigo_postal');o.nombre=val(qm+'_cliente');}
+  o.aero=qm==='aero';
+  if(m==='noresponde'){const r=val('noresponde_resultado');if(!r){alert('Elige el resultado de la llamada (No contesta, Buzón…) antes de guardar.');return null;}o.tipo={'NC':'No contesta','NC ENVÍO WHATSAPP':'WhatsApp enviado','BUZÓN':'Buzón'}[r]||(($('noresponde_resultado').selectedOptions[0]||{}).textContent||r);}
+  else if(m==='rechazo'){o.tipo='Rechaza visita';}
   else if(m==='solar'||m==='aero'){
     const rech=chk(m+'_rechaza_visita'),inv=chk(m+'_inviable'),cb=chk(m+'_callback_toggle')||chk(m+'_agendar_toggle');
-    tipo=rech?'Rechaza visita':inv?'Proyecto inviable':cb?'Volver a llamar':'Habla con cliente';
+    o.tipo=rech?'Rechaza visita':inv?'Proyecto inviable':cb?'Volver a llamar':'Habla con cliente';
     const tr=d.querySelector('input[name="'+m+'_tecnico"]:checked'),tec=tr?tr.value:'',fe=val(m+'_fecha'),ho=val(m+'_hora');
-    const dir=val(m+'_direccion'),pob=val(m+'_poblacion'),cp=val(m+'_codigo_postal');
     if(!rech&&!inv&&!cb&&tec&&!/pendiente/i.test(tec)){
       const cid=llamComercial(tec);
-      if(!cid){if(!confirm('No encuentro a «'+tec+'» entre los comerciales de la app, así que no puedo agendar la visita.\n\n¿Guardar solo la llamada en el lead?'))return;}
-      else if(!fe||!ho){if(!confirm('Para agendar la visita con '+first(cid)+' falta '+(!fe&&!ho?'la fecha y la hora':!fe?'la fecha':'la hora')+'.\n\n¿Guardar solo la llamada, sin agendar?'))return;}
-      else if(!(dir||(x.cliente&&x.cliente.calle))){alert('Falta la dirección del cliente para la visita. Escríbela en «Dirección del cliente y visita».');return;}
-      else ag={cid,fe,ho,dir:dir||x.cliente.calle};
+      if(!cid){if(!confirm('No encuentro a «'+tec+'» entre los comerciales de la app, así que no puedo agendar la visita.\n\n¿Guardar sin agendar la visita?'))return null;}
+      else if(!fe||!ho){if(!confirm('Para agendar la visita con '+first(cid)+' falta '+(!fe&&!ho?'la fecha y la hora':!fe?'la fecha':'la hora')+'.\n\n¿Guardar sin agendar la visita?'))return null;}
+      else if(!(o.dir||(x&&x.cliente&&x.cliente.calle))){alert('Falta la dirección del cliente para la visita. Escríbela en «Dirección del cliente y visita».');return null;}
+      else o.ag={cid,fe,ho,dir:o.dir||x.cliente.calle};
     }
-    if(dir)x.cliente.calle=dir;if(pob)x.cliente.pueblo=pob;if(cp)x.cliente.cp=cp;
   }
+  return o;
+}
+function llamAplica(x,o){
+  if(o.dir)x.cliente.calle=o.dir;if(o.pob)x.cliente.pueblo=o.pob;if(o.cp)x.cliente.cp=o.cp;
   if(!Array.isArray(x.seg))x.seg=[];
-  x.seg.push({'w':now(),'who':me,'t':tipo,'n':res});
-  x.llamada={'w':now(),'who':me,'modo':m,'resumen':res};
-  let msg='Llamada guardada en el lead: '+tipo+'.';
-  if(ag){x.cliente.calle=ag.dir;x.comercial=ag.cid;x.visita={'fecha':ag.fe,'hora':ag.ho,'km':null};x.stage='visita';log(x,'Visita agendada con '+first(ag.cid)+' · '+fDate(ag.fe)+' '+ag.ho);msg='Llamada guardada y visita agendada. '+first(ag.cid)+' la tiene en su agenda y recibe aviso.';}
-  delete LLAM_STATE[x.id];LLAM_DIRTY=false;llamCierraFull();toast(msg);render();
+  x.seg.push({'w':now(),'who':me,'t':o.tipo,'n':o.res});
+  x.llamada={'w':now(),'who':me,'modo':o.m,'resumen':o.res};
+  if(o.ag){x.cliente.calle=o.ag.dir;x.comercial=o.ag.cid;x.visita={'fecha':o.ag.fe,'hora':o.ag.ho,'km':null};x.stage='visita';log(x,'Visita agendada con '+first(o.ag.cid)+' · '+fDate(o.ag.fe)+' '+o.ag.ho);return 'visita agendada. '+first(o.ag.cid)+' la tiene en su agenda y recibe aviso.';}
+  return o.tipo+'.';
+}
+function llamGuardar(){
+  const d=llamDoc(),f=document.getElementById('llamFrame');if(!d||!f){toast('La ficha de llamada aún se está cargando.');return;}
+  if(f.dataset.lead==='new'){llamNuevo();return;}
+  const x=E.find(e=>String(e.id)===f.dataset.lead);if(!x){toast('No encuentro este lead.');return;}
+  if(x.stage!=='lead'){toast('Este lead ya no está pendiente de llamada.');return;}
+  const o=llamLee(d,x);if(!o)return;
+  const r=llamAplica(x,o);
+  delete LLAM_STATE[String(x.id)];LLAM_DIRTY=false;llamCierraFull();toast('Llamada guardada en el lead: '+r);render();
+}
+function llamNuevo(){
+  const d=llamDoc();if(!d){toast('La ficha de llamada aún se está cargando.');return;}
+  const v=i=>(document.getElementById(i)&&document.getElementById(i).value||'').trim();
+  const tel=v('llamTel');
+  const qm=(()=>{const m=llamMode(d);return m==='rechazo'?(d.getElementById('rechazo_tipo').value==='aero'?'aero':'solar'):m==='noresponde'?null:m;})();
+  const g=i=>(d.getElementById(i)&&d.getElementById(i).value||'').trim();
+  const nombre=qm?g(qm+'_cliente'):(g('solar_cliente')||g('aero_cliente')),pob=qm?g(qm+'_poblacion'):(g('solar_poblacion')||g('aero_poblacion'));
+  const falta=[!nombre&&'el nombre del cliente (en la ficha)',!tel&&'el teléfono (arriba)',!pob&&'la población (en la ficha, «Dirección del cliente y visita»)'].filter(Boolean);
+  if(falta.length){llamCierraFull();alert('Para crear el lead falta '+falta.join(', ')+'.');return;}
+  const o=llamLee(d,null);if(!o)return;
+  const ae=qm?qm==='aero':false;
+  const x={'id':nextId('exp'),'capt':me,'stage':'lead','origen':v('llamOr'),'cap':{},'comercial':null,'tipos':ae?['aero']:['fv'],'interes':ae?'aerotermia':'Placas','cliente':{'nombre':nombre,'tel':tel,'email':v('llamMail'),'calle':qm?g(qm+'_direccion'):'','pueblo':pob,'comarca':v('llamCom')},'seg':[],'fotos':[],'log':[]};
+  log(x,'Lead registrado ('+x.origen+')');
+  const r=llamAplica(x,o);
+  E.push(x);delete LLAM_STATE['new'];LLAM_DIRTY=false;llamCierraFull();sel=x.id;mode='view';filt='pend';toast('Lead guardado: '+r);render(true);
 }
 function llamDescartar(){
-  const f=document.getElementById('llamFrame'),x=f&&E.find(e=>e.id===+f.dataset.lead);if(!x||x.stage!=='lead')return;
+  const f=document.getElementById('llamFrame'),x=f&&E.find(e=>String(e.id)===f.dataset.lead);if(!x||x.stage!=='lead')return;
   if(!confirm('¿Descartar el lead de '+(x.cliente&&x.cliente.nombre||'este cliente')+'?'))return;
   const d=llamDoc();let res='';if(d){const p=d.getElementById('preview');res=(p&&p.textContent||'').trim();}
-  x.stage='descartado';log(x,'Lead descartado',res);delete LLAM_STATE[x.id];LLAM_DIRTY=false;llamCierraFull();toast('Lead descartado.');render();
+  x.stage='descartado';log(x,'Lead descartado',res);delete LLAM_STATE[String(x.id)];LLAM_DIRTY=false;llamCierraFull();toast('Lead descartado.');render();
 }
 function llamCierraFull(){const w=document.getElementById('llamWrap');if(w)w.classList.remove('llam-full');document.body.style.overflow='';}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-llam]');if(!b)return;const a=b.dataset.llam;
-  if(a==='guardar')llamGuardar();else if(a==='descartar')llamDescartar();
+  if(a==='guardar')llamGuardar();else if(a==='nuevo')llamNuevo();else if(a==='descartar')llamDescartar();
   else if(a==='full'){const w=document.getElementById('llamWrap');if(!w)return;const on=w.classList.toggle('llam-full');document.body.style.overflow=on?'hidden':'';}});
 document.addEventListener('load',e=>{if(e.target&&e.target.id==='llamFrame')llamLoad(e.target);},true);
 {const _oc=ocupado;ocupado=function(){return _oc()||(LLAM_DIRTY&&!!document.getElementById('llamFrame'));};}

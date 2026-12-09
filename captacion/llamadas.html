@@ -2146,4 +2146,24 @@ refresh();
  let initial='afternoon';try{initial=localStorage.getItem('ecomax_global_greeting')||greetingConfirm?.value||'afternoon'}catch(e){}
  choose(initial);redraw();
 })();
-</script></body></html>
+</script><style id="eco-x-style">
+.eco-x{position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0!important;border:1px solid #cfd8e1!important;border-radius:50%!important;background:#fff!important;color:#182230!important;font:700 20px/1 system-ui,sans-serif!important;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;box-shadow:0 1px 4px #0002}
+.eco-x:hover{background:#fdecea!important;color:#9b2720!important}
+#summary_card:not(.eco-summary-collapsed){padding-top:50px!important}
+.callback-card>.eco-x{display:none}
+.ecomax-desk .callback-card.callback-open{padding-top:50px!important}
+.ecomax-desk .callback-card.callback-open>.eco-x{display:flex}
+</style>
+<script>
+(function(){
+ function x(card,close,label){if(!card||card.querySelector(':scope>.eco-x'))return;const b=document.createElement('button');b.type='button';b.className='eco-x';b.textContent='✕';b.title=label;b.setAttribute('aria-label',label);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();close();});card.appendChild(b);}
+ function init(){
+  const sc=document.getElementById('summary_card');
+  x(sc,()=>{if(sc&&!sc.classList.contains('eco-summary-collapsed'))document.getElementById('eco-summary-toggle')?.click();},'Cerrar');
+  document.querySelectorAll('.callback-card').forEach(c=>x(c,()=>c.classList.remove('callback-open'),'Cerrar'));
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ window.addEventListener('load',init);
+})();
+</script>
+</body></html>
