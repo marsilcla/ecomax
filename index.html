@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-l3MC7YklGBj/RRpz59MxsYQMD5bht4xmV3S2SykBckQ='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-8/UcY5OnP9YEx3b0Jg4WYbKXoKvxYORAskkHEvIlclw='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -453,7 +453,7 @@ ul.items.selmode li{display:flex;align-items:center;gap:8px}ul.items.selmode li 
 
 // ===== Laia (puesto Captación): ficha de llamadas dentro de Leads =====
 // Solo para el rol 'captacion' (Laia). Carmen (captcom) y el resto siguen con el apartado de siempre.
-const LLAM_SRC='captacion/llamadas.html?v=4',LLAM_STATE={};let LLAM_DIRTY=false,LLAM_ID=null;
+const LLAM_SRC='captacion/llamadas.html?v=5',LLAM_STATE={};let LLAM_DIRTY=false,LLAM_ID=null;
 function llamOn(){return !!me&&!!PEOPLE[me]&&PEOPLE[me].role==='captacion'&&view==='leads';}
 function llamCss(){if(document.getElementById('llamCss'))return;const st=document.createElement('style');st.id='llamCss';st.textContent='.llam-box p.llam-help{margin:4px 0 10px;font-size:.9rem;opacity:.85}.llam-box .row{flex-wrap:wrap;gap:8px}.llam-wrap{margin-top:10px}.llam-wrap iframe{display:block;width:100%;height:calc(100dvh - 150px);min-height:560px;border:1px solid rgba(127,127,127,.35);border-radius:12px;background:#f4f6f8}.llam-bar{display:none}.llam-wrap.llam-full{position:fixed;inset:0;z-index:1000;margin:0;background:var(--bg,#f4f6f8);display:flex;flex-direction:column}.llam-wrap.llam-full .llam-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px}.llam-wrap.llam-full .llam-bar strong{flex:1;min-width:120px;color:var(--ink,#182230)}.llam-wrap.llam-full iframe{flex:1;height:auto;min-height:0;border:0;border-radius:0}.llam-x{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(127,127,127,.45);background:var(--panel,#fff);color:var(--ink,#182230);font:700 20px/1 system-ui,sans-serif;cursor:pointer;margin-left:auto}.llam-new .row{flex-wrap:wrap;gap:8px}.llam-new .llam-req{color:#b42318}';document.head.appendChild(st);}
 function llamFrame(key,titulo,btns){
@@ -465,7 +465,7 @@ function llamBox(x){
   const tel=String(x.cliente&&x.cliente.tel||'').replace(/[^0-9+]/g,'');
   const btns='<button type="button" class="btn primary" data-llam="guardar">💾 Guardar en el lead</button><button type="button" class="btn ghost" data-llam="descartar">Descartar lead</button>';
   return '<div class="action llam-box"><h3>📞 Ficha de llamada</h3><p class="llam-help">Rellena la ficha mientras hablas con el cliente. Al terminar pulsa «Guardar en el lead»: el resumen queda guardado en este lead y, si eliges técnico, fecha y hora de visita, la visita se agenda con ese comercial (le llega el aviso).</p>'
-   +'<div class="row">'+(tel?'<a class="btn sm" href="tel:'+esc(tel)+'">📞 Llamar '+esc(x.cliente.tel)+'</a>':'')+btns+'<button type="button" class="btn ghost sm" data-llam="full">⤢ Pantalla completa</button></div>'
+   +llamAlertaHtml(x)+'<div class="row">'+(tel?'<a class="btn sm" href="tel:'+esc(tel)+'">📞 Llamar '+esc(x.cliente.tel)+'</a>':'')+btns+'<button type="button" class="btn ghost sm" data-llam="full">⤢ Pantalla completa</button></div>'
    +llamFrame(x.id,x.cliente&&x.cliente.nombre,btns)+'</div>';
 }
 function llamNewForm(){
@@ -522,6 +522,7 @@ function llamLee(d,x){
   else if(m==='solar'||m==='aero'){
     const rech=chk(m+'_rechaza_visita'),inv=chk(m+'_inviable'),cb=chk(m+'_callback_toggle')||chk(m+'_agendar_toggle');
     o.tipo=rech?'Rechaza visita':inv?'Proyecto inviable':cb?'Volver a llamar':'Habla con cliente';
+    if(cb){const cd=val(m+'_callback_date'),ct=val(m+'_callback_time');if(cd&&ct)o.alerta=llamNuevaAlerta({date:cd,time:ct,note:val(m+'_callback_note'),agendar:chk(m+'_agendar_toggle')});}
     const tr=d.querySelector('input[name="'+m+'_tecnico"]:checked'),tec=tr?tr.value:'',fe=val(m+'_fecha'),ho=val(m+'_hora');
     if(!rech&&!inv&&!cb&&tec&&!/pendiente/i.test(tec)){
       const cid=llamComercial(tec);
@@ -538,6 +539,8 @@ function llamAplica(x,o){
   if(!Array.isArray(x.seg))x.seg=[];
   x.seg.push({'w':now(),'who':me,'t':o.tipo,'n':o.res});
   x.llamada={'w':now(),'who':me,'modo':o.m,'resumen':o.res};
+  if(x.alerta&&!x.alerta.hecha&&!o.alerta){x.alerta.hecha=true;x.alerta.cerrada=now();}
+  if(o.alerta)x.alerta=o.alerta;
   if(o.ag){x.cliente.calle=o.ag.dir;x.comercial=o.ag.cid;x.visita={'fecha':o.ag.fe,'hora':o.ag.ho,'km':null};x.stage='visita';log(x,'Visita agendada con '+first(o.ag.cid)+' · '+fDate(o.ag.fe)+' '+o.ag.ho);return 'visita agendada. '+first(o.ag.cid)+' la tiene en su agenda y recibe aviso.';}
   return o.tipo+'.';
 }
@@ -564,21 +567,66 @@ function llamNuevo(){
   const x={'id':nextId('exp'),'capt':me,'stage':'lead','origen':v('llamOr'),'cap':{},'comercial':null,'tipos':ae?['aero']:['fv'],'interes':ae?'aerotermia':'Placas','cliente':{'nombre':nombre,'tel':tel,'email':v('llamMail'),'calle':qm?g(qm+'_direccion'):'','pueblo':pob,'comarca':v('llamCom')},'seg':[],'fotos':[],'log':[]};
   log(x,'Lead registrado ('+x.origen+')');
   const r=llamAplica(x,o);
+  if(!x.alerta&&LLAM_ALERTA_NEW)x.alerta=LLAM_ALERTA_NEW;LLAM_ALERTA_NEW=null;
   E.push(x);delete LLAM_STATE['new'];LLAM_DIRTY=false;llamCierraFull();sel=x.id;mode='view';filt='pend';toast('Lead guardado: '+r);render(true);
 }
 function llamDescartar(){
   const f=document.getElementById('llamFrame'),x=f&&E.find(e=>String(e.id)===f.dataset.lead);if(!x||x.stage!=='lead')return;
   if(!confirm('¿Descartar el lead de '+(x.cliente&&x.cliente.nombre||'este cliente')+'?'))return;
   const d=llamDoc();let res='';if(d){const p=d.getElementById('preview');res=(p&&p.textContent||'').trim();}
-  x.stage='descartado';log(x,'Lead descartado',res);delete LLAM_STATE[String(x.id)];LLAM_DIRTY=false;llamCierraFull();toast('Lead descartado.');render();
+  x.stage='descartado';log(x,'Lead descartado',res);if(x.alerta&&!x.alerta.hecha){x.alerta.hecha=true;x.alerta.cerrada=now();}delete LLAM_STATE[String(x.id)];LLAM_DIRTY=false;llamCierraFull();toast('Lead descartado.');render();
 }
 function llamCierraFull(){const w=document.getElementById('llamWrap');if(w)w.classList.remove('llam-full');document.body.style.overflow='';}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-llam]');if(!b)return;const a=b.dataset.llam;
+  if(a==='quitaAlerta'){const f=document.getElementById('llamFrame'),x=f&&E.find(e=>String(e.id)===f.dataset.lead);if(x&&x.alerta){x.alerta.hecha=true;x.alerta.cerrada=now();toast('Alerta quitada.');llamRefrescaAlerta();}return;}
   if(a==='guardar')llamGuardar();else if(a==='nuevo')llamNuevo();else if(a==='descartar')llamDescartar();
   else if(a==='full'){const w=document.getElementById('llamWrap');if(!w)return;const on=w.classList.toggle('llam-full');document.body.style.overflow=on?'hidden':'';}});
 document.addEventListener('load',e=>{if(e.target&&e.target.id==='llamFrame')llamLoad(e.target);},true);
 {const _oc=ocupado;ocupado=function(){return _oc()||(LLAM_DIRTY&&!!document.getElementById('llamFrame'));};}
 window.addEventListener('beforeunload',e=>{if(LLAM_DIRTY&&document.getElementById('llamFrame')){e.preventDefault();e.returnValue='';}});
+
+// ----- Alertas de «Devolver llamada» (sustituye a Google Calendar) -----
+let LLAM_ALERTA_NEW=null;const LLAM_SONADAS=new Set();
+function llamNuevaAlerta(it){return {'fecha':it.date,'hora':it.time,'nota':it.note||'','agendar':!!it.agendar,'who':me,'w':now(),'hecha':false};}
+function llamAlertaTs(a){return a&&a.fecha&&a.hora?new Date(a.fecha+'T'+a.hora+':00').getTime():NaN;}
+function llamAlertaMia(x){return !!(x&&x.alerta&&!x.alerta.hecha&&x.alerta.who===me&&!isNaN(llamAlertaTs(x.alerta)));}
+function llamAlertaVence(x){return llamAlertaMia(x)&&llamAlertaTs(x.alerta)<=Date.now();}
+function llamAlertaTxt(a){return fDate(a.fecha)+' a las '+a.hora;}
+function llamAlertaHtml(x){if(!llamAlertaMia(x))return '';const v=llamAlertaVence(x);return '<div class="llam-al'+(v?' llam-al-on':'')+'">🔔 '+(v?'<b>¡Toca llamar ahora!</b> ':'Alerta: ')+(x.alerta.agendar?'llamar para agendar la visita':'volver a llamar')+' el '+esc(llamAlertaTxt(x.alerta))+(x.alerta.nota?' · '+esc(x.alerta.nota):'')+' <button type="button" class="btn ghost sm" data-llam="quitaAlerta">Quitar alerta</button></div>';}
+function llamAlerta(mode,it){
+  if(!llamEsCapt())return '';
+  const f=document.getElementById('llamFrame');if(!f)return '';
+  const a=llamNuevaAlerta(it);
+  if(f.dataset.lead==='new'){LLAM_ALERTA_NEW=a;return '🔔 Alerta preparada para el '+llamAlertaTxt(a)+'. Se guardará al pulsar «Guardar lead».';}
+  const x=E.find(e=>String(e.id)===f.dataset.lead);if(!x)return '';
+  x.alerta=a;toast('🔔 Alerta creada: '+llamAlertaTxt(a)+'.');llamRefrescaAlerta();
+  return '🔔 Alerta creada para el '+llamAlertaTxt(a)+'. Sonará en la app y el lead se marcará en rojo.';
+}
+function llamRefrescaAlerta(){llamMarcaLista();const f=document.getElementById('llamFrame'),x=f&&E.find(e=>String(e.id)===f.dataset.lead);const box=f&&f.closest('.llam-box');if(!box||!x)return;const old=box.querySelector('.llam-al');const h=llamAlertaHtml(x);if(old){if(h)old.outerHTML=h;else old.remove();}else if(h){const r=box.querySelector(':scope>.row');if(r)r.insertAdjacentHTML('beforebegin',h);}}
+function llamMarcaLista(){
+  if(!llamEsCapt())return;llamAlCss();
+  document.querySelectorAll('.items button.item[data-id]').forEach(b=>{const x=E.find(e=>String(e.id)===b.dataset.id);const mia=llamAlertaMia(x),v=mia&&llamAlertaVence(x);b.classList.toggle('llam-item-on',v);let t=b.querySelector('.llam-tag');if(!mia){if(t)t.remove();return;}if(!t){t=document.createElement('span');t.className='llam-tag';b.appendChild(t);}t.textContent=(v?'🔔 ¡Llamar ya! ':'🔔 ')+x.alerta.fecha.slice(8,10)+'/'+x.alerta.fecha.slice(5,7)+' '+x.alerta.hora;});
+}
+function llamAlCss(){if(document.getElementById('llamAlCss'))return;const st=document.createElement('style');st.id='llamAlCss';st.textContent='.items button.item.llam-item-on{background:#fde8e8!important;border:2px solid #d92d20!important;box-shadow:0 0 0 2px #d92d2033}.items button.item .llam-tag{grid-column:1/-1;font-size:.8rem;font-weight:700;color:#475467}.items button.item.llam-item-on .llam-tag{color:#b42318}.llam-al{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#eef4ff;border:1px solid #b2ccff;font-size:.92rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.llam-al.llam-al-on{background:#fde8e8;border:2px solid #d92d20;color:#7a271a}.llam-pop{position:fixed;z-index:2000;right:16px;bottom:16px;width:min(380px,calc(100vw - 32px));background:#fff;color:#182230;border:2px solid #d92d20;border-radius:14px;box-shadow:0 14px 40px #0004;padding:44px 16px 14px}.llam-pop h4{margin:0 0 6px;font-size:1.05rem;color:#b42318}.llam-pop p{margin:0 0 10px}.llam-pop .llam-x{position:absolute;top:6px;right:6px;margin:0}.llam-pop .row{display:flex;gap:8px;flex-wrap:wrap}';document.head.appendChild(st);}
+function llamBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ac=llamBeep.ac||(llamBeep.ac=new C());if(ac.state==='suspended')ac.resume();const t0=ac.currentTime+0.05;for(let r=0;r<3;r++)for(let i=0;i<3;i++){const t=t0+r*1.4+i*0.28,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=i%2?1320:990;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.24);}}catch(e){}try{ding();}catch(e){}}
+function llamAvisa(x){
+  llamBeep();if(navigator.vibrate)try{navigator.vibrate([400,200,400,200,400]);}catch(e){}
+  const tit='🔔 Volver a llamar: '+(x.cliente&&x.cliente.nombre||'cliente'),txt=(x.alerta.agendar?'Llamar para agendar la visita. ':'')+(x.cliente&&x.cliente.tel?'Tel. '+x.cliente.tel+'. ':'')+(x.alerta.nota||'');
+  try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(tit,{body:txt,tag:'llam-'+x.id,icon:'./icons/icon-192.png?v=2',requireInteraction:true})).catch(()=>{});}catch(e){}
+  llamAlCss();document.getElementById('llamPop')?.remove();
+  const d=document.createElement('div');d.id='llamPop';d.className='llam-pop';d.setAttribute('role','alertdialog');
+  d.innerHTML='<button type="button" class="llam-x" title="Cerrar" aria-label="Cerrar">✕</button><h4>'+esc(tit)+'</h4><p>'+esc(llamAlertaTxt(x.alerta))+(txt?' · '+esc(txt):'')+'</p><div class="row"><button type="button" class="btn primary" data-pop="abrir">Abrir lead</button>'+(x.cliente&&x.cliente.tel?'<a class="btn" href="tel:'+esc(String(x.cliente.tel).replace(/[^0-9+]/g,''))+'">📞 Llamar</a>':'')+'</div>';
+  d.querySelector('.llam-x').onclick=()=>d.remove();
+  d.querySelector('[data-pop=abrir]').onclick=()=>{d.remove();try{openExp(x.id);}catch(e){}};
+  document.body.appendChild(d);
+}
+function llamRevisa(){
+  if(!llamEsCapt())return;let cambia=false;
+  E.forEach(x=>{if(!llamAlertaVence(x))return;const k=x.id+'|'+x.alerta.fecha+'|'+x.alerta.hora;if(LLAM_SONADAS.has(k))return;LLAM_SONADAS.add(k);cambia=true;llamAvisa(x);});
+  llamMarcaLista();if(cambia)llamRefrescaAlerta();
+}
+setInterval(llamRevisa,15000);
+{const _rg=renderGrid;renderGrid=function(){const r=_rg.apply(this,arguments);try{llamMarcaLista();}catch(e){}return r;};}
 </script>
 
 </body>

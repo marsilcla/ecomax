@@ -457,7 +457,7 @@ textarea{min-height:65px}
 <div class="field"><label for="solar_callback_time">Hora de la llamada</label><input id="solar_callback_time" type="time"/></div>
 <div class="field full"><label for="solar_callback_note">Nota para la próxima llamada (opcional)</label><input id="solar_callback_note" placeholder="Ej. Llamar después del trabajo" type="text"/></div>
 </div>
-<div class="callback-actions"><button class="primary callback-google" data-callback-mode="solar" type="button">📅 Añadir a Google Calendar</button><button class="secondary callback-ics" data-callback-mode="solar" type="button">Descargar evento de calendario (.ics)</button><button class="secondary callback-copy" data-callback-mode="solar" type="button">Copiar recordatorio al lead</button></div>
+<div class="callback-actions"><button class="primary callback-alerta" data-callback-mode="solar" type="button">🔔 Crear alerta en la app</button><button class="secondary callback-ics" data-callback-mode="solar" type="button">Descargar evento de calendario (.ics)</button><button class="secondary callback-copy" data-callback-mode="solar" type="button">Copiar recordatorio al lead</button></div>
 <p aria-live="polite" class="callback-status" id="solar_callback_status"></p>
 </div>
 </section><section class="card">
@@ -528,7 +528,7 @@ textarea{min-height:65px}
 <div class="field"><label for="aero_callback_time">Hora de la llamada</label><input id="aero_callback_time" type="time"/></div>
 <div class="field full"><label for="aero_callback_note">Nota para la próxima llamada (opcional)</label><input id="aero_callback_note" placeholder="Ej. Llamar después del trabajo" type="text"/></div>
 </div>
-<div class="callback-actions"><button class="primary callback-google" data-callback-mode="aero" type="button">📅 Añadir a Google Calendar</button><button class="secondary callback-ics" data-callback-mode="aero" type="button">Descargar evento de calendario (.ics)</button><button class="secondary callback-copy" data-callback-mode="aero" type="button">Copiar recordatorio al lead</button></div>
+<div class="callback-actions"><button class="primary callback-alerta" data-callback-mode="aero" type="button">🔔 Crear alerta en la app</button><button class="secondary callback-ics" data-callback-mode="aero" type="button">Descargar evento de calendario (.ics)</button><button class="secondary callback-copy" data-callback-mode="aero" type="button">Copiar recordatorio al lead</button></div>
 <p aria-live="polite" class="callback-status" id="aero_callback_status"></p>
 </div>
 </section>
@@ -816,6 +816,7 @@ Object.assign(translations,{
   'Nota para la próxima llamada (opcional)':'Nota per a la propera trucada (opcional)',
   'Ej. Llamar después del trabajo':'P. ex. Trucar després de la feina',
   '📅 Añadir a Google Calendar':'📅 Afegir a Google Calendar',
+  '🔔 Crear alerta en la app':'🔔 Crear alerta a l’app',
   'Descargar evento de calendario (.ics)':'Descarregar esdeveniment de calendari (.ics)',
   'Copiar recordatorio al lead':'Copiar recordatori al contacte',
   'Pide que le llamemos más adelante para agendar la visita':'Demana que el truquem més endavant per concertar la visita'
@@ -2148,6 +2149,11 @@ refresh();
 })();
 </script><style id="eco-x-style">
 .eco-x{position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0!important;border:1px solid #cfd8e1!important;border-radius:50%!important;background:#fff!important;color:#182230!important;font:700 20px/1 system-ui,sans-serif!important;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;box-shadow:0 1px 4px #0002}
+.eco-drag{position:absolute;top:8px;left:8px;height:36px;padding:0 12px!important;border:1px dashed #9fb3c4!important;border-radius:18px!important;background:#f4f7fa!important;color:#3c5568!important;font:600 13px/1 system-ui,sans-serif!important;display:flex;align-items:center;gap:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;z-index:5}
+.eco-drag:active{cursor:grabbing}
+.callback-card>.eco-drag{display:none}
+.ecomax-desk .callback-card.callback-open>.eco-drag{display:flex}
+#summary_card.eco-summary-collapsed>.eco-drag{display:none!important}
 .eco-x:hover{background:#fdecea!important;color:#9b2720!important}
 #summary_card:not(.eco-summary-collapsed){padding-top:50px!important}
 .callback-card>.eco-x{display:none}
@@ -2157,10 +2163,25 @@ refresh();
 <script>
 (function(){
  function x(card,close,label){if(!card||card.querySelector(':scope>.eco-x'))return;const b=document.createElement('button');b.type='button';b.className='eco-x';b.textContent='✕';b.title=label;b.setAttribute('aria-label',label);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();close();});card.appendChild(b);}
+
+ function drag(card){if(!card||card.querySelector(':scope>.eco-drag'))return;const h=document.createElement('div');h.className='eco-drag';h.title='Arrastra para mover la ventana';h.setAttribute('aria-label','Mover ventana');h.textContent='✥ Mover';card.appendChild(h);
+  let sx=0,sy=0,ox=0,oy=0,on=false;
+  h.addEventListener('pointerdown',e=>{if(getComputedStyle(card).position!=='fixed')return;const r=card.getBoundingClientRect();on=true;sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;try{h.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+  h.addEventListener('pointermove',e=>{if(!on)return;const w=card.offsetWidth,vw=window.innerWidth,vh=window.innerHeight;let l=ox+e.clientX-sx,t=oy+e.clientY-sy;l=w<=vw?Math.max(0,Math.min(l,vw-w)):Math.max(vw-w,Math.min(l,0));t=Math.max(0,Math.min(t,vh-50));card.style.left=l+'px';card.style.top=t+'px';card.style.right='auto';card.style.bottom='auto';});
+  const end=e=>{on=false;try{h.releasePointerCapture(e.pointerId);}catch(_){}};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+ }
+ function fit(){[document.getElementById('summary_card'),...document.querySelectorAll('.callback-card')].forEach(c=>{if(!c||!c.style.top||getComputedStyle(c).position!=='fixed')return;const r=c.getBoundingClientRect();if(r.top>window.innerHeight-50)c.style.top=Math.max(0,window.innerHeight-50)+'px';if(r.right<60)c.style.left='0px';if(r.left>window.innerWidth-60)c.style.left=Math.max(0,window.innerWidth-c.offsetWidth)+'px';});}
+ window.addEventListener('resize',fit);
  function init(){
   const sc=document.getElementById('summary_card');
   x(sc,()=>{if(sc&&!sc.classList.contains('eco-summary-collapsed'))document.getElementById('eco-summary-toggle')?.click();},'Cerrar');
   document.querySelectorAll('.callback-card').forEach(c=>x(c,()=>c.classList.remove('callback-open'),'Cerrar'));
+  [sc,...document.querySelectorAll('.callback-card')].forEach(drag);
+  document.querySelectorAll('.callback-alerta').forEach(b=>{if(b.dataset.ecoOk)return;b.dataset.ecoOk='1';b.addEventListener('click',()=>{
+   const mode=b.dataset.callbackMode;let item=null;try{item=requireCallback(mode);}catch(e){}if(!item)return;
+   let r='';try{if(window.parent!==window&&typeof window.parent.llamAlerta==='function')r=window.parent.llamAlerta(mode,{date:item.date,time:item.time,note:item.note,title:item.title,agendar:item.agendar});}catch(e){}
+   try{callbackStatus(mode,r||'Abre esta ficha desde un lead de la app para crear la alerta.',!r);}catch(e){}
+  });});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  window.addEventListener('load',init);
