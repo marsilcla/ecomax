@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-cGPFz1SrsIBg0Ssj/eWA9lmkxU4nBwrEEZQTNZl1Wvg='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-6E4Qz+qp4saGyvaiaCRrRQczrm+xATyBMpEI3ELdyMw='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -453,7 +453,7 @@ ul.items.selmode li{display:flex;align-items:center;gap:8px}ul.items.selmode li 
 
 // ===== Laia (puesto Captación): ficha de llamadas dentro de Leads =====
 // Solo para el rol 'captacion' (Laia). Carmen (captcom) y el resto siguen con el apartado de siempre.
-const LLAM_SRC='captacion/llamadas.html?v=1',LLAM_STATE={};let LLAM_DIRTY=false,LLAM_ID=null;
+const LLAM_SRC='captacion/llamadas.html?v=3',LLAM_STATE={};let LLAM_DIRTY=false,LLAM_ID=null;
 function llamOn(){return !!me&&!!PEOPLE[me]&&PEOPLE[me].role==='captacion'&&view==='leads';}
 function llamBox(x){
   LLAM_ID=x.id;
