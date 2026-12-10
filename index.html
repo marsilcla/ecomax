@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-iJPEreOsnL9GCESqzuae8yy0SMdcZCLaMU2IuhY75KM='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-bUS6dGacRNvfHOK+pW6qqXk0GPRoETWz5cM+6TtROCU='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -831,7 +831,7 @@ document.querySelectorAll('.people .person').forEach(p=>{const s=p.querySelector
 FICHAS.panelSS515=['fichas/panel-solarspace-515.pdf','paneles SolarSpace 515 W'];
 const PANELF=[['panelSS515','SolarSpace 515 W','SolarSpace'],['panelJA','JA Solar','JA Solar'],['panelTrina','Trina Solar','Trina Solar'],['panelTrina515','Trina Solar 515 W','Trina Solar']];
 function ecoPanelInfo(fv){const pot=+(fv&&fv.potPlaca)||540,m=String(fv&&fv.marca||'');let k;
-if(/space/i.test(m))k='ss';else if(m)k=m==='Trina'?'trina':'ja';else k=pot===515?'ss':pot<540?'trina':'ja';
+if(/space/i.test(m))k='ss';else if(m)k=m==='Trina'?'trina':'ja';else k=(pot===515||pot===540)?'ss':pot<540?'trina':'ja';
 return k==='ss'?{marca:'SolarSpace',ficha:'panelSS515',pot}:k==='trina'?{marca:'Trina Solar',ficha:pot>=515?'panelTrina515':'panelTrina',pot}:{marca:'JA Solar',ficha:'panelJA',pot};}
 function ecoPanelMarca(fv){return ecoPanelInfo(fv).marca;}
 {const _pePM=presEquipos;presEquipos=function(x){const L=_pePM.apply(this,arguments);try{const fv=x&&x.fv;if(fv&&+fv.placas>0){const it=L.find(e=>/^panel/.test(e.ficha||''));if(it){const p=ecoPanelInfo(fv);it.s=p.marca+' de '+p.pot+' W';it.ficha=p.ficha;}}}catch(e){}return L;};}
@@ -844,6 +844,13 @@ s.innerHTML=PANELF.map(o=>'<option value="'+o[0]+'"'+(o[0]===def?' selected':'')
 s.addEventListener('change',()=>{const o=PANELF.find(z=>z[0]===s.value),mi=r.querySelector('[data-k="s"]');if(o&&mi){const w=(mi.value.match(/(\d{3})\s*W/)||[])[1]||(o[0]==='panelSS515'||o[0]==='panelTrina515'?'515':'');mi.value=o[2]+(w?' de '+w+' W':'');}});
 const del=r.querySelector('.xdel');del?r.insertBefore(s,del):r.appendChild(s);});}catch(e){}}
 new MutationObserver(()=>ecoPanelSel()).observe(document.body,{childList:true,subtree:true});
+/* 2026-12-10: las fichas con 540 W sin marca también salen como SolarSpace 515 W (potencia, kWp y producción) */
+function ecoFvNorm(x){try{const fv=x&&x.fv;if(fv&&+fv.placas>0&&!fv.marca&&+fv.potPlaca===540)return Object.assign({},x,{fv:Object.assign({},fv,{potPlaca:515,marca:'SolarSpace'})});}catch(e){}return x;}
+{const _a=presEquipos;presEquipos=function(x,...r){return _a.call(this,ecoFvNorm(x),...r);};}
+{const _b=presSpec;presSpec=function(x,...r){return _b.call(this,ecoFvNorm(x),...r);};}
+{const _c=presDefault;presDefault=function(x,...r){return _c.call(this,ecoFvNorm(x),...r);};}
+{const _d=buildPresPDF;buildPresPDF=function(x,...r){return _d.call(this,ecoFvNorm(x),...r);};}
+{const _f=openProp;openProp=function(x,...r){return _f.call(this,ecoFvNorm(x),...r);};}
 </script>
 
 </body>
