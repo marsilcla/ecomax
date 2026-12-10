@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-4Ai8MXn9u4Ys2/Ef+T1PiJKSwk+p0iA9oHpQAn2r544='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-CqtMdmVFHZg9NgFVverpeH7piONy7xza8Xt8jjoTrcc='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -494,6 +494,217 @@ T('654 094 963   ·   info@ecomaxenergia.com   ·   www.ecomaxenergia.com',W/2,H
 T('Energía que construye futuro',W/2,H-18,{i:1,sz:15,c:[190,205,235],al:'center'});
 const src=await PDoc.load(p.output('arraybuffer')),[pg]=await D.copyPages(src,[0]);D.insertPage(0,pg);
 }catch(e){console.warn('portada',e);}}
+
+
+/* ===== Captación (Laia): cuestionarios, devolver llamada con alarma, confirmación por WhatsApp, códigos postales y conversor de WhatsApp ===== */
+function lcEs(){return !!me&&!!PEOPLE[me]&&PEOPLE[me].role==='captacion';}
+function lcCss(){if(document.getElementById('lcCss'))return;const st=document.createElement('style');st.id='lcCss';st.textContent=
+'.lc-tipo{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.lc-tipo .btn{margin:0;flex:0 0 auto}.lc-tipo .btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}'+
+'.lc-cq fieldset{margin-bottom:12px}.lc-cq textarea,.lc-page textarea,.lc-win textarea{width:100%;min-height:70px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);box-sizing:border-box}.lc-full{grid-column:1/-1}'+
+'.lc-chk{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--ink)!important;font-weight:600}.lc-chk input{width:20px;height:20px;margin:0}'+
+'.lc-al{padding:9px 12px;border-radius:10px;background:#eef4ff;border:1px solid #b2ccff;color:#1d2939;font-size:.92rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lc-al.on{background:#fde8e8;border:2px solid #d92d20;color:#7a271a}.lc-al .btn{margin:0}'+
+'.items button.item.lc-item-on{background:#fde8e8!important;border:2px solid #d92d20!important;box-shadow:0 0 0 2px #d92d2033;color:#7a271a!important}.items button.item .lc-tag{grid-column:1/-1;font-size:.8rem;font-weight:700;opacity:.85}.items button.item.lc-item-on .lc-tag{color:#b42318;opacity:1}'+
+'.lc-win{position:fixed;z-index:2000;left:50%;top:70px;transform:translateX(-50%);width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:var(--panel,#fff);color:var(--ink,#182230);border:1px solid var(--line,#ccc);border-radius:14px;box-shadow:0 18px 50px #0005}'+
+'.lc-win.lc-alarm{border:2px solid #d92d20;width:min(400px,calc(100vw - 16px))}.lc-win.lc-alarm .lc-win-h{background:#fde8e8;color:#b42318}'+
+'.lc-win-h{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line,#ccc);cursor:move;touch-action:none;user-select:none;border-radius:14px 14px 0 0}.lc-win-h strong{flex:1;font-size:15px}.lc-win-h .lc-mv{font-size:12px;opacity:.6}'+
+'.lc-x{width:38px;height:38px;flex:0 0 38px;padding:0;border-radius:50%;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:var(--ink,#182230);font:700 19px/1 system-ui,sans-serif;cursor:pointer}'+
+'.lc-win-b{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px}.lc-win-b .btn{margin:0}.lc-win-b select,.lc-win-b input{font:inherit}.lc-win-b textarea{min-height:260px}'+
+'.lc-page .card{display:flex;flex-direction:column;gap:10px}.lc-page .btn{margin:0}.lc-out{font-weight:700;color:var(--ink);padding:8px 10px;border:1px dashed var(--line);border-radius:10px;min-height:20px;word-break:break-word}'+
+'.lc-tab{width:100%;border-collapse:collapse;font-size:13px}.lc-tab td,.lc-tab th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.lc-tab input,.lc-tab select{width:100%;box-sizing:border-box;font:inherit}.lc-ok{color:#067647;font-weight:600}.lc-warn{color:#b54708;font-weight:600}';
+document.head.appendChild(st);}
+
+/* ---------- Ventana flotante propia (X arriba a la derecha y arrastrable) ---------- */
+function lcWin(id,titulo,html,cls){lcCss();document.getElementById(id)?.remove();const w=document.createElement('div');w.id=id;w.className='lc-win'+(cls?' '+cls:'');w.setAttribute('role','dialog');w.setAttribute('aria-label',titulo);
+ w.innerHTML='<div class="lc-win-h"><strong>'+esc(titulo)+'</strong><span class="lc-mv">✥ Mover</span><button type="button" class="lc-x" title="Cerrar" aria-label="Cerrar">✕</button></div><div class="lc-win-b">'+html+'</div>';
+ document.body.appendChild(w);w.querySelector('.lc-x').onclick=()=>w.remove();lcArrastra(w);return w;}
+function lcArrastra(w){const h=w.querySelector('.lc-win-h');let sx=0,sy=0,ox=0,oy=0,on=false;
+ const fija=(x,y)=>{const r=w.getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight;x=Math.min(Math.max(0,x),Math.max(0,vw-r.width));y=Math.min(Math.max(0,y),Math.max(0,vh-r.height));w.style.left=x+'px';w.style.top=y+'px';w.style.transform='none';w.style.right='auto';w.style.bottom='auto';};
+ h.addEventListener('pointerdown',e=>{if(e.target.closest('.lc-x'))return;const r=w.getBoundingClientRect();on=true;sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;fija(ox,oy);try{h.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+ h.addEventListener('pointermove',e=>{if(on)fija(ox+e.clientX-sx,oy+e.clientY-sy);});
+ const fin=e=>{on=false;try{h.releasePointerCapture(e.pointerId);}catch(_){}};h.addEventListener('pointerup',fin);h.addEventListener('pointercancel',fin);
+ window.addEventListener('resize',()=>{if(document.body.contains(w)&&w.style.transform==='none'){const r=w.getBoundingClientRect();fija(r.left,r.top);}});}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const l=[...document.querySelectorAll('.lc-win')];if(l.length)l[l.length-1].remove();}});
+async function lcCopia(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){const el=document.createElement('textarea');el.value=t;el.style.position='fixed';el.style.opacity='0';document.body.appendChild(el);el.select();try{ok=document.execCommand('copy');}catch(_){}el.remove();}toast(ok?'✅ Copiado.':'No se pudo copiar: selecciona el texto y cópialo a mano.');return ok;}
+
+/* ---------- 1. Cuestionarios de placas y aerotermia ---------- */
+const LC_SN4=['No indicado','Sí','No','No lo sabe'];
+const LC_CQ={
+ fv:{t:'☀️ Placas solares',g:[
+  ['Vivienda y tejado',[{k:'vivienda',l:'¿Es un piso o una casa?',o:['No indicado','Piso','Casa']},{k:'permiso',l:'Permiso de la comunidad OK',c:1,s:v=>v.vivienda==='Piso'},{k:'propiedad',l:'¿Vivienda en propiedad?',o:LC_SN4},{k:'tejado',l:'Tipo de tejado',o:['No lo sabe','Plano','Inclinado','Otro']},{k:'tejadoNotas',l:'Observaciones del tejado',a:1},{k:'personas',l:'Personas en la vivienda',n:1},{k:'residencia',l:'Tipo de residencia',o:['No indicado','Habitual','Segunda residencia']},{k:'superficie',l:'Superficie disponible aproximada',ph:'Ej. 50 m² / No lo sabe'}]],
+  ['Consumo y equipamiento',[{k:'consumo',l:'Factura eléctrica habitual (€/mes)',n:1,ph:'Ej. 120'},{k:'aire',l:'¿Tiene aire acondicionado?',o:['No indicado','Sí','No','No lo sabe','Quiere instalar en un futuro']},{k:'splits',l:'Número de splits',n:1,s:v=>v.aire==='Sí'},{k:'coche',l:'¿Tiene coche eléctrico?',o:['No indicado','Sí','No','No lo sabe','Quiere comprar']},{k:'piscina',l:'¿Tiene piscina?',o:['No indicado','Sí','No','No lo sabe','Quiere instalar']},{k:'calefaccion',l:'¿Tiene calefacción eléctrica?',o:LC_SN4},{k:'instalacion',l:'Tipo de instalación eléctrica',o:['No lo sabe','Monofásica','Trifásica']}]],
+  ['Comentarios',[{k:'obs',l:'Comentarios de la llamada',a:1}]],
+  ['Opciones especiales',[{k:'inviable',l:'🚫 Proyecto inviable',c:1},{k:'ampliacion',l:'☀️ Ampliación de placas',c:1},{k:'placasAct',l:'Número de placas actuales',n:1,s:v=>!!v.ampliacion},{k:'waInversor',l:'WhatsApp enviado para pedir foto del inversor',c:1,s:v=>!!v.ampliacion},{k:'ampObs',l:'Observaciones de la ampliación',a:1,s:v=>!!v.ampliacion}]]]},
+ aero:{t:'♨️ Aerotermia',g:[
+  ['Vivienda',[{k:'vivienda',l:'¿Es un piso o una casa?',o:['No indicado','Piso','Casa']},{k:'metros',l:'Metros calefactables (m²)',n:1},{k:'plantas',l:'Número de plantas',n:1},{k:'personas',l:'¿Cuántas personas viven en la vivienda?',n:1},{k:'propiedad',l:'¿Vivienda en propiedad?',o:['No indicado','Sí','No']},{k:'habitual',l:'¿Es su residencia habitual?',o:['No indicado','Sí','No']}]],
+  ['Calefacción y clima',[{k:'calAct',l:'Tipo de calefacción actual',o:['No indicado','Gas natural','Gasoil','GLP / propano / butano','Pellets','Estufa de leña','Chimenea / leña','Radiadores eléctricos','Bomba de calor / splits','Aerotermia existente','Sin calefacción','Otro']},{k:'emisores',l:'¿Cómo se distribuye el calor?',o:['No lo sabe','Radiadores','Suelo radiante','Fancoils','Aire por conductos','Estufas / aparatos independientes','Otro']},{k:'radiadores',l:'Tipo de radiadores',o:['No lo sabe','Hierro fundido','Aluminio','Acero','Mixtos','No tiene radiadores'],s:v=>v.emisores==='Radiadores'},{k:'ac',l:'¿Tiene aire acondicionado (AC)?',o:LC_SN4},{k:'splits',l:'¿Cuántos splits tiene?',n:1,s:v=>v.ac==='Sí'},{k:'gasto',l:'Gasto aprox. en calefacción (€/año)',n:1}]],
+  ['Electricidad y espacio',[{k:'placas',l:'¿Tiene placas solares?',o:LC_SN4},{k:'numPlacas',l:'¿Cuántas placas solares tiene?',n:1,s:v=>v.placas==='Sí'},{k:'bateria',l:'¿Tiene batería para las placas?',o:LC_SN4,s:v=>v.placas==='Sí'},{k:'fase',l:'Instalación eléctrica',o:['No lo sabe','Monofásica','Trifásica']},{k:'exterior',l:'¿Tiene espacio exterior para la unidad de aerotermia?',o:LC_SN4}]],
+  ['Comentarios',[{k:'obs',l:'Comentarios de la llamada',a:1}]],
+  ['Opciones especiales',[{k:'inviable',l:'🚫 Proyecto inviable',c:1}]]]}};
+function lcCq(x){if(!x.cuest||typeof x.cuest!=='object')x.cuest={tipo:(x.tipos||[]).includes('aero')&&!(x.tipos||[]).includes('fv')?'aero':'fv',fv:{},aero:{}};x.cuest.fv=x.cuest.fv||{};x.cuest.aero=x.cuest.aero||{};return x.cuest;}
+function lcCampo(f,v,eid){const a='data-lcq="'+f.k+'" data-eid="'+eid+'"',val=v[f.k];
+ if(f.c)return '<label class="fl lc-chk'+(f.a?' lc-full':'')+'"><input type="checkbox" '+a+(val?' checked':'')+'> '+f.l+'</label>';
+ if(f.o)return '<label class="fl">'+f.l+'<select '+a+'>'+f.o.map(o=>'<option'+(val===o?' selected':'')+'>'+o+'</option>').join('')+'</select></label>';
+ if(f.a)return '<label class="fl lc-full">'+f.l+'<textarea '+a+' rows="2">'+esc(val||'')+'</textarea></label>';
+ return '<label class="fl">'+f.l+'<input type="'+(f.n?'number':'text')+'"'+(f.n?' inputmode="numeric" min="0"':'')+' '+a+' placeholder="'+esc(f.ph||'')+'" value="'+esc(val||'')+'"></label>';}
+function lcCqHtml(x){lcCss();const c=lcCq(x),D=LC_CQ[c.tipo],v=c[c.tipo];
+ return '<div class="sec capq lc-cq" id="lcCq"><h4>Cuestionario de la llamada</h4><p class="hint" style="margin:0 0 10px">Se guarda solo al rellenarlo. Lo verán el comercial y oficina.'+(c.w?' Último cambio: '+esc(first(c.who||me))+' · '+esc(c.w):'')+'</p>'+
+ '<div class="lc-tipo">'+Object.keys(LC_CQ).map(k=>'<button type="button" class="btn sm'+(k===c.tipo?' on':'')+'" data-lc="cqTipo" data-t="'+k+'" data-eid="'+x.id+'">'+LC_CQ[k].t+'</button>').join('')+'</div>'+
+ '<div class="f">'+D.g.map(([t,L])=>{const h=L.filter(f=>!f.s||f.s(v)).map(f=>lcCampo(f,v,x.id)).join('');return h?'<fieldset><legend>'+t+'</legend>'+h+'</fieldset>':'';}).join('')+'</div></div>';}
+function lcCqLeer(x){const c=x&&x.cuest;if(!c||!LC_CQ[c.tipo])return '';const v=c[c.tipo]||{},D=LC_CQ[c.tipo];const g=[];
+ D.g.forEach(([t,L])=>{const h=L.filter(f=>(!f.s||f.s(v))&&v[f.k]&&v[f.k]!=='No indicado').map(f=>'<div><dt>'+f.l+'</dt><dd>'+esc(f.c?'Sí':v[f.k]+(f.k==='consumo'?' €/mes':f.k==='gasto'?' €/año':''))+'</dd></div>').join('');if(h)g.push('<p class="hint" style="margin:8px 0 4px"><b>'+t+'</b></p><dl class="kv">'+h+'</dl>');});
+ if(!g.length)return '';return '<div class="sec"><h4>Cuestionario de captación · '+D.t+'</h4><p class="hint" style="margin:0 0 4px">Rellenado por '+esc(first(c.who||x.capt||''))+'.</p>'+g.join('')+'</div>';}
+function lcCap(x){const c=x.cuest,v=c[c.tipo]||{},cap=Object.assign({},x.cap||{});const sn=s=>s==='Sí'||s==='No'?s:/^Quiere/.test(s||'')?'No':null;const put=(k,val)=>{if(val!=null&&val!=='')cap[k]=String(val);};
+ if(c.tipo==='fv'){put('propiedad',sn(v.propiedad));put('tejado',{'Plano':'Plana transitable','No lo sabe':'No lo sabe'}[v.tejado]);put('personas',v.personas);if(/^(Habitual|Segunda residencia)$/.test(v.residencia||''))put('residencia',v.residencia);put('superficie',v.superficie);put('factura',v.consumo);put('aire',sn(v.aire));put('coche',sn(v.coche));put('piscina',sn(v.piscina));put('calefaccion',sn(v.calefaccion));}
+ else{put('propiedad',sn(v.propiedad));put('personas',v.personas);put('residencia',{'Sí':'Habitual','No':'Segunda residencia'}[v.habitual]);put('aire',sn(v.ac));}
+ x.cap=cap;}
+document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('[data-lcq]');if(!el)return;const x=E.find(z=>z.id===+el.dataset.eid);if(!x)return;const c=lcCq(x),v=c[c.tipo];
+ v[el.dataset.lcq]=el.type==='checkbox'?(el.checked?'Sí':''):el.value.trim();c.w=now();c.who=me;lcCap(x);save();
+ const dep=LC_CQ[c.tipo].g.some(([,L])=>L.some(f=>f.s&&String(f.s).includes('v.'+el.dataset.lcq)));if(dep){const b=document.getElementById('lcCq');if(b)b.outerHTML=lcCqHtml(x);}},true);
+{const _tr3=tabRes;tabRes=function(x){let h=_tr3.apply(this,arguments);try{
+ if(lcEs()&&['lead','visita'].includes(x.stage)){const a='<div class="sec capq"><h4>Lo que cuenta el cliente</h4>',i=h.indexOf(a);const nuevo=lcCqHtml(x);if(i>=0){const j=h.indexOf('</div></div>',h.indexOf('<div class="f">',i));if(j>0)return h.slice(0,i)+nuevo+h.slice(j+12);}return h+nuevo;}
+ const sec=lcCqLeer(x);if(!sec)return h;const c0=h.indexOf('<div class="sec"><h4>Lo que contó el cliente a captación</h4>');if(c0>=0){const c1=h.indexOf('<div class="sec"',c0+10);h=c1>0?h.slice(0,c0)+h.slice(c1):h.slice(0,c0);}
+ const a='<div class="sec"><h4>Qué quiere</h4>',i=h.indexOf(a);if(i<0)return sec+h;const j=h.indexOf('</dl></div>',i);return j<0?sec+h:h.slice(0,j+11)+sec+h.slice(j+11);}catch(e){return h;}};}
+
+/* ---------- 2. Devolver llamada: alarma en la fecha y hora indicadas ---------- */
+const LC_SONADAS=new Set();
+function lcAlTs(a){return a&&a.fecha&&a.hora?new Date(a.fecha+'T'+a.hora+':00').getTime():NaN;}
+function lcAlMia(x){return !!(x&&x.stage==='lead'&&x.alerta&&!x.alerta.hecha&&x.alerta.who===me&&!isNaN(lcAlTs(x.alerta)));}
+function lcAlVence(x){return lcAlMia(x)&&lcAlTs(x.alerta)<=Date.now();}
+function lcAlTxt(a){return fDate(a.fecha)+' a las '+a.hora;}
+function lcAlHtml(x){if(!lcAlMia(x))return '';const v=lcAlVence(x);return '<div class="lc-al'+(v?' on':'')+'">🔔 '+(v?'<b>¡Toca llamar ahora!</b> ':'Alarma: ')+(x.alerta.agendar?'llamar para agendar la visita':'volver a llamar')+' el '+esc(lcAlTxt(x.alerta))+(x.alerta.nota?' · '+esc(x.alerta.nota):'')+' <button type="button" class="btn ghost sm" data-lc="alHecha" data-eid="'+x.id+'">Quitar alarma</button></div>';}
+function lcDevBox(x){lcCss();const h=new Date(Date.now()+3600000),d=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0'),t=String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0');
+ return '<div class="action" id="lcDev"><h3>📞 Devolver llamada</h3>'+lcAlHtml(x)+'<p class="hint" style="margin:0">Pon el día y la hora en que hay que volver a llamar. A esa hora sonará una alarma en la app y el lead se marcará en rojo.</p>'+
+ '<div class="row"><label class="fl">Día<input type="date" id="lcDevDia" value="'+d+'"></label><label class="fl">Hora<input type="time" id="lcDevHora" value="'+t+'"></label></div>'+
+ '<label class="fl">Nota para la próxima llamada (opcional)<input type="text" id="lcDevNota" placeholder="Ej.: llamar después de comer, habla con el marido"></label>'+
+ '<label class="fl lc-chk"><input type="checkbox" id="lcDevAg"> Es para llamar y agendar la visita</label>'+
+ '<span class="err hide" id="lcDevErr">Elige un día y una hora que aún no hayan pasado.</span>'+
+ '<div class="row"><button type="button" class="btn primary" data-lc="alProg" data-eid="'+x.id+'">🔔 Programar alarma</button></div></div>';}
+function lcMarcaLista(){if(!lcEs())return;lcCss();document.querySelectorAll('.items button.item[data-id]').forEach(b=>{const x=E.find(e=>String(e.id)===b.dataset.id);const mia=lcAlMia(x),v=mia&&lcAlVence(x);b.classList.toggle('lc-item-on',!!v);let t=b.querySelector('.lc-tag');if(!mia){if(t)t.remove();return;}if(!t){t=document.createElement('span');t.className='lc-tag';b.appendChild(t);}t.textContent=(v?'🔔 ¡Llamar ya! ':'🔔 ')+x.alerta.fecha.slice(8,10)+'/'+x.alerta.fecha.slice(5,7)+' '+x.alerta.hora;});}
+function lcBeep(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=lcBeep.ac||(lcBeep.ac=new AC());if(ac.state==='suspended')ac.resume();const t0=ac.currentTime+0.05;for(let r=0;r<3;r++)for(let i=0;i<3;i++){const t=t0+r*1.4+i*0.28,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=i%2?1320:990;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.24);}}catch(e){}try{ding();}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&!lcBeep.ac)lcBeep.ac=new AC();if(lcBeep.ac&&lcBeep.ac.state==='suspended')lcBeep.ac.resume();}catch(e){}},{capture:true});
+function lcAvisa(x){lcBeep();try{if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);}catch(e){}
+ const tit='🔔 Volver a llamar: '+(x.cliente&&x.cliente.nombre||'cliente'),txt=(x.alerta.agendar?'Llamar para agendar la visita. ':'')+(x.cliente&&x.cliente.tel?'Tel. '+x.cliente.tel+'. ':'')+(x.alerta.nota||'');
+ try{if(document.hidden&&window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(tit,{body:txt,tag:'lc-'+x.id,icon:'./icons/icon-192.png?v=2',data:{eid:x.id},requireInteraction:true})).catch(()=>{});}catch(e){}
+ const tel=x.cliente&&x.cliente.tel?String(x.cliente.tel).replace(/[^0-9+]/g,''):'';
+ lcWin('lcPop',tit,'<p style="margin:0">'+esc(lcAlTxt(x.alerta))+(txt?' · '+esc(txt):'')+'</p><div class="row"><button type="button" class="btn primary" data-lc="popAbrir" data-eid="'+x.id+'">Abrir lead</button>'+(tel?'<a class="btn" href="tel:'+esc(tel)+'">📞 Llamar</a>':'')+'<button type="button" class="btn" data-lc="popPosp" data-eid="'+x.id+'">⏰ Otra vez en 10 min</button><button type="button" class="btn ghost" data-lc="alHecha" data-eid="'+x.id+'">✓ Hecho</button></div>','lc-alarm');}
+function lcRefresca(){lcMarcaLista();const box=document.getElementById('lcDev');if(!box||!sel)return;const x=E.find(e=>e.id===sel);if(!x)return;const old=box.querySelector('.lc-al'),h=lcAlHtml(x);if(old){if(h)old.outerHTML=h;else old.remove();}else if(h)box.querySelector('h3').insertAdjacentHTML('afterend',h);}
+function lcRevisa(){if(!lcEs())return;E.forEach(x=>{if(!lcAlVence(x))return;const k=x.id+'|'+x.alerta.fecha+'|'+x.alerta.hora;if(LC_SONADAS.has(k))return;LC_SONADAS.add(k);lcAvisa(x);});lcRefresca();}
+setInterval(lcRevisa,15000);
+{const _rg3=renderGrid;renderGrid=function(){const r=_rg3.apply(this,arguments);try{lcMarcaLista();}catch(e){}return r;};}
+
+/* ---------- 3. Confirmación de la visita por WhatsApp + tarjeta para el cliente ---------- */
+function lcConfTexto(x,saludo,lg){const ca=lg==='ca',nombre=(x.cliente&&x.cliente.nombre||'').trim(),g=saludo==='m'?(ca?'Bon dia':'Buenos días'):(ca?'Bona tarda':'Buenas tardes');
+ const quien=PEOPLE[me]?PEOPLE[me].name.split(' ')[0]:'';const tec=x.comercial&&PEOPLE[x.comercial]?PEOPLE[x.comercial].name:'';
+ let fecha=ca?'data pendent de confirmar':'fecha pendiente de confirmar';const fv=x.visita&&x.visita.fecha;if(fv){const p=fv.split('-');if(p.length===3)fecha=p[2]+'/'+p[1]+'/'+p[0];}
+ const hora=x.visita&&x.visita.hora,dir=[x.cliente&&x.cliente.calle,x.cliente&&x.cliente.pueblo].filter(Boolean).join(', ');const aero=(x.tipos||[]).includes('aero')&&!(x.tipos||[]).includes('fv')||(x.cuest&&x.cuest.tipo==='aero');
+ if(ca){const s=nombre?g+' '+nombre+',\n\nSoc '+(quien?'la '+quien:'una assessora')+' d’ECOMAX, acabem de parlar per telèfon.':g+',\n\nsoc '+(quien?'la '+quien:'una assessora')+' d’ECOMAX, acabem de parlar per telèfon.';
+  return s+'\n\nDes d’ECOMAX ENERGIA li confirmem la visita per a l’estudi de '+(aero?'aerotèrmia':'plaques solars')+'.\n\n📅 Data: '+fecha+'\n🕒 Hora: '+(hora?hora+' h':'pendent de confirmar')+'\n👷 '+(tec?'La visita serà amb '+tec+'.':'El tècnic encara està pendent d’assignar.')+(dir?'\n📍 Adreça: '+dir:'')+'\n\nSi necessita modificar la cita, pot respondre a aquest missatge.\n\nMoltes gràcies.\nECOMAX ENERGIA '+(aero?'♨️':'☀️');}
+ const s=nombre?g+' '+nombre+',\n\nSoy '+(quien||'una asesora')+' de ECOMAX, acabamos de hablar por teléfono.':g+',\n\nsoy '+(quien||'una asesora')+' de ECOMAX, acabamos de hablar por teléfono.';
+ return s+'\n\nDesde ECOMAX ENERGIA confirmamos su visita para el estudio de '+(aero?'aerotermia':'placas solares')+'.\n\n📅 Fecha: '+fecha+'\n🕒 Hora: '+(hora?hora+' h':'pendiente de confirmar')+'\n👷 '+(tec?'La visita será con '+tec+'.':'Nuestro técnico está pendiente de asignar.')+(dir?'\n📍 Dirección: '+dir:'')+'\n\nSi necesita modificar la cita, puede responder a este mensaje.\n\nMuchas gracias.\nECOMAX ENERGIA '+(aero?'♨️':'☀️');}
+function lcConfAbre(id){const x=E.find(e=>e.id===id);if(!x)return;const m=new Date().getHours()<14;
+ const w=lcWin('lcConf','💬 Confirmación de la visita por WhatsApp','<div class="row"><label class="fl">Saludo<select id="lcConfSal"><option value="m"'+(m?' selected':'')+'>🌅 Buenos días</option><option value="t"'+(m?'':' selected')+'>🌇 Buenas tardes</option></select></label><label class="fl">Idioma<select id="lcConfLg"><option value="es">Español</option><option value="ca">Català</option></select></label></div>'+
+ '<label class="fl">Mensaje (puedes retocarlo antes de enviarlo)<textarea id="lcConfTxt"></textarea></label>'+
+ '<div class="row"><button type="button" class="btn primary" data-lc="confCopia">📋 Copiar mensaje</button><button type="button" class="btn" data-lc="confWa" data-eid="'+x.id+'">🟢 Abrir WhatsApp del cliente</button></div>'+
+ '<div class="row"><button type="button" class="btn" data-lc="confPng" data-eid="'+x.id+'">🖼️ Descargar tarjeta</button>'+(navigator.canShare?'<button type="button" class="btn" data-lc="confShare" data-eid="'+x.id+'">📤 Compartir tarjeta</button>':'')+'</div><p class="hint" style="margin:0">La tarjeta es una imagen con el logo de Ecomax y este mismo texto, lista para adjuntarla en WhatsApp.</p>');
+ const pon=()=>{w.querySelector('#lcConfTxt').value=lcConfTexto(x,w.querySelector('#lcConfSal').value,w.querySelector('#lcConfLg').value);};pon();w.querySelector('#lcConfSal').onchange=pon;w.querySelector('#lcConfLg').onchange=pon;}
+function lcWrap(ctx,text,max){const out=[];for(const p of text.split('\n')){if(!p){out.push('');continue;}let l='';for(const wd of p.split(/\s+/)){const n=l?l+' '+wd:wd;if(l&&ctx.measureText(n).width>max){out.push(l);l=wd;}else l=n;}out.push(l);}return out;}
+async function lcTarjeta(msg){const c=document.createElement('canvas');c.width=1080;const ctx=c.getContext('2d');let img=new Image();img.src='fichas/img/logo-confirmacion.jpg';try{await img.decode();}catch(e){img=null;}
+ ctx.font='32px Arial, sans-serif';const lines=lcWrap(ctx,msg,940),hh=img?300:165;c.height=hh+lines.length*52+120;
+ ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#041c3b';ctx.fillRect(0,0,c.width,hh);
+ if(img){const s=Math.min(650/img.width,265/img.height),w=img.width*s,h=img.height*s;ctx.drawImage(img,(c.width-w)/2,(hh-h)/2,w,h);}else{ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.font='bold 58px Arial';ctx.fillText('ECOMAX ENERGIA',c.width/2,100);ctx.textAlign='left';}
+ ctx.fillStyle='#172b45';ctx.font='32px Arial, sans-serif';let y=hh+62;for(const l of lines){if(l)ctx.fillText(l,70,y);y+=52;}ctx.fillStyle='#9aca27';ctx.fillRect(70,c.height-44,c.width-140,5);return c;}
+function lcNombreArchivo(x){return 'ECOMAX_confirmacion_visita_'+String(x.cliente&&x.cliente.nombre||x.id).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.png';}
+function lcTelWa(t){let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===9)d='34'+d;return d;}
+{const _ab3=actionBox0;actionBox0=function(x){const h=_ab3.apply(this,arguments);try{if(lcEs()&&x){if(x.stage==='lead')return h+lcDevBox(x);if(x.stage==='visita'&&!(x.visita&&x.visita.sinVisita))return h+'<div class="action"><h3>💬 Confirmar la visita al cliente</h3><p class="hint" style="margin:0">Mensaje de WhatsApp con saludo de buenos días o buenas tardes, y tarjeta con el logo para enviar al cliente.</p><div class="row"><button type="button" class="btn primary" data-lc="conf" data-eid="'+x.id+'">💬 Confirmación por WhatsApp</button></div></div>';}}catch(e){}return h;};}
+
+/* ---------- 4. Conversor de códigos postales (Catalunya) ---------- */
+const LC_CP_FB={'08670':[{town:'Navàs',county:'Bages'}],'25722':[{town:'Bellver de Cerdanya',county:'Cerdanya'}]};let LC_CPDB=null,LC_CPP=null,LC_CPROWS=[];
+function lcNorm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function lcCp(v){const d=String(v||'').replace(/\D/g,'');return d&&d.length<=5?d.padStart(5,'0'):'';}
+function lcCpUne(pc,mu){const bc={},bn={};for(const m of mu){const k=String(m.codi||'').trim();if(k&&m.nom_comarca)bc[k]=m.nom_comarca;if(m.nom&&m.nom_comarca)bn[lcNorm(m.nom)]=m.nom_comarca;}const j={};
+ for(const p of pc){const cp=String(p.codi_postal||'').trim();if(!/^\d{5}$/.test(cp)||Number(cp)>99990)continue;const town=String(p.nom_municipi||'').trim(),county=bc[String(p.codi_municipi||'').trim()]||bn[lcNorm(town)]||'';if(!town)continue;const r=j[cp]||(j[cp]=[]);if(!r.some(z=>lcNorm(z.town)===lcNorm(town)))r.push({town,county});}
+ if(Object.keys(j).length<500)throw Error('pocos');return j;}
+function lcCpCarga(){if(LC_CPDB)return Promise.resolve(LC_CPDB);if(LC_CPP)return LC_CPP;
+ try{const c=JSON.parse(localStorage.getItem('lcCpDb')||'null');if(c&&c.t>Date.now()-30*864e5&&c.d){LC_CPDB=c.d;return Promise.resolve(LC_CPDB);}}catch(e){}
+ LC_CPP=(async()=>{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),18000);try{const u=['https://analisi.transparenciacatalunya.cat/resource/tp8v-a58g.json?$limit=5000&$select=codi_postal,codi_municipi,nom_municipi','https://analisi.transparenciacatalunya.cat/resource/9aju-tpwc.json?$limit=5000&$select=codi,nom,nom_comarca'];
+  const r=await Promise.all(u.map(z=>fetch(z,{signal:ctl.signal})));if(r.some(z=>!z.ok))throw Error('http');const d=await Promise.all(r.map(z=>z.json()));LC_CPDB=lcCpUne(d[0],d[1]);try{localStorage.setItem('lcCpDb',JSON.stringify({t:Date.now(),d:LC_CPDB}));}catch(e){}return LC_CPDB;}
+  catch(e){LC_CPP=null;return null;}finally{clearTimeout(to);}})();return LC_CPP;}
+function lcCpBusca(cp){return (LC_CPDB&&LC_CPDB[cp])||LC_CP_FB[cp]||[];}
+function renderLcCp(){lcCss();document.getElementById('main').innerHTML='<section class="panel page lc-page"><div class="page-h"><div><h2>Conversor de códigos postales</h2><p>Escribe un código postal de Catalunya y te da el municipio y la comarca en el formato de la hoja de leads.</p></div></div><div class="cards">'+
+ '<div class="card"><h3>Un código postal</h3><label class="fl">Código postal<input type="text" id="lcCpIn" inputmode="numeric" maxlength="5" placeholder="Ej. 08670" autocomplete="off"></label>'+
+ '<label class="fl hide" id="lcCpSelW">Hay varios municipios con este código: elige el bueno<select id="lcCpSel"></select></label>'+
+ '<div class="row hide" id="lcCpManW"><label class="fl">Municipio<input type="text" id="lcCpManT"></label><label class="fl">Comarca<input type="text" id="lcCpManC"></label></div>'+
+ '<p class="hint" id="lcCpEst" style="margin:0">Introduce un código postal para buscar el municipio.</p>'+
+ '<label class="fl">Instalación completa · columna 1<div class="lc-out" id="lcCpO1">—</div></label><label class="fl">Instalación completa · columna 2<div class="lc-out" id="lcCpO2">—</div></label><label class="fl">Aerotermia<div class="lc-out" id="lcCpO3">—</div></label>'+
+ '<div class="row"><button type="button" class="btn" data-lc="cpC1">Copiar columna 1</button><button type="button" class="btn" data-lc="cpC2">Copiar columna 2</button><button type="button" class="btn primary" data-lc="cpC12">Copiar las 2 columnas</button><button type="button" class="btn" data-lc="cpC3">Copiar aerotermia</button></div></div>'+
+ '<div class="card"><h3>Varios a la vez</h3><label class="fl">Pega los códigos postales, uno por línea<textarea id="lcCpBulk" rows="6" placeholder="08670&#10;25722"></textarea></label><div class="row"><button type="button" class="btn primary" data-lc="cpBulk">Convertir</button><button type="button" class="btn ghost" data-lc="cpBulkClr">Limpiar</button></div><p class="hint" id="lcCpBEst" style="margin:0"></p><div id="lcCpBRes"></div></div>'+
+ '</div><p class="hint" style="margin-top:12px">Datos oficiales de la Generalitat de Catalunya (Codis postals per municipis y Municipis Catalunya Geo). La primera vez necesita Internet; después se guardan en el dispositivo.</p></section>';
+ lcCpRef();lcCpCarga().then(()=>{if(view==='cp')lcCpRef();});}
+let LC_CPCUR=null;
+function lcCpRef(){const $=i=>document.getElementById(i);const inp=$('lcCpIn');if(!inp)return;const raw=inp.value.trim(),cp=lcCp(raw),it=lcCpBusca(cp);$('lcCpSelW').classList.add('hide');$('lcCpManW').classList.add('hide');LC_CPCUR=null;const est=$('lcCpEst');
+ if(!raw)est.textContent=LC_CPDB?'Introduce un código postal para buscar el municipio.':'Cargando el catálogo oficial… (si no hay Internet, se puede escribir a mano)';
+ else if(!/^\d{1,5}$/.test(raw))est.innerHTML='<span class="lc-warn">Escribe solo números (máximo 5 cifras).</span>';
+ else if(it.length){if(it.length>1){$('lcCpSel').innerHTML=it.map((z,i)=>'<option value="'+i+'">'+esc(z.town)+' · '+esc(z.county||'Comarca por confirmar')+'</option>').join('');$('lcCpSelW').classList.remove('hide');}
+  LC_CPCUR=Object.assign({},it[+($('lcCpSel').value||0)]||it[0]);est.innerHTML='<span class="lc-ok">'+(LC_CPDB?'✅ Encontrado en los datos oficiales. ':'📌 Ejemplo incluido sin conexión. ')+(it.length>1?'Hay '+it.length+' municipios posibles; elige el adecuado.':'Municipio identificado.')+'</span>';if(!LC_CPCUR.county){$('lcCpManW').classList.remove('hide');$('lcCpManT').value=LC_CPCUR.town;}}
+ else{est.innerHTML='<span class="lc-warn">'+(LC_CPDB?'⚠️ Este código no consta en el catálogo de Catalunya. Escribe el municipio y la comarca a mano.':'⚠️ Sin conexión al catálogo completo. Escribe el municipio y la comarca a mano.')+'</span>';$('lcCpManW').classList.remove('hide');LC_CPCUR={town:$('lcCpManT').value.trim(),county:$('lcCpManC').value.trim()};}
+ lcCpOut();}
+function lcCpOut(){const $=i=>document.getElementById(i);const cp=lcCp($('lcCpIn').value),t=LC_CPCUR&&LC_CPCUR.town||'',c=LC_CPCUR&&LC_CPCUR.county||'';$('lcCpO1').textContent=cp&&t?cp+' '+t:'—';$('lcCpO2').textContent=c||'—';$('lcCpO3').textContent=cp&&t&&c?cp+' '+t+' / '+c:'—';}
+function lcCpBulkRun(){const $=i=>document.getElementById(i);const src=$('lcCpBulk').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,500);if(!src.length){$('lcCpBEst').textContent='Pega uno o varios códigos postales, uno por línea.';$('lcCpBRes').innerHTML='';return;}
+ $('lcCpBEst').textContent='Buscando municipios y comarcas…';lcCpCarga().then(()=>{LC_CPROWS=src.map(raw=>{const cp=lcCp(raw),ch=cp?lcCpBusca(cp):[],f=ch[0]||{};return {raw,cp,ch,town:f.town||'',county:f.county||''};});lcCpBulkPinta();});}
+function lcCpBulkPinta(){const $=i=>document.getElementById(i);const R=LC_CPROWS;
+ $('lcCpBRes').innerHTML='<div style="overflow:auto"><table class="lc-tab"><thead><tr><th>CP</th><th>Municipio</th><th>Comarca</th></tr></thead><tbody>'+R.map((r,i)=>'<tr><td>'+esc(r.cp||r.raw)+'</td><td>'+(r.ch.length>1?'<select data-lcbsel="'+i+'">'+r.ch.map((z,k)=>'<option value="'+k+'"'+(z.town===r.town?' selected':'')+'>'+esc(z.town)+'</option>').join('')+'</select>':'<input data-lcb="town" data-i="'+i+'" value="'+esc(r.town)+'">')+'</td><td><input data-lcb="county" data-i="'+i+'" value="'+esc(r.county)+'"></td></tr>').join('')+'</tbody></table></div>'+
+ '<label class="fl">Instalación completa (2 columnas)<textarea id="lcCpBO1" rows="4" readonly></textarea></label><button type="button" class="btn primary" data-lc="cpBC1">Copiar las 2 columnas</button><label class="fl">Aerotermia<textarea id="lcCpBO2" rows="4" readonly></textarea></label><button type="button" class="btn" data-lc="cpBC2">Copiar aerotermia</button>';lcCpBulkOut();}
+function lcCpBulkOut(){const $=i=>document.getElementById(i);const R=LC_CPROWS,ok=R.filter(r=>r.cp&&r.town&&r.county).length,amb=R.filter(r=>r.ch.length>1).length;
+ $('lcCpBO1').value=R.map(r=>(r.cp&&r.town?r.cp+' '+r.town:'')+'\t'+(r.county||'')).join('\n');$('lcCpBO2').value=R.map(r=>r.cp&&r.town&&r.county?r.cp+' '+r.town+' / '+r.county:'').join('\n');
+ $('lcCpBEst').innerHTML='<span class="'+(ok===R.length?'lc-ok':'lc-warn')+'">'+(ok===R.length?'✅ ':'⚠️ ')+ok+' de '+R.length+' filas completas.'+(amb?' '+amb+' código(s) con varios municipios: revisa la selección.':'')+(ok<R.length?' Completa lo que falte antes de pegar en la hoja.':'')+(LC_CPDB?'':' No se cargó el catálogo completo (sin Internet).')+'</span>';}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id&&!t.dataset)return;if(t.id==='lcCpIn'){lcCpRef();if(!LC_CPDB)lcCpCarga().then(()=>{if(view==='cp')lcCpRef();});}
+ else if(t.id==='lcCpManT'||t.id==='lcCpManC'){LC_CPCUR={town:document.getElementById('lcCpManT').value.trim(),county:document.getElementById('lcCpManC').value.trim()};lcCpOut();}
+ else if(t.dataset&&t.dataset.lcb){const r=LC_CPROWS[+t.dataset.i];if(r){r[t.dataset.lcb]=t.value.trim();lcCpBulkOut();}}});
+document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='lcCpSel'){const it=lcCpBusca(lcCp(document.getElementById('lcCpIn').value));LC_CPCUR=Object.assign({},it[+t.value]||it[0]);lcCpOut();}
+ else if(t.dataset&&t.dataset.lcbsel!=null){const r=LC_CPROWS[+t.dataset.lcbsel];if(r){const z=r.ch[+t.value];r.town=z.town;r.county=z.county;lcCpBulkPinta();}}
+ else if(t.id==='lcCpIn'){const v=lcCp(t.value);if(v&&v!==t.value){t.value=v;lcCpRef();}}});
+
+/* ---------- 5. Conversor de WhatsApp ---------- */
+const LC_WA_B=/^\s*[\u200e\u200f]?\[\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]\.??\s*m\.?)?\s*,\s*\d{1,2}\/\d{1,2}\/\d{2,4}\s*\]\s*/i,LC_WA_P=/^\s*[\u200e\u200f]?\d{1,2}\/\d{1,2}\/\d{2,4}\s*,?\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]\.??\s*m\.?)?\s*[-–]\s*/i;
+function lcWaConv(raw){const lines=raw.replace(/\r\n?/g,'\n').split('\n'),msgs=[];let cur=null,rec=0;const push=()=>{if(cur!==null&&cur.trim())msgs.push(cur.trim());};
+ for(const line of lines){let rest=null;if(LC_WA_B.test(line))rest=line.replace(LC_WA_B,'');else if(LC_WA_P.test(line))rest=line.replace(LC_WA_P,'');
+  if(rest!==null){rec++;push();const s=rest.indexOf(': ');cur=s>=0?rest.slice(s+2).trim():null;}else if(cur!==null)cur+=(cur?'\n':'')+line;else if(rec===0&&line.trim())cur=line;}
+ push();return {text:msgs.join('\n\n'),count:rec,messages:msgs.length};}
+function renderLcWa(){lcCss();document.getElementById('main').innerHTML='<section class="panel page lc-page"><div class="page-h"><div><h2>Conversor de WhatsApp</h2><p>Pega una conversación copiada de WhatsApp y quita la fecha, la hora y el nombre de quien escribe, para pegar solo el texto en el lead o en la hoja.</p></div></div><div class="cards">'+
+ '<div class="card"><h3>1. Conversación pegada</h3><textarea id="lcWaIn" rows="12" placeholder="[16:59, 1/12/2026] Cliente: Hola, quería información…"></textarea><div class="row"><button type="button" class="btn primary" data-lc="waConv">Convertir</button><button type="button" class="btn ghost" data-lc="waClr">Limpiar</button></div></div>'+
+ '<div class="card"><h3>2. Texto limpio</h3><textarea id="lcWaOut" rows="12"></textarea><div class="row"><button type="button" class="btn primary" data-lc="waCopia">📋 Copiar texto</button></div><p class="hint" id="lcWaEst" style="margin:0"></p></div></div></section>';}
+
+/* ---------- Menú y vistas de Laia ---------- */
+VIEWT.cp='Códigos postales';VIEWT.wa='Conversor de WhatsApp';
+{const _mi3=menuItems;menuItems=function(){const L=_mi3.apply(this,arguments);try{if(lcEs()&&role()==='captacion'){L.push(['cp','Códigos postales','Municipio y comarca para la hoja',0]);L.push(['wa','Conversor de WhatsApp','Limpia conversaciones pegadas',0]);}}catch(e){}return L;};}
+{const _rd3=render;render=function(){if(me&&(view==='cp'||view==='wa')){if(!lcEs()){view=null;return _rd3.apply(this,arguments);}renderTop();if(view==='cp')renderLcCp();else renderLcWa();return;}return _rd3.apply(this,arguments);};}
+
+/* ---------- Clics ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lc]');if(!b)return;const a=b.dataset.lc,x=b.dataset.eid?E.find(z=>z.id===+b.dataset.eid):null,$=i=>document.getElementById(i);
+ switch(a){
+ case 'cqTipo':if(x){lcCq(x).tipo=b.dataset.t;x.cuest.w=now();x.cuest.who=me;lcCap(x);save();const bl=$('lcCq');if(bl)bl.outerHTML=lcCqHtml(x);}break;
+ case 'alProg':{if(!x)break;const d=$('lcDevDia').value,h=$('lcDevHora').value,ts=new Date(d+'T'+h+':00').getTime();if(!d||!h||isNaN(ts)||ts<Date.now()-60000){$('lcDevErr').classList.remove('hide');break;}
+  const n=$('lcDevNota').value.trim(),ag=$('lcDevAg').checked;x.alerta={fecha:d,hora:h,nota:n,agendar:ag,who:me,w:now(),hecha:false};x.seg=x.seg||[];x.seg.push({w:now(),who:me,t:'Volver a llamar',n:fDate(d)+' '+h+(ag?' · para agendar la visita':'')+(n?' · '+n:'')});
+  try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});}catch(_){}
+  toast('🔔 Alarma programada: '+lcAlTxt(x.alerta)+'.');render(true);break;}
+ case 'alHecha':if(x&&x.alerta){x.alerta.hecha=true;save();$('lcPop')?.remove();lcRefresca();toast('Alarma quitada.');}break;
+ case 'popAbrir':$('lcPop')?.remove();if(x)try{openExp(x.id);}catch(_){}break;
+ case 'popPosp':if(x&&x.alerta){const t=new Date(Date.now()+600000);x.alerta.fecha=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');x.alerta.hora=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');save();$('lcPop')?.remove();lcRefresca();toast('⏰ Te aviso otra vez a las '+x.alerta.hora+'.');}break;
+ case 'conf':if(x)lcConfAbre(x.id);break;
+ case 'confCopia':lcCopia($('lcConfTxt').value);break;
+ case 'confWa':if(x){const t=lcTelWa(x.cliente&&x.cliente.tel);window.open('https://wa.me/'+t+'?text='+encodeURIComponent($('lcConfTxt').value),'_blank','noopener');}break;
+ case 'confPng':if(x)lcTarjeta($('lcConfTxt').value).then(c=>{const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=lcNombreArchivo(x);document.body.appendChild(l);l.click();l.remove();toast('Tarjeta descargada. Puedes adjuntarla en WhatsApp.');});break;
+ case 'confShare':if(x)lcTarjeta($('lcConfTxt').value).then(c=>new Promise(r=>c.toBlob(r,'image/png'))).then(bl=>{const f=new File([bl],lcNombreArchivo(x),{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]});toast('Este dispositivo no permite compartir imágenes: usa «Descargar tarjeta».');}).catch(()=>{});break;
+ case 'cpC1':case 'cpC2':case 'cpC3':{const v=$({cpC1:'lcCpO1',cpC2:'lcCpO2',cpC3:'lcCpO3'}[a]).textContent;if(v&&v!=='—')lcCopia(v);else toast('Primero busca un código postal.');break;}
+ case 'cpC12':{const v1=$('lcCpO1').textContent,v2=$('lcCpO2').textContent;if(v1!=='—'&&v2!=='—')lcCopia(v1+'\t'+v2);else toast('Faltan el municipio o la comarca.');break;}
+ case 'cpBulk':lcCpBulkRun();break;
+ case 'cpBulkClr':$('lcCpBulk').value='';LC_CPROWS=[];$('lcCpBRes').innerHTML='';$('lcCpBEst').textContent='';break;
+ case 'cpBC1':lcCopia($('lcCpBO1').value);break;
+ case 'cpBC2':lcCopia($('lcCpBO2').value);break;
+ case 'waConv':{const v=$('lcWaIn').value;if(!v.trim()){$('lcWaEst').textContent='Pega primero la conversación de WhatsApp.';break;}const r=lcWaConv(v);$('lcWaOut').value=r.text;$('lcWaEst').textContent=r.count?'✅ '+r.messages+' mensajes con texto preparados, sin fecha, hora ni remitente.':'✅ Texto preparado. No se encontraron encabezados de WhatsApp; se ha conservado el texto pegado.';break;}
+ case 'waClr':$('lcWaIn').value='';$('lcWaOut').value='';$('lcWaEst').textContent='';break;
+ case 'waCopia':if($('lcWaOut').value.trim())lcCopia($('lcWaOut').value);else $('lcWaEst').textContent='Primero convierte una conversación.';break;}
+});
 </script>
 
 </body>
