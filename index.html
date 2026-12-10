@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-T+fwxgnjysZn7Xjc0VA+HYURFZOAi53kfQA5lvUD0CU='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-gAeuX8Swuib2Vkr05SGnFMmvb1BGTgqn1k78pq0VC98='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1099,6 +1099,64 @@ function pmSelK(id,ops,v){return '<select id="'+id+'">'+ops.map(o=>'<option valu
 
 /* Presupuesto manual: grúa y estructura Solarbloc en las especificaciones */
 {const _psG=presSpec;presSpec=function(x,...r){const L=_psG.call(this,x,...r);try{const fv=x&&x.manual&&x.fv;if(fv&&(fv.solarBloc==='Sí'||fv.grua==='Sí')){let k=L.findIndex(e=>/^Estructura/i.test(e[0]||''));k=k<0?L.length:k+1;const A=[];if(fv.solarBloc==='Sí')A.push(['Estructura Solarbloc','Incluida']);if(fv.grua==='Sí')A.push(['Grúa para la instalación','Incluida']);L.splice(k,0,...A);}}catch(e){}return L;};}
+/* «Generar presupuesto»: opciones extra para el mismo cliente; cada una crea su expediente con su presupuesto */
+function pmOptBlock(o,d){d=d||{};const fv=d.fv||null,ae=d.aero||null,P='pe_',id=k=>P+k+'_'+o,
+sel_=(k,ops,v)=>'<select id="'+id(k)+'">'+ops.map(z=>'<option'+(z===v?' selected':'')+'>'+esc(z)+'</option>').join('')+'</select>',
+num=(k,v,st)=>'<input type="number" inputmode="decimal" min="0" step="'+(st||1)+'" id="'+id(k)+'" value="'+esc(v==null?'':v)+'">',
+ex=fv?(fv.grua==='Sí'&&fv.solarBloc==='Sí'?'ambos':fv.grua==='Sí'?'grua':fv.solarBloc==='Sí'?'sb':'no'):'no',
+pf=fv?(fv.panelFicha||ecoPanelInfo(fv).ficha):'panelSS515',pot=fv?(fv.panelFicha?fv.potPlaca:ecoPanelInfo(fv).ficha==='panelSS515'?515:fv.potPlaca):515,
+tipo=fv&&ae?'Placas solares y aerotermia':ae?'Aerotermia':'Placas solares';
+return '<div class="peOpt" data-o="'+o+'" style="border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card,#fff)">'+
+'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b class="peOptT">Otra opción</b><button type="button" class="btn ghost peQuitar" data-o="'+o+'">Quitar</button></div>'+
+'<label class="fl">Tipo de instalación'+sel_('tipo',['Placas solares','Aerotermia','Placas solares y aerotermia'],tipo)+'</label>'+
+'<div id="'+id('FV')+'"><div class="row"><label class="fl">Nº de placas'+num('placas',fv?fv.placas:10)+'</label><label class="fl">Potencia placa (W)'+num('pot',pot||515)+'</label><label class="fl">Placas (ficha técnica)'+pmSelK(id('panel'),PANELF.map(z=>[z[0],z[1]]),pf)+'</label></div>'+
+'<div class="row"><label class="fl">Nº de inversores'+num('invN',fv?fv.invN:1)+'</label><label class="fl">Potencia inversor (kW)'+num('invKW',fv?fv.invKW:5,0.1)+'</label><label class="fl">Instalación eléctrica'+sel_('inst',['Monofásica','Trifásica'],fv&&fv.instalacion==='Trifásica'?'Trifásica':'Monofásica')+'</label></div>'+
+'<div class="row"><label class="fl">Nº de baterías'+num('batN',fv?fv.batN:0)+'</label><label class="fl">Capacidad batería (kWh)'+num('batKWh',fv?fv.batKWh:5,0.1)+'</label><label class="fl">Batería (ficha técnica)'+pmSelK(id('batMarca'),[['Deye',FICHAS.bat[1].replace(/^batería /,'')],['Uhome',FICHAS.batUhome[1].replace(/^batería /,'')]],fv&&fv.batMarca==='Uhome'?'Uhome':'Deye')+'</label></div>'+
+'<div class="row"><label class="fl">Cargador de coche'+pmSelK(id('carg'),[['No','Sin cargador'],['Sí, 8,5 kW',FICHAS.carg[1].replace(/^cargador /,'')+' 8,5 kW']],fv&&fv.cargador&&fv.cargador!=='No'?'Sí, 8,5 kW':'No')+'</label><label class="fl">Grúa y estructura Solarbloc'+pmSelK(id('extra'),[['no','Sin grúa ni Solarbloc'],['ambos','Grúa y Solarbloc'],['grua','Solo grúa'],['sb','Solo Solarbloc']],ex)+'</label></div></div>'+
+'<div id="'+id('AE')+'"><div class="row"><label class="fl">Aerotermia (ficha técnica)'+pmSelK(id('aeroF'),AEROF.map(k=>[k,FICHAS[k][1].replace(/^aerotermia /,'')]),ae&&ae.ficha&&FICHAS[ae.ficha]?ae.ficha:'aeroAq12')+'</label><label class="fl">Superficie (m²)'+num('m2',ae?ae.m2:120)+'</label><label class="fl">¿Hibridar?'+sel_('hib',['No','Sí'],ae&&ae.hibridar==='Sí'?'Sí':'No')+'</label></div></div>'+
+'<div class="row"><label class="fl">Nº de presupuesto *<input type="text" id="'+id('no')+'" autocomplete="off" value="'+esc(d.no||'')+'"></label><label class="fl">Precio total (IVA incl.) *'+num('precio','',0.01)+'</label></div>'+
+'<label class="fl">Observaciones para el cliente (opcional)<textarea id="'+id('obs')+'" rows="2"></textarea></label></div>';}
+function peBind(o){const g=k=>document.getElementById('pe_'+k+'_'+o);if(!g('tipo'))return;
+const upd=()=>{const t=g('tipo').value;g('FV').classList.toggle('hide',t==='Aerotermia');g('AE').classList.toggle('hide',t==='Placas solares');};g('tipo').addEventListener('change',upd);upd();
+g('panel').addEventListener('change',()=>{const w={panelSS515:515,panelTrina515:515,panelJA:540}[g('panel').value];if(w)g('pot').value=w;});}
+function peTitles(){const L=[...document.querySelectorAll('.peOpt')];L.forEach((d,i)=>d.querySelector('.peOptT').textContent='Opción '+(i+2)+' (otro presupuesto para este cliente)');
+const b=document.querySelector('[data-act="genPres"]');if(b&&!b.disabled){if(!b.dataset.t0)b.dataset.t0=b.textContent;b.textContent=L.length?b.dataset.t0+' (y '+L.length+(L.length>1?' opciones':' opción')+' más)':b.dataset.t0;}}
+function peRead(o){const g=k=>(document.getElementById('pe_'+k+'_'+o)?.value||'').trim(),n=k=>Math.max(0,Number(String(g(k)).replace(',','.'))||0),t=g('tipo'),fv=t!=='Aerotermia',ae=t!=='Placas solares';
+if(fv&&!(n('placas')>0||n('invN')>0||n('batN')>0))return 'pon al menos las placas, el inversor o las baterías.';
+if(fv&&n('invN')>0&&!(n('invKW')>0))return 'pon la potencia del inversor.';
+if(fv&&n('batN')>0&&!(n('batKWh')>0))return 'pon la capacidad de la batería.';
+if(ae&&!(n('m2')>0))return 'pon los m² de la vivienda.';
+if(!g('no')||!(n('precio')>0))return 'pon el nº de presupuesto y el precio.';
+return {no:g('no'),precio:n('precio'),obs:g('obs'),
+fv:fv?{'placas':n('placas'),'potPlaca':n('pot')||515,'marca':(PANELF.find(z=>z[0]===g('panel'))||[,,'SolarSpace'])[2].replace('Trina Solar','Trina'),'panelFicha':g('panel'),'invN':n('invN'),'invKW':n('invKW'),'instalacion':g('inst'),'batN':n('batN'),'batKWh':n('batKWh'),'batMarca':g('batMarca'),'cargador':g('carg'),'grua':['ambos','grua'].includes(g('extra'))?'Sí':'No','solarBloc':['ambos','sb'].includes(g('extra'))?'Sí':'No','altSinBat':false}:null,
+aero:ae?{'m2':n('m2'),'hibridar':g('hib'),'ficha':g('aeroF')}:null};}
+let PE_N=0;
+{const _abPE=actionBox;actionBox=function(x){let h=_abPE.apply(this,arguments);try{const k='<span class="err hide" id="errOf">';
+if(x&&x.stage==='preparacion'&&['oficina','direccion'].includes(role())&&h.includes(k)){h=h.replace(/<button type="button" class="btn ghost pmOtra"[^>]*>[^<]*<\/button>/,'');
+h=h.replace(k,'<div id="peOpts" data-x="'+x.id+'"></div><span class="err hide" id="peErr"></span><button type="button" class="btn ghost" id="peMas" data-x="'+x.id+'" style="width:100%;margin:6px 0 10px;border-style:dashed">+ Añadir otra opción (el cliente pide varios presupuestos)</button>'+k);}}catch(e){}return h;};}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+const mas=t.closest('#peMas');if(mas){e.preventDefault();e.stopPropagation();const x=E.find(z=>String(z.id)===mas.dataset.x);if(!x)return;const o=PE_N++,n0=(document.getElementById('tacliaNo')?.value||'').trim(),cnt=document.querySelectorAll('.peOpt').length;
+document.getElementById('peOpts').insertAdjacentHTML('beforeend',pmOptBlock(o,{fv:x.fv,aero:x.aero,no:n0?n0+'-'+String.fromCharCode(66+cnt):''}));peBind(o);peTitles();return;}
+const q=t.closest('.peQuitar');if(q){e.preventDefault();e.stopPropagation();document.querySelector('.peOpt[data-o="'+q.dataset.o+'"]')?.remove();peTitles();return;}
+const gb=t.closest('[data-act="genPres"]');if(!gb)return;const L=[...document.querySelectorAll('.peOpt')];if(!L.length)return;
+const err=m=>{const s=document.getElementById('peErr');if(s){s.textContent=m;s.classList.remove('hide');s.scrollIntoView({block:'center',behavior:'smooth'});}e.preventDefault();e.stopImmediatePropagation();},
+no0=(document.getElementById('tacliaNo')?.value||'').trim(),p0=+(document.getElementById('precioProp')?.value||0);
+document.getElementById('peErr')?.classList.add('hide');
+if(!no0||!(p0>0))return;
+const x=E.find(z=>String(z.id)===document.getElementById('peOpts')?.dataset.x);if(!x)return;
+const R=[],nos=new Set([no0]);for(let i=0;i<L.length;i++){const r=peRead(L[i].dataset.o);if(typeof r==='string')return err('Opción '+(i+2)+': '+r);if(nos.has(r.no))return err('Opción '+(i+2)+': el nº de presupuesto está repetido; cada opción necesita uno distinto.');nos.add(r.no);R.push(r);}
+let ids=[];try{for(const r of R)ids.push(nextId('exp'));}catch(er){return err('Sin conexión con el servidor para crear las opciones. Inténtalo de nuevo.');}
+L.forEach(d=>d.remove());
+const N=R.length+1;x.grupo=x.grupo||x.id;x.opcion='1 de '+N;log(x,'El cliente pide '+N+' opciones: se crean '+R.length+' presupuesto'+(R.length>1?'s':'')+' más');
+setTimeout(async()=>{let ok=0,fallo=null;
+for(let i=0;i<R.length;i++){const r=R[i],y=JSON.parse(JSON.stringify(x));
+y.id=ids[i];y.stage='preparacion';y.grupo=x.grupo;y.opcion=(i+2)+' de '+N;y.pres={'prop':r.precio};delete y.oferta;delete y.aprob;
+y.files=(y.files||[]).filter(f=>f.cat!=='Presupuesto');y.log=(y.log||[]).filter(l=>!/^(Presupuesto|El cliente pide|Visto bueno|Aceptada)/.test(l.a||''));
+y.tipos=[...(r.fv?['fv']:[]),...(r.aero?['aero']:[])];if(r.fv)y.fv=Object.assign({},x.fv||{},r.fv);else delete y.fv;if(r.aero)y.aero=Object.assign({},x.aero||{},r.aero);else delete y.aero;
+log(y,'Opción '+(i+2)+' de '+N+' para este cliente, creada desde el expediente #'+x.id);E.push(y);
+try{const g=await genPresupuesto(y,r.precio,r.no,r.obs);log(y,'Presupuesto '+r.no+' generado por la app ('+eur(r.precio)+', '+g.pages+' páginas)',r.obs||'');ok++;}catch(er){fallo=fallo||(er&&er.message||String(er));}}
+toast(fallo?'Se han creado las opciones, pero algún PDF no se ha podido generar ('+fallo+'). Ábrelas en la Bandeja y pulsa «Generar presupuesto».':'Además se han creado '+R.length+' presupuesto'+(R.length>1?'s':'')+' más para este cliente (opciones '+[...Array(R.length)].map((_,i)=>i+2).join(', ')+'). Los tienes en la Bandeja.');
+try{renderTop();const lc=document.querySelector('section.list-col');if(lc&&view==='exp'){const y=window.scrollY;renderGrid();window.scrollTo({top:y});}}catch(er){}},300);},true);
 </script>
 
 </body>
