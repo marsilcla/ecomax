@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-Te4WayC3YkrgVCHQf4Hu8QcbP9kMGfDETXO+t+tZn3A='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-OD9FUbbsLzjYQsWl5Esc392DtLYwE9czN6Np9ebhQkw='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -848,7 +848,8 @@ $id('main').innerHTML='<section class="panel page" style="max-width:720px;margin
 '<label class="fl" style="margin-bottom:12px">Inversor (ficha técnica)'+pmSelK('pm_invM',[['inv',FICHAS.inv[1].replace(/^inversor /,'')+' híbrido']],'inv')+'</label>'+
 '<div class="row" style="margin-bottom:12px"><label class="fl">Nº de inversores'+num('pm_invN',1)+'</label><label class="fl">Potencia del inversor (kW)'+num('pm_invKW',5,0.1)+'</label><label class="fl">Instalación eléctrica'+sel_('pm_inst',['Monofásica','Trifásica'],'Monofásica')+'</label></div>'+
 '<div class="row" style="margin-bottom:12px"><label class="fl">Nº de baterías'+num('pm_batN',0)+'</label><label class="fl">Capacidad de cada batería (kWh)'+num('pm_batKWh',5,0.1)+'</label><label class="fl">Batería (ficha técnica)'+pmSelK('pm_batMarca',[['Deye',FICHAS.bat[1].replace(/^batería /,'')],['Uhome',FICHAS.batUhome[1].replace(/^batería /,'')]],'Deye')+'</label></div>'+
-'<label class="fl">Cargador de coche (ficha técnica)'+pmSelK('pm_carg',[['No','Sin cargador'],['Sí, 8,5 kW',FICHAS.carg[1].replace(/^cargador /,'')+' 8,5 kW']],'No')+'</label></div>'+
+'<label class="fl">Cargador de coche (ficha técnica)'+pmSelK('pm_carg',[['No','Sin cargador'],['Sí, 8,5 kW',FICHAS.carg[1].replace(/^cargador /,'')+' 8,5 kW']],'No')+'</label>'+
+'<label class="fl" style="margin-top:12px">Grúa y estructura Solarbloc'+pmSelK('pm_extra',[['no','Sin grúa ni estructura Solarbloc'],['ambos','Grúa y estructura Solarbloc'],['grua','Solo grúa'],['sb','Solo estructura Solarbloc']],'no')+'</label></div>'+
 '<div id="pmAE" class="hide"><label class="fl" style="margin-bottom:12px">Aerotermia (ficha técnica)'+pmSelK('pm_aeroF',AEROF.map(k=>[k,FICHAS[k][1].replace(/^aerotermia /,'')]),'aeroAq12')+'</label><div class="row"><label class="fl">Superficie de la vivienda (m²)'+num('pm_m2',120)+'</label><label class="fl">¿Hibridar con el sistema actual?'+sel_('pm_hib',['No','Sí'],'No')+'</label></div></div>'+
 '<h3>Presupuesto</h3>'+
 '<div class="row"><label class="fl">Nº de presupuesto *<input type="text" id="pm_no" autocomplete="off"></label><label class="fl">Precio total (IVA incl.) *'+num('pm_precio','',0.01)+'</label></div>'+
@@ -873,7 +874,7 @@ let id;try{id=nextId('exp');}catch(e){return;}
 const x={'id':id,'capt':null,'stage':'preparacion','origen':'Presupuesto manual (oficina)','manual':true,'comercial':v('comercial')||null,'tipos':[...(fv?['fv']:[]),...(ae?['aero']:[])],
 'cliente':{'nombre':v('nom'),'tel':v('tel'),'email':v('mail'),'calle':v('calle'),'pueblo':v('pob'),'comarca':v('com')},
 'pres':{'prop':n('precio')},'seg':[],'fotos':[],'docs':[],'files':[],'log':[]};
-if(fv){x.fv={'placas':n('placas'),'potPlaca':n('pot')||540,'marca':(PANELF.find(o=>o[0]===v('panel'))||[,,'SolarSpace'])[2].replace('Trina Solar','Trina'),'panelFicha':v('panel'),'invN':n('invN'),'invKW':n('invKW'),'instalacion':v('inst'),'batN':n('batN'),'batKWh':n('batKWh'),'batMarca':v('batMarca'),'cargador':v('carg'),'altSinBat':false,'consumo':''};}
+if(fv){x.fv={'placas':n('placas'),'potPlaca':n('pot')||540,'marca':(PANELF.find(o=>o[0]===v('panel'))||[,,'SolarSpace'])[2].replace('Trina Solar','Trina'),'panelFicha':v('panel'),'invN':n('invN'),'invKW':n('invKW'),'instalacion':v('inst'),'batN':n('batN'),'batKWh':n('batKWh'),'batMarca':v('batMarca'),'cargador':v('carg'),'grua':['ambos','grua'].includes(v('extra'))?'Sí':'No','solarBloc':['ambos','sb'].includes(v('extra'))?'Sí':'No','altSinBat':false,'consumo':''};}
 if(ae){x.aero={'m2':n('m2'),'hibridar':v('hib'),'ficha':v('aeroF')};}
 const pi=[];if(fv&&x.fv.placas)pi.push(x.fv.placas+' placas');if(fv&&x.fv.batN)pi.push(x.fv.batN+'×'+x.fv.batKWh+' kWh');if(ae)pi.push('Aerotermia '+x.aero.m2+' m²');x.interes=pi.join(' + ')||'Inversor';
 log(x,'Presupuesto creado a mano por oficina (sin ficha de visita)');E.push(x);
@@ -923,6 +924,9 @@ function ecoFvNorm(x){try{const fv=x&&x.fv;if(fv&&+fv.placas>0&&!fv.marca&&+fv.p
 /* Presupuesto manual: desplegables de equipos con ficha técnica */
 function pmSelK(id,ops,v){return '<select id="'+id+'">'+ops.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';}
 {const _pePMa=presEquipos;presEquipos=function(x,...r){const L=_pePMa.call(this,x,...r);try{const f=x&&x.aero&&x.aero.ficha;if(f&&FICHAS[f]){const it=L.find(e=>/^aero/.test(e.ficha||''));if(it){it.ficha=f;it.img=AEROIMG[f]||it.img;it.s=FICHAS[f][1].replace(/^aerotermia /,'');it.d='Para '+x.aero.m2+' m²'+(x.aero.hibridar==='Sí'?' · hibridada':'');}}}catch(e){}return L;};}
+
+/* Presupuesto manual: grúa y estructura Solarbloc en las especificaciones */
+{const _psG=presSpec;presSpec=function(x,...r){const L=_psG.call(this,x,...r);try{const fv=x&&x.manual&&x.fv;if(fv&&(fv.solarBloc==='Sí'||fv.grua==='Sí')){let k=L.findIndex(e=>/^Estructura/i.test(e[0]||''));k=k<0?L.length:k+1;const A=[];if(fv.solarBloc==='Sí')A.push(['Estructura Solarbloc','Incluida']);if(fv.grua==='Sí')A.push(['Grúa para la instalación','Incluida']);L.splice(k,0,...A);}}catch(e){}return L;};}
 </script>
 
 </body>
