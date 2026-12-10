@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-CqtMdmVFHZg9NgFVverpeH7piONy7xza8Xt8jjoTrcc='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-3ostVOzFPTobNF1TKy1emrv++JGpbwy7CajupC7V2lc='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -530,21 +530,22 @@ async function lcCopia(t){let ok=false;try{await navigator.clipboard.writeText(t
 const LC_SN4=['No indicado','Sí','No','No lo sabe'];
 const LC_CQ={
  fv:{t:'☀️ Placas solares',g:[
-  ['Vivienda y tejado',[{k:'vivienda',l:'¿Es un piso o una casa?',o:['No indicado','Piso','Casa']},{k:'permiso',l:'Permiso de la comunidad OK',c:1,s:v=>v.vivienda==='Piso'},{k:'propiedad',l:'¿Vivienda en propiedad?',o:LC_SN4},{k:'tejado',l:'Tipo de tejado',o:['No lo sabe','Plano','Inclinado','Otro']},{k:'tejadoNotas',l:'Observaciones del tejado',a:1},{k:'personas',l:'Personas en la vivienda',n:1},{k:'residencia',l:'Tipo de residencia',o:['No indicado','Habitual','Segunda residencia']},{k:'superficie',l:'Superficie disponible aproximada',ph:'Ej. 50 m² / No lo sabe'}]],
-  ['Consumo y equipamiento',[{k:'consumo',l:'Factura eléctrica habitual (€/mes)',n:1,ph:'Ej. 120'},{k:'aire',l:'¿Tiene aire acondicionado?',o:['No indicado','Sí','No','No lo sabe','Quiere instalar en un futuro']},{k:'splits',l:'Número de splits',n:1,s:v=>v.aire==='Sí'},{k:'coche',l:'¿Tiene coche eléctrico?',o:['No indicado','Sí','No','No lo sabe','Quiere comprar']},{k:'piscina',l:'¿Tiene piscina?',o:['No indicado','Sí','No','No lo sabe','Quiere instalar']},{k:'calefaccion',l:'¿Tiene calefacción eléctrica?',o:LC_SN4},{k:'instalacion',l:'Tipo de instalación eléctrica',o:['No lo sabe','Monofásica','Trifásica']}]],
-  ['Comentarios',[{k:'obs',l:'Comentarios de la llamada',a:1}]],
+  ['Vivienda y tejado',[{k:'vivienda',l:'¿Es un piso o una casa?',o:['No indicado','Piso','Casa']},{k:'permiso',l:'Permiso de la comunidad OK',c:1,s:v=>v.vivienda==='Piso'},{k:'propiedad',l:'¿Vivienda en propiedad?',o:LC_SN4},{k:'tejado',l:'Tipo de tejado',o:['No lo sabe','Plano','Inclinado','Otro']},{k:'tejadoNotas',l:'Observaciones del tejado',a:1,ph:'Orientación, estado, obstáculos o detalles del tejado...'},{k:'personas',l:'Personas en la vivienda',n:1,ph:'Ej. 4'},{k:'residencia',l:'Tipo de residencia',o:['No indicado','Habitual','Segunda residencia']},{k:'superficie',l:'Superficie disponible aproximada',ph:'Ej. 50 m² / No lo sabe'}]],
+  ['Consumo y equipamiento',[{k:'consumo',l:'Factura eléctrica habitual (€/mes)',n:1,ph:'Ej. 120'},{k:'aire',l:'¿Tiene aire acondicionado?',o:['No indicado','Sí','No','No lo sabe','Quiere instalar en un futuro']},{k:'splits',l:'Número de splits',n:1,s:v=>v.aire==='Sí'},{k:'coche',l:'¿Tiene coche eléctrico?',o:['No indicado','Sí','No','No lo sabe','Quiere comprar']},{k:'piscina',l:'¿Tiene piscina?',o:['No indicado','Sí','No','No lo sabe','Quiere instalar']},{k:'calefaccion',l:'¿Tiene calefacción eléctrica?',o:LC_SN4}]],
+  ['Instalación eléctrica',[{k:'instalacion',l:'Tipo de instalación eléctrica',o:['No lo sabe','Monofásica','Trifásica']}]],
+  ['Observaciones',[{k:'obs',l:'Comentarios de la llamada',a:1,ph:'Interés del cliente, dudas, detalles de la vivienda, información pendiente...'}]],
   ['Opciones especiales',[{k:'inviable',l:'🚫 Proyecto inviable',c:1},{k:'ampliacion',l:'☀️ Ampliación de placas',c:1},{k:'placasAct',l:'Número de placas actuales',n:1,s:v=>!!v.ampliacion},{k:'waInversor',l:'WhatsApp enviado para pedir foto del inversor',c:1,s:v=>!!v.ampliacion},{k:'ampObs',l:'Observaciones de la ampliación',a:1,s:v=>!!v.ampliacion}]]]},
  aero:{t:'♨️ Aerotermia',g:[
   ['Vivienda',[{k:'vivienda',l:'¿Es un piso o una casa?',o:['No indicado','Piso','Casa']},{k:'metros',l:'Metros calefactables (m²)',n:1},{k:'plantas',l:'Número de plantas',n:1},{k:'personas',l:'¿Cuántas personas viven en la vivienda?',n:1},{k:'propiedad',l:'¿Vivienda en propiedad?',o:['No indicado','Sí','No']},{k:'habitual',l:'¿Es su residencia habitual?',o:['No indicado','Sí','No']}]],
   ['Calefacción y clima',[{k:'calAct',l:'Tipo de calefacción actual',o:['No indicado','Gas natural','Gasoil','GLP / propano / butano','Pellets','Estufa de leña','Chimenea / leña','Radiadores eléctricos','Bomba de calor / splits','Aerotermia existente','Sin calefacción','Otro']},{k:'emisores',l:'¿Cómo se distribuye el calor?',o:['No lo sabe','Radiadores','Suelo radiante','Fancoils','Aire por conductos','Estufas / aparatos independientes','Otro']},{k:'radiadores',l:'Tipo de radiadores',o:['No lo sabe','Hierro fundido','Aluminio','Acero','Mixtos','No tiene radiadores'],s:v=>v.emisores==='Radiadores'},{k:'ac',l:'¿Tiene aire acondicionado (AC)?',o:LC_SN4},{k:'splits',l:'¿Cuántos splits tiene?',n:1,s:v=>v.ac==='Sí'},{k:'gasto',l:'Gasto aprox. en calefacción (€/año)',n:1}]],
   ['Electricidad y espacio',[{k:'placas',l:'¿Tiene placas solares?',o:LC_SN4},{k:'numPlacas',l:'¿Cuántas placas solares tiene?',n:1,s:v=>v.placas==='Sí'},{k:'bateria',l:'¿Tiene batería para las placas?',o:LC_SN4,s:v=>v.placas==='Sí'},{k:'fase',l:'Instalación eléctrica',o:['No lo sabe','Monofásica','Trifásica']},{k:'exterior',l:'¿Tiene espacio exterior para la unidad de aerotermia?',o:LC_SN4}]],
-  ['Comentarios',[{k:'obs',l:'Comentarios de la llamada',a:1}]],
+  ['Observaciones',[{k:'obs',l:'Comentarios de la llamada',a:1,ph:'Interés del cliente, dudas, detalles de la vivienda, información pendiente...'}]],
   ['Opciones especiales',[{k:'inviable',l:'🚫 Proyecto inviable',c:1}]]]}};
 function lcCq(x){if(!x.cuest||typeof x.cuest!=='object')x.cuest={tipo:(x.tipos||[]).includes('aero')&&!(x.tipos||[]).includes('fv')?'aero':'fv',fv:{},aero:{}};x.cuest.fv=x.cuest.fv||{};x.cuest.aero=x.cuest.aero||{};return x.cuest;}
 function lcCampo(f,v,eid){const a='data-lcq="'+f.k+'" data-eid="'+eid+'"',val=v[f.k];
  if(f.c)return '<label class="fl lc-chk'+(f.a?' lc-full':'')+'"><input type="checkbox" '+a+(val?' checked':'')+'> '+f.l+'</label>';
  if(f.o)return '<label class="fl">'+f.l+'<select '+a+'>'+f.o.map(o=>'<option'+(val===o?' selected':'')+'>'+o+'</option>').join('')+'</select></label>';
- if(f.a)return '<label class="fl lc-full">'+f.l+'<textarea '+a+' rows="2">'+esc(val||'')+'</textarea></label>';
+ if(f.a)return '<label class="fl lc-full">'+f.l+'<textarea '+a+' rows="2" placeholder="'+esc(f.ph||'')+'">'+esc(val||'')+'</textarea></label>';
  return '<label class="fl">'+f.l+'<input type="'+(f.n?'number':'text')+'"'+(f.n?' inputmode="numeric" min="0"':'')+' '+a+' placeholder="'+esc(f.ph||'')+'" value="'+esc(val||'')+'"></label>';}
 function lcCqHtml(x){lcCss();const c=lcCq(x),D=LC_CQ[c.tipo],v=c[c.tipo];
  return '<div class="sec capq lc-cq" id="lcCq"><h4>Cuestionario de la llamada</h4><p class="hint" style="margin:0 0 10px">Se guarda solo al rellenarlo. Lo verán el comercial y oficina.'+(c.w?' Último cambio: '+esc(first(c.who||me))+' · '+esc(c.w):'')+'</p>'+
@@ -557,8 +558,8 @@ function lcCap(x){const c=x.cuest,v=c[c.tipo]||{},cap=Object.assign({},x.cap||{}
  if(c.tipo==='fv'){put('propiedad',sn(v.propiedad));put('tejado',{'Plano':'Plana transitable','No lo sabe':'No lo sabe'}[v.tejado]);put('personas',v.personas);if(/^(Habitual|Segunda residencia)$/.test(v.residencia||''))put('residencia',v.residencia);put('superficie',v.superficie);put('factura',v.consumo);put('aire',sn(v.aire));put('coche',sn(v.coche));put('piscina',sn(v.piscina));put('calefaccion',sn(v.calefaccion));}
  else{put('propiedad',sn(v.propiedad));put('personas',v.personas);put('residencia',{'Sí':'Habitual','No':'Segunda residencia'}[v.habitual]);put('aire',sn(v.ac));}
  x.cap=cap;}
-document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('[data-lcq]');if(!el)return;const x=E.find(z=>z.id===+el.dataset.eid);if(!x)return;const c=lcCq(x),v=c[c.tipo];
- v[el.dataset.lcq]=el.type==='checkbox'?(el.checked?'Sí':''):el.value.trim();c.w=now();c.who=me;lcCap(x);save();
+document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('[data-lcq]');if(!el)return;const x=el.dataset.eid==='new'?LC_NEW:E.find(z=>z.id===+el.dataset.eid);if(!x)return;const c=lcCq(x),v=c[c.tipo];
+ v[el.dataset.lcq]=el.type==='checkbox'?(el.checked?'Sí':''):el.value.trim();c.w=now();c.who=me;lcCap(x);if(x!==LC_NEW)save();
  const dep=LC_CQ[c.tipo].g.some(([,L])=>L.some(f=>f.s&&String(f.s).includes('v.'+el.dataset.lcq)));if(dep){const b=document.getElementById('lcCq');if(b)b.outerHTML=lcCqHtml(x);}},true);
 {const _tr3=tabRes;tabRes=function(x){let h=_tr3.apply(this,arguments);try{
  if(lcEs()&&['lead','visita'].includes(x.stage)){const a='<div class="sec capq"><h4>Lo que cuenta el cliente</h4>',i=h.indexOf(a);const nuevo=lcCqHtml(x);if(i>=0){const j=h.indexOf('</div></div>',h.indexOf('<div class="f">',i));if(j>0)return h.slice(0,i)+nuevo+h.slice(j+12);}return h+nuevo;}
@@ -682,7 +683,7 @@ VIEWT.cp='Códigos postales';VIEWT.wa='Conversor de WhatsApp';
 /* ---------- Clics ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lc]');if(!b)return;const a=b.dataset.lc,x=b.dataset.eid?E.find(z=>z.id===+b.dataset.eid):null,$=i=>document.getElementById(i);
  switch(a){
- case 'cqTipo':if(x){lcCq(x).tipo=b.dataset.t;x.cuest.w=now();x.cuest.who=me;lcCap(x);save();const bl=$('lcCq');if(bl)bl.outerHTML=lcCqHtml(x);}break;
+ case 'cqTipo':{const x=b.dataset.eid==='new'?LC_NEW:E.find(z=>z.id===+b.dataset.eid);if(x){lcCq(x).tipo=b.dataset.t;x.cuest.w=now();x.cuest.who=me;lcCap(x);if(x!==LC_NEW)save();const bl=$('lcCq');if(bl)bl.outerHTML=lcCqHtml(x);}}break;
  case 'alProg':{if(!x)break;const d=$('lcDevDia').value,h=$('lcDevHora').value,ts=new Date(d+'T'+h+':00').getTime();if(!d||!h||isNaN(ts)||ts<Date.now()-60000){$('lcDevErr').classList.remove('hide');break;}
   const n=$('lcDevNota').value.trim(),ag=$('lcDevAg').checked;x.alerta={fecha:d,hora:h,nota:n,agendar:ag,who:me,w:now(),hecha:false};x.seg=x.seg||[];x.seg.push({w:now(),who:me,t:'Volver a llamar',n:fDate(d)+' '+h+(ag?' · para agendar la visita':'')+(n?' · '+n:'')});
   try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});}catch(_){}
@@ -705,6 +706,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  case 'waClr':$('lcWaIn').value='';$('lcWaOut').value='';$('lcWaEst').textContent='';break;
  case 'waCopia':if($('lcWaOut').value.trim())lcCopia($('lcWaOut').value);else $('lcWaEst').textContent='Primero convierte una conversación.';break;}
 });
+
+/* ---------- Cuestionario también en «+ Nuevo lead» de Laia ---------- */
+let LC_NEW=null;
+{const _lf3=leadForm;leadForm=function(){let h=_lf3.apply(this,arguments);try{if(lcEs()){LC_NEW={id:'new',tipos:['fv'],cap:{}};const old=capFields({},!0),q=lcCqHtml(LC_NEW).replace('<div class="sec capq lc-cq" id="lcCq"><h4>Cuestionario de la llamada</h4><p class="hint" style="margin:0 0 10px">Se guarda solo al rellenarlo. Lo verán el comercial y oficina.</p>','<div class="sec capq lc-cq" id="lcCq"><h4>Cuestionario de la llamada</h4><p class="hint" style="margin:0 0 10px">Se guarda con el lead. Lo verán el comercial y oficina.</p>');const i=h.indexOf(old);if(i>=0)h=h.slice(0,i)+q+h.slice(i+old.length);}}catch(e){}return h;};}
+{const _bl3=bindLead;bindLead=function(){const r=_bl3.apply(this,arguments);try{const f=document.getElementById('fLead');if(f&&lcEs()&&LC_NEW){const antes=new Set(E.map(z=>z.id)),nl=LC_NEW;f.addEventListener('submit',()=>{const x=E.find(z=>!antes.has(z.id));if(!x||!nl.cuest)return;x.cuest=nl.cuest;nl.cuest.w=nl.cuest.w||now();nl.cuest.who=me;lcCap(x);LC_NEW=null;save();try{render(true);}catch(e){}});}}catch(e){}return r;};}
 </script>
 
 </body>
