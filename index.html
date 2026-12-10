@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-NcL5WgaKEDJK4xGdslgVjZv06bzqTZfvyvjng3lgtQk='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-M1bvv64gaAKKUMfIAGcPH7hVOFjoFSvdFlsUzbik2TU='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -758,6 +758,75 @@ let LC_NEWG=null;
  setTimeout(()=>{try{if(sel!==x.id){sel=x.id;mode='view';render(true);}
   if(g.com){const s=document.getElementById('agCom');if(!s)return;s.value=g.com;document.getElementById('agDia').value=g.dia;document.getElementById('agHora').value=g.hora;document.getElementById('agDir').value=g.dir;document.querySelector('[data-act="agendar"]')?.click();}
   else if(g.al){const d=document.getElementById('lcDevDia');if(!d)return;d.value=g.ad;document.getElementById('lcDevHora').value=g.ah;document.getElementById('lcDevNota').value=g.an;document.getElementById('lcDevAg').checked=!!g.ag;document.querySelector('[data-lc="alProg"]')?.click();}}catch(e){}},0);});}}catch(e){}return r;};}
+/* Presupuesto manual (oficina): pestaña en la Bandeja para crear un presupuesto introduciendo los datos a mano */
+Object.assign(VIEWT,{'presManual':'Presupuesto manual'});
+function presManualBtn(){try{if(!me||view!=='exp'||!['oficina','direccion'].includes(role()))return;const t=document.querySelector('section.list-col .tabs');if(!t||t.querySelector('.pmBtn'))return;
+t.insertAdjacentHTML('beforeend','<button type="button" class="pmBtn" aria-pressed="false" style="color:#4f8a1c;font-weight:700">+ Presupuesto manual</button>');
+t.querySelector('.pmBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();view='presManual';sel=null;mode='view';render();window.scrollTo({top:0});});}catch(e){}}
+{const _rgPM=renderGrid;renderGrid=function(){const r=_rgPM.apply(this,arguments);presManualBtn();return r;};}
+{const _rPM=render;render=function(a){if(me&&view==='presManual')return renderTop(),renderPresManual();const r=_rPM.apply(this,arguments);presManualBtn();return r;};}
+document.addEventListener('click',()=>setTimeout(presManualBtn,0));
+function renderPresManual(){
+const coms=Object.entries(PEOPLE).filter(([k,v])=>['comercial','captcom'].includes(v.role)).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v.name)+'</option>').join(''),
+sel_=(id,ops,v)=>'<select id="'+id+'">'+ops.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>',
+num=(id,v,st)=>'<input type="number" inputmode="decimal" min="0" step="'+(st||1)+'" id="'+id+'" value="'+v+'">';
+$id('main').innerHTML='<section class="panel page" style="max-width:720px;margin:0 auto"><div class="page-h"><div><button type="button" class="btn ghost" id="pmVolver">← Volver a la Bandeja</button><p style="margin-top:10px">Crea un presupuesto sin ficha de visita: pon los datos del cliente y lo que se instala. La app genera el PDF con el formato de Ecomax (con la portada y las fichas técnicas) y lo guarda como un expediente nuevo, listo para revisarlo y pasarlo a Gonzalo.</p></div></div>'+
+'<form class="f" id="fPresMan" novalidate>'+
+'<h3>Cliente</h3>'+
+'<label class="fl">Nombre del cliente *<input type="text" id="pm_nom" autocomplete="off"></label>'+
+'<div class="row"><label class="fl">Teléfono<input type="tel" id="pm_tel"></label><label class="fl">Email<input type="email" id="pm_mail" autocapitalize="none"></label></div>'+
+'<div class="row"><label class="fl">Dirección<input type="text" id="pm_calle"></label><label class="fl">Población *<input type="text" id="pm_pob"></label></div>'+
+'<div class="row"><label class="fl">Comarca<input type="text" id="pm_com"></label><label class="fl">Comercial<select id="pm_comercial"><option value="">Sin comercial (lo lleva oficina)</option>'+coms+'</select></label></div>'+
+'<h3>Qué se instala</h3>'+
+'<label class="fl">Tipo de instalación'+sel_('pm_tipo',['Placas solares','Aerotermia','Placas solares y aerotermia'],'Placas solares')+'</label>'+
+'<div id="pmFV"><div class="row" style="margin-bottom:12px"><label class="fl">Nº de placas'+num('pm_placas',10)+'</label><label class="fl">Potencia de cada placa (W)'+num('pm_pot',540)+'</label><label class="fl">Marca de las placas'+sel_('pm_marca',['JA Solar','Trina'],'JA Solar')+'</label></div>'+
+'<div class="row" style="margin-bottom:12px"><label class="fl">Nº de inversores'+num('pm_invN',1)+'</label><label class="fl">Potencia del inversor (kW)'+num('pm_invKW',5,0.1)+'</label><label class="fl">Instalación eléctrica'+sel_('pm_inst',['Monofásica','Trifásica'],'Monofásica')+'</label></div>'+
+'<div class="row" style="margin-bottom:12px"><label class="fl">Nº de baterías'+num('pm_batN',0)+'</label><label class="fl">Capacidad de cada batería (kWh)'+num('pm_batKWh',5,0.1)+'</label><label class="fl">Marca de la batería'+sel_('pm_batMarca',['Deye','Uhome'],'Deye')+'</label></div>'+
+'<label class="fl">Cargador de coche'+sel_('pm_carg',['No','Sí, 8,5 kW'],'No')+'</label></div>'+
+'<div id="pmAE" class="hide"><div class="row"><label class="fl">Superficie de la vivienda (m²)'+num('pm_m2',120)+'</label><label class="fl">¿Hibridar con el sistema actual?'+sel_('pm_hib',['No','Sí'],'No')+'</label></div></div>'+
+'<h3>Presupuesto</h3>'+
+'<div class="row"><label class="fl">Nº de presupuesto *<input type="text" id="pm_no" autocomplete="off"></label><label class="fl">Precio total (IVA incl.) *'+num('pm_precio','',0.01)+'</label></div>'+
+'<label class="fl">Observaciones para el cliente (opcional, salen en el presupuesto)<textarea id="pm_obs" placeholder="Ej.: incluye retirada del termo antiguo"></textarea></label>'+
+'<span class="err hide" id="pmErr"></span><button class="btn sun big" type="submit" id="pmGo">Crear y generar presupuesto</button>'+
+'<p class="hint">Después lo verás en la Bandeja. Si quieres cambiar textos o equipos, usa «Editar antes de generar» en el expediente.</p></form></section>';
+const tipo=()=>$id('pm_tipo').value,upd=()=>{$id('pmFV').classList.toggle('hide',tipo()==='Aerotermia');$id('pmAE').classList.toggle('hide',tipo()==='Placas solares');};
+$id('pm_tipo').addEventListener('change',upd);upd();
+$id('pmVolver').addEventListener('click',()=>{view='exp';sel=null;render();});
+$id('fPresMan').addEventListener('submit',async ev=>{ev.preventDefault();const v=k=>($id('pm_'+k)?.value||'').trim(),n=k=>Math.max(0,Number(String(v(k)).replace(',','.'))||0),
+err=t=>{$id('pmErr').textContent=t;$id('pmErr').classList.remove('hide');$id('pmErr').scrollIntoView({block:'center',behavior:'smooth'});};
+$id('pmErr').classList.add('hide');
+if(!v('nom')||!v('pob'))return err('Pon el nombre del cliente y la población.');
+const fv=tipo()!=='Aerotermia',ae=tipo()!=='Placas solares';
+if(fv&&!(n('placas')>0||n('invN')>0||n('batN')>0))return err('Pon al menos las placas, el inversor o las baterías.');
+if(fv&&n('invN')>0&&!(n('invKW')>0))return err('Pon la potencia del inversor.');
+if(fv&&n('batN')>0&&!(n('batKWh')>0))return err('Pon la capacidad de la batería.');
+if(ae&&!(n('m2')>0))return err('Pon los m² de la vivienda para la aerotermia.');
+if(!v('no')||!(n('precio')>0))return err('Pon el nº de presupuesto y el precio.');
+let id;try{id=nextId('exp');}catch(e){return;}
+const x={'id':id,'capt':null,'stage':'preparacion','origen':'Presupuesto manual (oficina)','manual':true,'comercial':v('comercial')||null,'tipos':[...(fv?['fv']:[]),...(ae?['aero']:[])],
+'cliente':{'nombre':v('nom'),'tel':v('tel'),'email':v('mail'),'calle':v('calle'),'pueblo':v('pob'),'comarca':v('com')},
+'pres':{'prop':n('precio')},'seg':[],'fotos':[],'docs':[],'files':[],'log':[]};
+if(fv){x.fv={'placas':n('placas'),'potPlaca':n('pot')||540,'marca':v('marca')==='Trina'?'Trina':'JA Solar','invN':n('invN'),'invKW':n('invKW'),'instalacion':v('inst'),'batN':n('batN'),'batKWh':n('batKWh'),'batMarca':v('batMarca'),'cargador':v('carg'),'altSinBat':false,'consumo':''};}
+if(ae){x.aero={'m2':n('m2'),'hibridar':v('hib')};}
+const pi=[];if(fv&&x.fv.placas)pi.push(x.fv.placas+' placas');if(fv&&x.fv.batN)pi.push(x.fv.batN+'×'+x.fv.batKWh+' kWh');if(ae)pi.push('Aerotermia '+x.aero.m2+' m²');x.interes=pi.join(' + ')||'Inversor';
+log(x,'Presupuesto creado a mano por oficina (sin ficha de visita)');E.push(x);
+const b=$id('pmGo');b.disabled=true;b.textContent='Generando…';
+try{const r=await genPresupuesto(x,n('precio'),v('no'),v('obs'));
+log(x,'Presupuesto '+v('no')+' generado por la app ('+eur(n('precio'))+', '+r.pages+' páginas)',v('obs')||'');
+toast(r.falta.length?'Generado, pero sin la ficha de: '+r.falta.join(', ')+'.':'Presupuesto generado. Revísalo antes de pasarlo a Gonzalo.');
+view='exp';sel=x.id;mode='view';render(true);window.scrollTo({top:0});try{verArchivo(x,r.fid);}catch(e){}
+}catch(e){toast('Expediente creado, pero no se ha podido generar el PDF ('+(e&&e.message||e)+'). Ábrelo en la Bandeja y pulsa «Generar presupuesto».');view='exp';sel=x.id;mode='view';render(true);}
+});}
+/* Trazabilidad de los presupuestos manuales: sin captación ni visita; consta quién lo creó */
+{const _chPM=chain;chain=function(x){const L=_chPM.apply(this,arguments);if(!x||!x.manual)return L;const l0=x.log&&x.log[0]||{};
+const R=L.filter(c=>!(c.rol==='captacion'&&!x.capt)&&!(c.rol==='comercial'&&/^Visita pendiente/.test(c.what||'')));
+const add=[{'rol':'oficina','who':l0.who||null,'what':'Creó el presupuesto a mano (sin lead ni visita)','w':l0.w,'done':true}];
+if(x.comercial)add.push({'rol':'comercial','who':x.comercial,'what':'Comercial asignado al cliente (sin visita)','w':l0.w,'done':true});
+return add.concat(R);};}
+function pmFixPeople(){try{if(view!=='exp'||sel==null)return;const x=E.find(e=>e.id===sel);if(!x||!x.manual)return;
+document.querySelectorAll('.people .person').forEach(p=>{const s=p.querySelector('small');if(!s)return;if(!x.capt&&/captación/.test(s.textContent))p.remove();else if(/· visita/.test(s.textContent))s.textContent='· comercial';});}catch(e){}}
+{const _rdPM=renderDetail;renderDetail=function(){const r=_rdPM.apply(this,arguments);pmFixPeople();return r;};}
+{const _rPM2=render;render=function(){const r=_rPM2.apply(this,arguments);pmFixPeople();return r;};}
 </script>
 
 </body>
