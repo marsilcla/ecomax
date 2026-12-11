@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-1Kljf9ahf+FVZU/Q5eQG8FKHCfNw5vejfedO/mgyJV0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-mBqEPE+F3WJSL5WBneKbK42AJv9/jxD149JwIHmzM7U='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1382,6 +1382,63 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 const d=t.closest('.pmExDel');if(d){e.preventDefault();const o=d.closest('.pmExtras')?.dataset.o;d.closest('.pmExF').remove();if(o!=null)pmExtrasTotal(o);}});
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('.pmExtras');if(b){pmExtrasTotal(b.dataset.o);return;}const m=/^pm_precio_(\d+)$/.exec(t.id||'');if(m)pmExtrasTotal(m[1]);});
 {const _psEx=presSpec;presSpec=function(x,...r){const L=_psEx.call(this,x,...r);try{if(x&&x.manual&&Array.isArray(x.extras))x.extras.forEach(z=>L.push(['Extra: '+z.c,z.imp>0?pmEur(z.imp)+' (IVA incl.)':'Incluido']));}catch(e){}return L;};}
+/* Archivo: los leads descartados y los presupuestos rechazados que llevan 30 días sin cambios pasan solos cada noche a eq_archivo (servidor: eq_archivar_srv, pg_cron «ecomax-archivo»). No se descargan al abrir la app; aquí se consultan con filtros y se pueden recuperar (eq_desarchivar). */
+Object.assign(VIEWT,{'archivo':'Archivo'});
+const ARCH_ROLES=['captacion','captcom','oficina','direccion','fininst'],ARCH_P=100;
+const ARCH={f:{per:'',est:'',mes:'',q:''},rows:[],fin:false,cargando:false,err:'',gen:0};
+{const _miA=menuItems;menuItems=function(){const r=_miA.apply(this,arguments);try{if(ARCH_ROLES.includes(role())&&!r.some(x=>x[0]==='archivo'))r.push(['archivo','Archivo','Leads descartados y presupuestos rechazados',0]);}catch(e){}return r;};}
+{const _rA=render;render=function(a){if(me&&view==='archivo'){renderTop();return renderArchivo();}return _rA.apply(this,arguments);};}
+function arNombre(k){try{return k&&PEOPLE[k]?PEOPLE[k].name:'';}catch(e){return'';}}
+function renderArchivo(){
+ if(!ARCH_ROLES.includes(role())){$id('main').innerHTML='<section class="panel page"><p>No tienes acceso al archivo.</p></section>';return;}
+ const f=ARCH.f,pers=Object.entries(PEOPLE||{}).filter(([k,v])=>v&&['comercial','captacion','captcom'].includes(v.role)).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
+ $id('main').innerHTML='<section class="panel page" style="max-width:860px;margin:0 auto">'+
+  '<p class="hint" style="margin:0 0 12px">Aquí pasan solos, cada noche, los <b>leads descartados</b> y los <b>presupuestos rechazados</b> que llevan 30 días sin cambios. No se cargan al abrir la app, así siempre va rápida. Con «Recuperar» vuelven a su sitio.</p>'+
+  '<style>#arFil input,#arFil select{width:100%;box-sizing:border-box;min-width:0}</style><div id="arFil" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px">'+
+  '<label>Persona<select id="arPer"><option value="">Todas</option>'+pers.map(([k,v])=>'<option value="'+esc(k)+'"'+(f.per===k?' selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select></label>'+
+  '<label>Estado<select id="arEst"><option value="">Todos</option><option value="descartado"'+(f.est==='descartado'?' selected':'')+'>Lead descartado</option><option value="rechazado"'+(f.est==='rechazado'?' selected':'')+'>Presupuesto rechazado</option></select></label>'+
+  '<label>Archivado en<input type="month" id="arMes" value="'+esc(f.mes)+'"></label>'+
+  '<label>Buscar<input type="search" id="arQ" placeholder="Nombre, teléfono o población" value="'+esc(f.q)+'"></label></div>'+
+  '<div id="arList"></div></section>';
+ arCargar(true);
+}
+function arFila(r){const x=r.data||{},c=x.cliente||{},st=x.stage==='rechazado'?['Presupuesto rechazado','p-bad']:['Lead descartado','p-mute'],
+  per=[arNombre(x.comercial)&&('Comercial: '+arNombre(x.comercial)),arNombre(x.capt||x.impPara)&&('Captación: '+arNombre(x.capt||x.impPara))].filter(Boolean).join(' · '),
+  ult=(x.log||[]).slice(-1)[0],fa=r.archivado_at?new Date(r.archivado_at).toLocaleDateString('es-ES'):'';
+ return '<div class="card" data-arrow="'+r.id+'" style="display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px">'+
+  '<div style="min-width:0"><b>'+esc(c.nombre||'Sin nombre')+'</b> <span class="pill '+st[1]+'">'+st[0]+'</span>'+
+  '<div class="hint">'+esc([c.tel,c.pueblo,x.origen].filter(Boolean).join(' · '))+'</div>'+
+  (per?'<div class="hint">'+esc(per)+'</div>':'')+
+  (ult&&ult.a?'<div class="hint">Último: '+esc(ult.a)+(ult.w?' ('+esc(ult.w)+')':'')+'</div>':'')+
+  '<div class="hint">#'+r.id+' · archivado el '+esc(fa)+'</div></div>'+
+  '<button type="button" class="btn sm" data-arrec="'+r.id+'">Recuperar</button></div>';}
+function arPinta(){const L=$id('arList');if(!L)return;
+ L.innerHTML=(ARCH.err?'<p class="hint" style="color:#b42318">No se ha podido cargar el archivo: '+esc(ARCH.err)+'</p>':'')+
+  (ARCH.rows.length?ARCH.rows.map(arFila).join(''):(ARCH.cargando?'':'<p class="hint">No hay nada en el archivo con estos filtros.</p>'))+
+  (ARCH.cargando?'<p class="hint">Cargando…</p>':(!ARCH.fin&&ARCH.rows.length?'<button type="button" class="btn" id="arMas">Ver más</button>':''));}
+async function arCargar(reset){const g=reset?++ARCH.gen:ARCH.gen;if(!reset&&ARCH.cargando)return;if(reset){ARCH.rows=[];ARCH.fin=false;}ARCH.cargando=true;ARCH.err='';arPinta();
+ try{const f=ARCH.f;let q=SB.from('eq_archivo').select('id,data,archivado_at').order('archivado_at',{ascending:false}).order('id',{ascending:false}).range(ARCH.rows.length,ARCH.rows.length+ARCH_P-1);
+  if(f.per&&/^[\w-]+$/.test(f.per))q=q.or('data->>comercial.eq.'+f.per+',data->>capt.eq.'+f.per+',data->>impPara.eq.'+f.per);
+  if(f.est)q=q.eq('data->>stage',f.est);
+  if(/^\d{4}-\d{2}$/.test(f.mes)){const [y,m]=f.mes.split('-').map(Number);q=q.gte('archivado_at',new Date(y,m-1,1).toISOString()).lt('archivado_at',new Date(y,m,1).toISOString());}
+  const t=String(f.q||'').replace(/[,()*%"\\]/g,' ').trim();
+  if(t){const d=t.replace(/\D/g,'');q=d.length>=3&&d.length===t.replace(/\s/g,'').length?q.ilike('data->cliente->>tel','*'+d+'*'):q.or('data->cliente->>nombre.ilike."*'+t+'*",data->cliente->>pueblo.ilike."*'+t+'*"');}
+  const {data,error}=await q;if(g!==ARCH.gen)return;if(error)throw error;
+  ARCH.rows=ARCH.rows.concat(data||[]);ARCH.fin=(data||[]).length<ARCH_P;
+ }catch(e){if(g===ARCH.gen)ARCH.err=String((e&&e.message)||e);}
+ finally{if(g===ARCH.gen){ARCH.cargando=false;arPinta();}}}
+{let _arT=null;const arLee=()=>{ARCH.f={per:($id('arPer')||{}).value||'',est:($id('arEst')||{}).value||'',mes:($id('arMes')||{}).value||'',q:($id('arQ')||{}).value||''};};
+ document.addEventListener('change',e=>{if(view!=='archivo'||!e.target||!/^ar(Per|Est|Mes)$/.test(e.target.id||''))return;arLee();arCargar(true);});
+ document.addEventListener('input',e=>{if(view!=='archivo'||!e.target||e.target.id!=='arQ')return;clearTimeout(_arT);_arT=setTimeout(()=>{arLee();arCargar(true);},350);});
+ document.addEventListener('click',async e=>{if(view!=='archivo')return;const t=e.target;if(!t||!t.closest)return;
+  if(t.closest('#arMas')){arCargar(false);return;}
+  const b=t.closest('[data-arrec]');if(!b||b.disabled)return;const id=Number(b.dataset.arrec),r=ARCH.rows.find(z=>Number(z.id)===id);
+  b.disabled=true;b.textContent='Recuperando…';
+  try{const {error}=await SB.rpc('eq_desarchivar',{p_id:id});if(error)throw error;
+   ARCH.rows=ARCH.rows.filter(z=>Number(z.id)!==id);arPinta();
+   toast('Recuperado. Vuelve a '+(r&&r.data&&r.data.stage==='rechazado'?'expedientes (rechazados).':'Leads (descartados).'));
+   try{await recargar(true);}catch(er){}
+  }catch(er){b.disabled=false;b.textContent='Recuperar';toast('No se ha podido recuperar: '+((er&&er.message)||er));}});}
 </script>
 
 </body>
