@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-7DbGD1HFlMPHLuyqrO8n5GBZA00zsNP9bmV5v8I8WEg='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-7K9YOV7UcmpuBNglspxNdRfFHbxjD5t1igiGpk2PkrY='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1266,29 +1266,18 @@ if(!f.finalizado)L.push({'rol':'oficina','who':null,'what':'Financiación en seg
 {const _miFS=menuItems;menuItems=function(){const L=_miFS.apply(this,arguments);try{L.forEach(it=>{if(Array.isArray(it)&&it[0]==='fin'){it[2]='Seguimiento de clientes financiados';it[3]=E.filter(x=>x&&x.finSeg&&!x.finSeg.finalizado).length;}});}catch(e){}return L;};}
 /* Los clientes dados de alta solo para financiación (sin expediente previo) no salen en la Bandeja: se gestionan en Financiación */
 {const _viFS=visible;visible=function(x){if(x&&x.finAlta&&view!=='fin')return false;return _viFS.apply(this,arguments);};}
-/* Carga completa: Supabase devuelve como máximo 1000 filas por consulta. Las lecturas sin filtros de eq_exp/eq_comp/eq_fin se piden por páginas (todas a la vez) para que no falte ningún expediente ni lead.
-   Arranque: no se descargan los leads de importaciones eliminadas (impBorrado, ocultos en toda la app).
-   Al volver a la app (recargar) solo se piden los expedientes que han cambiado desde la última carga. */
-{const _fromPg=SB.from.bind(SB),PGT=new Set(['eq_exp','eq_comp','eq_fin']),PG={exp:null,inc:0},P=1000;
- const sinBorr=(t,q)=>t==='eq_exp'?q.or('data->>impBorrado.is.null,data->>impBorrado.neq.true'):q;
- const limpia=(t,data)=>{const vis=new Set();let mx=null;const out=[];for(const x of data){const k=String(x&&x.id);if(vis.has(k))continue;vis.add(k);if(x.updated_at&&(!mx||x.updated_at>mx))mx=x.updated_at;const y={...x};delete y.updated_at;out.push(y);}if(t==='eq_exp'&&mx&&(!PG.exp||mx>PG.exp))PG.exp=mx;return out;};
- const ok=(data)=>({data,error:null,count:data.length,status:200,statusText:'OK'});
- const seguidas=async(t,cs,filtro)=>{let data=[];for(let g=0;g<200;g++){const r=await filtro(_fromPg(t).select(cs)).order('id').range(data.length,data.length+P-1);if(r.error)return r;const d=r.data||[];data=data.concat(d);if(d.length<P)break;}return{data};};
- const pgTodo=async(t,cols)=>{const cs=t==='eq_exp'?cols+',updated_at':cols;
-  if(t==='eq_exp'&&PG.inc>0&&PG.exp){const desde=new Date(Date.parse(PG.exp)-5*60e3).toISOString();const r=await seguidas(t,cs,q=>q.gte('updated_at',desde));if(r.error)return{...r,data:null};return ok(limpia(t,r.data));}
-  const h=await sinBorr(t,_fromPg(t).select('id',{count:'exact',head:true}));if(h.error)return{...h,data:null};
-  const tot=h.count||0,reqs=[];for(let o=0;o<Math.max(tot,1);o+=P)reqs.push(sinBorr(t,_fromPg(t).select(cs)).order('id').range(o,o+P-1));
-  const rs=await Promise.all(reqs);let data=[],hueco=false;
-  rs.forEach((r,i)=>{if(r.error)hueco=hueco||r;else{const d=r.data||[];if(i<rs.length-1&&d.length<P)hueco=hueco||true;data=data.concat(d);}});
-  if(hueco&&hueco!==true)return{...hueco,data:null};
-  if(hueco){const r=await seguidas(t,cs,q=>sinBorr(t,q));if(r.error)return{...r,data:null};data=r.data;}
-  else if(rs.length&&(rs[rs.length-1].data||[]).length===P){const r=await seguidas(t,cs,q=>sinBorr(t,q).gt('id',data[data.length-1].id));if(r.error)return{...r,data:null};data=data.concat(r.data);}
-  return ok(limpia(t,data));};
+/* Carga completa: Supabase devuelve como máximo 1000 filas por consulta. Las lecturas sin filtros de eq_exp/eq_comp/eq_fin se piden por páginas para que no falte ningún expediente ni lead */
+{const _fromPg=SB.from.bind(SB),PGT=new Set(['eq_exp','eq_comp','eq_fin']);
+ const pgTodo=async(t,cols)=>{const P=1000,r0=await _fromPg(t).select(cols,{count:'exact'}).order('id').range(0,P-1);if(r0.error)return r0;
+  let data=(r0.data||[]).slice();const tot=r0.count==null?null:r0.count,paso=data.length||P;
+  if(tot!=null&&data.length<tot){const reqs=[];for(let o=data.length;o<tot;o+=paso)reqs.push(_fromPg(t).select(cols).order('id').range(o,o+paso-1));const rs=await Promise.all(reqs);for(const r of rs){if(r.error)return{...r,data:null};data=data.concat(r.data||[]);}}
+  for(let g=0;g<50;g++){const r=await _fromPg(t).select(cols).order('id').range(data.length,data.length+paso-1);if(r.error)return{...r,data:null};if(!r.data||!r.data.length)break;data=data.concat(r.data);}
+  const vis=new Set();data=data.filter(x=>{const k=String(x&&x.id);if(vis.has(k))return false;vis.add(k);return true;});
+  return{data,error:null,count:data.length,status:200,statusText:'OK'};};
  SB.from=function(t){const q=_fromPg(t);if(!PGT.has(t)||!q||typeof q.select!=='function')return q;const sel=q.select.bind(q);
   q.select=function(cols,opts){const bq=sel(cols,opts);if(opts||!bq||typeof bq.then!=='function')return bq;const th=bq.then.bind(bq);
-   bq.then=function(ok2,ko){let solo=false;try{solo=String(bq.method||'GET').toUpperCase()==='GET'&&bq.url&&[...bq.url.searchParams.keys()].every(k=>k==='select')&&!/vnd\.pgrst\.object/i.test(String((bq.headers&&bq.headers['Accept'])||''));}catch(e){solo=false;}
-    return solo?pgTodo(t,cols==null?'*':cols).then(ok2,ko):th(ok2,ko);};return bq;};return q;};
- const _rcPg=recargar;recargar=async function(){PG.inc++;try{return await _rcPg.apply(this,arguments);}finally{PG.inc--;}};}
+   bq.then=function(ok,ko){let solo=false;try{solo=String(bq.method||'GET').toUpperCase()==='GET'&&bq.url&&[...bq.url.searchParams.keys()].every(k=>k==='select')&&!/vnd\.pgrst\.object/i.test(String((bq.headers&&bq.headers['Accept'])||''));}catch(e){solo=false;}
+    return solo?pgTodo(t,cols==null?'*':cols).then(ok,ko):th(ok,ko);};return bq;};return q;};}
 </script>
 
 </body>
