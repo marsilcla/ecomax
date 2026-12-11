@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-mBqEPE+F3WJSL5WBneKbK42AJv9/jxD149JwIHmzM7U='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-Py+9yyaBfaxu9AgJdEwzt5uYXN99pY1nykuOXBm740E='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1439,6 +1439,136 @@ async function arCargar(reset){const g=reset?++ARCH.gen:ARCH.gen;if(!reset&&ARCH
    toast('Recuperado. Vuelve a '+(r&&r.data&&r.data.stage==='rechazado'?'expedientes (rechazados).':'Leads (descartados).'));
    try{await recargar(true);}catch(er){}
   }catch(er){b.disabled=false;b.textContent='Recuperar';toast('No se ha podido recuperar: '+((er&&er.message)||er));}});}
+
+/* Componentes (oficina y dirección): catálogo de componentes con su ficha técnica limpia (nombre, foto, tipo, precio sin IVA y especificaciones). Sin marcas ni códigos del proveedor. Datos en la tabla eq_componentes (data jsonb: nombre,tipo,cat,ico,img,foto,precio,ud,specs[[k,v]],desc). */
+Object.assign(VIEWT,{'compo':'Componentes'});
+const CO_ROLES=['oficina','direccion'];
+const CO={rows:[],cargado:false,cargando:false,err:'',q:'',cat:''};
+{const _miC=menuItems;menuItems=function(){const r=_miC.apply(this,arguments);try{if(CO_ROLES.includes(role())&&!r.some(x=>x[0]==='compo'))r.push(['compo','Componentes','Catálogo con fichas técnicas',0]);}catch(e){}return r;};}
+{const _rC=render;render=function(a){if(me&&view==='compo'){renderTop();return renderCompo();}return _rC.apply(this,arguments);};}
+const CO_UD={ud:'ud',m:'m',rollo:'rollo',kit:'kit',conjunto:'conjunto'};
+function coEur(n){return Number(n).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'})+' €';}
+function coSvg(k){const P={
+ split:'<rect x="14" y="22" width="92" height="30" rx="6"/><path d="M22 44h76M30 52v10M90 52v10"/><rect x="34" y="70" width="52" height="38" rx="4"/><circle cx="60" cy="89" r="13"/><path d="M60 76v26M47 89h26"/>',
+ tubo_cu:'<ellipse cx="60" cy="60" rx="40" ry="16"/><ellipse cx="60" cy="60" rx="30" ry="10"/><ellipse cx="60" cy="60" rx="20" ry="5"/><path d="M100 60v18c0 9-18 16-40 16S20 87 20 78V60"/>',
+ soporte:'<path d="M14 78h92l-6 18H20z"/><path d="M26 78V70h68v8"/><path d="M40 70V56M80 70V56"/><rect x="34" y="52" width="12" height="4"/><rect x="74" y="52" width="12" height="4"/>',
+ aero:'<rect x="12" y="26" width="96" height="70" rx="6"/><circle cx="46" cy="61" r="22"/><circle cx="46" cy="61" r="4"/><path d="M46 39v18M46 65v18M24 61h18M50 61h18"/><path d="M80 40h18M80 50h18M80 60h18M80 70h18M80 80h18"/><path d="M24 96v8M96 96v8"/>',
+ sonda:'<path d="M20 90c20 0 20-30 40-30h14"/><rect x="74" y="54" width="22" height="12" rx="3"/><path d="M96 60h12"/><circle cx="20" cy="90" r="5"/>',
+ caldera:'<rect x="30" y="12" width="60" height="88" rx="6"/><rect x="40" y="22" width="40" height="18" rx="3"/><circle cx="60" cy="64" r="12"/><path d="M60 58v6l4 3"/><path d="M42 100v10M54 100v10M66 100v10M78 100v10"/>',
+ termo:'<rect x="36" y="8" width="48" height="96" rx="24"/><path d="M48 104v8M72 104v8"/><rect x="52" y="30" width="16" height="8" rx="2"/><path d="M60 60c-6 8-6 14 0 18 6-4 6-10 0-18z"/>',
+ deposito:'<rect x="34" y="8" width="52" height="98" rx="20"/><path d="M34 40h52M34 74h52"/><path d="M20 30h14M20 56h14M86 50h14M86 86h14"/><path d="M44 106v6M76 106v6"/>',
+ vaso:'<circle cx="60" cy="56" r="34"/><path d="M26 56h68"/><rect x="54" y="90" width="12" height="16"/><path d="M50 106h20"/>',
+ bomba:'<circle cx="60" cy="54" r="24"/><circle cx="60" cy="54" r="8"/><path d="M12 92h28M80 92h28"/><rect x="40" y="78" width="40" height="22" rx="4"/><path d="M16 86v12M104 86v12"/><rect x="50" y="20" width="20" height="10" rx="2"/>',
+ valvula3:'<path d="M12 64h30M78 64h30M60 82v26"/><circle cx="60" cy="64" r="18"/><path d="M8 56v16M112 56v16M52 108h16"/><rect x="54" y="24" width="12" height="22"/><rect x="44" y="14" width="32" height="10" rx="3"/>',
+ servo:'<rect x="24" y="24" width="72" height="56" rx="8"/><circle cx="60" cy="52" r="14"/><path d="M60 52l9-9"/><path d="M60 80v20M48 100h24"/><path d="M84 30h6"/>',
+ valvula:'<path d="M10 70h32M78 70h32"/><path d="M42 54l36 32M42 86l36-32"/><path d="M42 54v32M78 54v32"/><path d="M60 70V44"/><path d="M60 44h40"/><path d="M8 62v16M112 62v16"/>',
+ valvula_seg:'<path d="M20 84h40v20"/><rect x="48" y="40" width="24" height="44" rx="4"/><path d="M60 40V22"/><rect x="50" y="12" width="20" height="10" rx="3"/><path d="M72 62h26"/><path d="M14 78v12M52 104h16"/>',
+ filtro:'<path d="M10 50h100"/><path d="M8 42v16M112 42v16"/><path d="M42 50l18 40 18-40"/><rect x="50" y="90" width="20" height="14" rx="3"/><path d="M54 66h12M57 74h6"/>',
+ separador:'<path d="M10 60h26M84 60h26"/><rect x="36" y="26" width="48" height="74" rx="10"/><path d="M8 52v16M112 52v16"/><rect x="52" y="12" width="16" height="14" rx="3"/><circle cx="52" cy="54" r="3"/><circle cx="66" cy="64" r="3"/><circle cx="56" cy="76" r="3"/>',
+ aislante:'<path d="M30 20h60l10 18v54l-10 18H30L20 92V38z"/><path d="M60 20v90"/><path d="M8 65h12M100 65h12"/>',
+ purgador:'<rect x="40" y="30" width="40" height="52" rx="8"/><path d="M60 82v20M50 102h20"/><rect x="54" y="18" width="12" height="12" rx="2"/><path d="M56 12h8"/>',
+ tubo_ppr:'<path d="M14 40l78 0a14 14 0 0 1 0 28H14"/><ellipse cx="14" cy="54" rx="6" ry="14"/><ellipse cx="14" cy="54" rx="3" ry="9"/><path d="M14 82h78M14 96h78"/>',
+ coquilla:'<ellipse cx="26" cy="60" rx="14" ry="26"/><ellipse cx="26" cy="60" rx="6" ry="12"/><path d="M26 34h70a14 26 0 0 1 0 52H26"/><path d="M40 60h70"/>',
+ termometro:'<circle cx="60" cy="50" r="34"/><circle cx="60" cy="50" r="27"/><path d="M60 50l14-14"/><path d="M38 50h4M78 50h4M60 28v4"/><rect x="56" y="84" width="8" height="26" rx="3"/>',
+ vaina:'<rect x="50" y="10" width="20" height="16" rx="2"/><path d="M52 26h16l-2 6h-12z"/><rect x="54" y="32" width="12" height="78" rx="6"/>'};
+ return '<svg viewBox="0 0 120 120" role="img" aria-hidden="true" style="width:100%;height:100%"><g fill="none" stroke="var(--accent,#1f3c96)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||P.valvula)+'</g></svg>';}
+function coImg(d){return d.foto?'<img alt="" src="'+esc(d.foto)+'">':d.img&&/^fichas\/img\/[\w.-]+$/.test(d.img)?'<img alt="" src="'+esc(d.img)+'">':coSvg(d.ico);}
+function coCss(){if($id('coCss'))return;const st=document.createElement('style');st.id='coCss';st.textContent=
+ '.co-top{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}.co-top label{flex:1 1 200px}.co-top input,.co-top select{width:100%;box-sizing:border-box}'+
+ '.co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}'+
+ '.co-card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel,#fff);color:inherit;font:inherit;cursor:pointer}.co-card:hover{border-color:var(--accent)}'+
+ '.co-ph{height:130px;display:flex;align-items:center;justify-content:center;background:#f6f8fb;border-radius:10px;overflow:hidden;padding:8px}.co-ph img{max-height:100%;max-width:100%;object-fit:contain}.co-ph svg{max-width:110px}'+
+ '.co-card b{font-size:14px;line-height:1.3}.co-card .co-pr{font-weight:700;color:var(--accent)}'+
+ '.co-win{width:min(820px,calc(100vw - 16px))!important}'+
+ '.co-f h2{font-size:22px;line-height:1.25;margin:4px 0 16px}.co-fh{display:grid;grid-template-columns:minmax(160px,260px) 1fr;gap:20px;align-items:center}@media(max-width:600px){.co-fh{grid-template-columns:1fr}}'+
+ '.co-fh .co-ph{height:220px;background:#fff;border:1px solid var(--line)}.co-fh .co-ph svg{max-width:170px}'+
+ '.co-kv{display:grid;grid-template-columns:auto 1fr;gap:10px 18px}.co-kv dt{font-weight:700}.co-kv dd{margin:0}'+
+ '.co-sp{width:100%;border-collapse:collapse;margin-top:18px}.co-sp td{padding:9px 6px;border-bottom:1px solid var(--line)}.co-sp td:first-child{width:55%}'+
+ '.co-ed label{display:flex;flex-direction:column;gap:4px}.co-ed input,.co-ed textarea,.co-ed select{font:inherit;width:100%;box-sizing:border-box}.co-ed .co-row{display:grid;grid-template-columns:1fr 1fr 38px;gap:6px;margin-bottom:6px}.co-ed .co-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}'+
+ '.co-acc{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}';
+ document.head.appendChild(st);}
+async function coCargar(){if(CO.cargando)return;CO.cargando=true;CO.err='';coPinta();
+ try{const {data,error}=await SB.from('eq_componentes').select('id,data,updated_at').order('id',{ascending:true}).limit(2000);if(error)throw error;CO.rows=data||[];CO.cargado=true;}
+ catch(e){CO.err=String((e&&e.message)||e);}finally{CO.cargando=false;coPinta();}}
+function renderCompo(){coCss();
+ if(!CO_ROLES.includes(role())){$id('main').innerHTML='<section class="panel page"><p>No tienes acceso a Componentes.</p></section>';return;}
+ $id('main').innerHTML='<section class="panel page" style="max-width:1100px;margin:0 auto">'+
+  '<div class="co-top"><label>Buscar<input type="search" id="coQ" placeholder="Nombre, tipo o medida" value="'+esc(CO.q)+'"></label>'+
+  '<label>Categoría<select id="coCat"></select></label>'+
+  '<button type="button" class="btn primary" id="coNuevo">+ Añadir componente</button></div>'+
+  '<div id="coList"></div></section>';
+ if(!CO.cargado)coCargar();else coPinta();}
+function coPinta(){const L=$id('coList');if(!L)return;
+ const cats=[...new Set(CO.rows.map(r=>(r.data||{}).cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const sel=$id('coCat');if(sel){if(CO.cat&&!cats.includes(CO.cat))CO.cat='';sel.innerHTML='<option value="">Todas</option>'+cats.map(c=>'<option'+(c===CO.cat?' selected':'')+'>'+esc(c)+'</option>').join('');}
+ const q=CO.q.trim().toLowerCase();
+ const F=CO.rows.filter(r=>{const d=r.data||{};if(CO.cat&&d.cat!==CO.cat)return false;if(!q)return true;
+  return [d.nombre,d.tipo,d.cat,d.desc,...(d.specs||[]).flat()].join(' ').toLowerCase().includes(q);});
+ L.innerHTML=(CO.err?'<p class="hint" style="color:#b42318">No se han podido cargar los componentes: '+esc(CO.err)+'</p>':'')+
+  (CO.cargando&&!CO.rows.length?'<p class="hint">Cargando…</p>':'')+
+  (!CO.cargando&&!CO.err&&!F.length?'<p class="hint">'+(CO.rows.length?'Ningún componente coincide con la búsqueda.':'Todavía no hay componentes. Pulsa «+ Añadir componente».')+'</p>':'')+
+  '<p class="hint" style="margin:0 0 8px">'+F.length+' componente'+(F.length===1?'':'s')+'</p>'+
+  '<div class="co-grid">'+F.map(r=>{const d=r.data||{};return '<button type="button" class="co-card" data-coid="'+r.id+'"><div class="co-ph">'+coImg(d)+'</div><b>'+esc(d.nombre||'Sin nombre')+'</b><span class="hint">'+esc(d.tipo||'')+'</span>'+(d.precio!=null&&d.precio!==''?'<span class="co-pr">'+coEur(d.precio)+' <small class="hint">sin IVA / '+esc(CO_UD[d.ud]||d.ud||'ud')+'</small></span>':'')+'</button>';}).join('')+'</div>';}
+function coFichaHTML(d){const sp=(d.specs||[]).filter(x=>x&&(x[0]||x[1]));
+ return '<div class="co-f"><h2>'+esc(d.nombre||'Sin nombre')+'</h2><div class="co-fh"><div class="co-ph">'+coImg(d)+'</div><dl class="co-kv">'+
+  '<dt>Tipo de producto:</dt><dd>'+esc(d.tipo||'—')+'</dd>'+(d.cat?'<dt>Categoría:</dt><dd>'+esc(d.cat)+'</dd>':'')+
+  '<dt>Precio sin IVA:</dt><dd>'+(d.precio!=null&&d.precio!==''?coEur(d.precio)+' / '+esc(CO_UD[d.ud]||d.ud||'ud'):'Sin precio')+'</dd></dl></div>'+
+  (d.desc?'<p style="margin:16px 0 0">'+esc(d.desc)+'</p>':'')+
+  (sp.length?'<table class="co-sp"><tbody>'+sp.map(x=>'<tr><td>'+esc(x[0]||'')+'</td><td>'+esc(x[1]||'')+'</td></tr>').join('')+'</tbody></table>':'<p class="hint">Sin especificaciones.</p>')+'</div>';}
+function coVer(id){const r=CO.rows.find(z=>Number(z.id)===Number(id));if(!r)return;const d=r.data||{};
+ const w=lcWin('coWin','Ficha técnica',coFichaHTML(d)+'<div class="co-acc"><button type="button" class="btn" data-coimp="'+r.id+'">Imprimir ficha</button><button type="button" class="btn" data-codel="'+r.id+'">Eliminar</button><button type="button" class="btn primary" data-coed="'+r.id+'">Editar</button></div>','co-win');}
+function coEditar(id){const r=id?CO.rows.find(z=>Number(z.id)===Number(id)):null,d=r?JSON.parse(JSON.stringify(r.data||{})):{specs:[['','']],ud:'ud'};
+ const cats=[...new Set(CO.rows.map(z=>(z.data||{}).cat).filter(Boolean))];
+ const fila=(k,v)=>'<div class="co-row"><input class="coK" placeholder="Característica (p. ej. Máx. carga)" value="'+esc(k||'')+'"><input class="coV" placeholder="Valor (p. ej. 680 kg)" value="'+esc(v||'')+'"><button type="button" class="lc-x coDelF" title="Quitar fila" aria-label="Quitar fila">✕</button></div>';
+ const w=lcWin('coWin',r?'Editar componente':'Nuevo componente','<form class="co-ed" id="coForm" autocomplete="off" style="display:flex;flex-direction:column;gap:10px">'+
+  '<label>Nombre *<input id="coN" required maxlength="200" value="'+esc(d.nombre||'')+'"></label>'+
+  '<div class="co-2"><label>Tipo de producto<input id="coT" maxlength="160" value="'+esc(d.tipo||'')+'"></label><label>Categoría<input id="coC" list="coCats" maxlength="80" value="'+esc(d.cat||'')+'"><datalist id="coCats">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist></label></div>'+
+  '<div class="co-2"><label>Precio sin IVA (€)<input id="coP" inputmode="decimal" placeholder="Opcional" value="'+(d.precio!=null&&d.precio!==''?String(d.precio).replace('.',','):'')+'"></label><label>Precio por<select id="coU">'+Object.keys(CO_UD).map(u=>'<option value="'+u+'"'+((d.ud||'ud')===u?' selected':'')+'>'+CO_UD[u]+'</option>').join('')+'</select></label></div>'+
+  '<label>Foto<input type="file" id="coFoto" accept="image/*"></label><div style="display:flex;gap:10px;align-items:center"><div class="co-ph" id="coPrev" style="width:120px;height:100px;flex:0 0 120px">'+coImg(d)+'</div>'+(d.foto?'<button type="button" class="btn sm" id="coQuitaFoto">Quitar foto</button>':'')+'</div>'+
+  '<label>Descripción<textarea id="coD" maxlength="2000" style="min-height:70px">'+esc(d.desc||'')+'</textarea></label>'+
+  '<div><b>Especificaciones técnicas</b><div id="coSpecs" style="margin-top:6px">'+(d.specs&&d.specs.length?d.specs:[['','']]).map(x=>fila(x[0],x[1])).join('')+'</div><button type="button" class="btn sm" id="coMasF">+ Añadir fila</button></div>'+
+  '<div class="co-acc"><button type="button" class="btn" id="coCancel">Cancelar</button><button type="submit" class="btn primary">Guardar</button></div></form>','co-win');
+ w._d=d;w._id=r?r.id:null;w._fila=fila;}
+function coFotoComprime(f){return new Promise((ok,ko)=>{const rd=new FileReader();rd.onerror=()=>ko(new Error('No se ha podido leer la imagen'));rd.onload=()=>{const im=new Image();im.onerror=()=>ko(new Error('Formato de imagen no válido'));im.onload=()=>{const M=700,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.82));};im.src=rd.result;};rd.readAsDataURL(f);});}
+async function coGuardar(w){const d=w._d||{},n=($id('coN').value||'').trim();if(!n){toast('Pon el nombre del componente.');return;}
+ const pTxt=($id('coP').value||'').trim().replace(/\s|€/g,'');let precio=null;
+ if(pTxt){const v=Number(pTxt.includes(',')?pTxt.replace(/\./g,'').replace(',','.'):pTxt);if(!isFinite(v)||v<0){toast('El precio no es válido.');return;}precio=Math.round(v*100)/100;}
+ const specs=[...w.querySelectorAll('.co-row')].map(r=>[r.querySelector('.coK').value.trim(),r.querySelector('.coV').value.trim()]).filter(x=>x[0]||x[1]);
+ const nd=Object.assign({},d,{nombre:n,tipo:($id('coT').value||'').trim(),cat:($id('coC').value||'').trim(),precio,ud:$id('coU').value||'ud',desc:($id('coD').value||'').trim(),specs,w:new Date().toLocaleString('es-ES'),who:me});
+ const btn=w.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Guardando…';
+ try{let res;if(w._id)res=await SB.from('eq_componentes').update({data:nd}).eq('id',w._id).select('id,data,updated_at').single();
+  else res=await SB.from('eq_componentes').insert({empresa_id:EMP,data:nd}).select('id,data,updated_at').single();
+  if(res.error)throw res.error;const i=CO.rows.findIndex(z=>Number(z.id)===Number(res.data.id));if(i>=0)CO.rows[i]=res.data;else CO.rows.push(res.data);
+  w.remove();coPinta();toast('✔ Componente guardado.');coVer(res.data.id);
+ }catch(e){btn.disabled=false;btn.textContent='Guardar';toast('No se ha podido guardar: '+esc((e&&e.message)||e));}}
+function coImprimir(id){const r=CO.rows.find(z=>Number(z.id)===Number(id));if(!r)return;coCss();
+ const a=document.createElement('div');a.id='coPrint';a.innerHTML=coFichaHTML(r.data||{});const st=document.createElement('style');st.id='coPrintCss';
+ st.textContent='@media print{body>*:not(#coPrint){display:none!important}#coPrint{display:block!important;padding:24px;font:14px system-ui,sans-serif;color:#000}#coPrint .co-ph{height:240px}}@media screen{#coPrint{display:none}}';
+ document.head.appendChild(st);document.body.appendChild(a);const fin=()=>{a.remove();st.remove();window.removeEventListener('afterprint',fin);};window.addEventListener('afterprint',fin);
+ setTimeout(()=>{window.print();setTimeout(()=>{if(document.body.contains(a)&&!matchMedia('print').matches)fin();},1500);},50);}
+{let _coT=null;
+ document.addEventListener('input',e=>{if(view!=='compo'||!e.target||e.target.id!=='coQ')return;clearTimeout(_coT);_coT=setTimeout(()=>{CO.q=e.target.value||'';coPinta();},200);});
+ document.addEventListener('change',async e=>{const t=e.target;if(!t)return;
+  if(view==='compo'&&t.id==='coCat'){CO.cat=t.value||'';coPinta();return;}
+  if(t.id==='coFoto'&&t.files&&t.files[0]){const w=t.closest('.lc-win');if(!w||!w._d)return;try{w._d.foto=await coFotoComprime(t.files[0]);const p=$id('coPrev');if(p)p.innerHTML=coImg(w._d);}catch(er){toast(esc(er.message||er));}}});
+ document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='coForm')return;e.preventDefault();e.stopPropagation();const w=e.target.closest('.lc-win');if(w)coGuardar(w);},true);
+ document.addEventListener('click',async e=>{const t=e.target;if(!t||!t.closest)return;
+  const w=t.closest('#coWin');
+  if(w){
+   if(t.closest('#coMasF')){$id('coSpecs').insertAdjacentHTML('beforeend',w._fila('',''));return;}
+   if(t.closest('.coDelF')){t.closest('.co-row').remove();return;}
+   if(t.closest('#coCancel')){const id=w._id;w.remove();if(id)coVer(id);return;}
+   if(t.closest('#coQuitaFoto')){delete w._d.foto;const p=$id('coPrev');if(p)p.innerHTML=coImg(w._d);t.closest('#coQuitaFoto').remove();return;}
+   const ed=t.closest('[data-coed]');if(ed){coEditar(ed.dataset.coed);return;}
+   const im=t.closest('[data-coimp]');if(im){coImprimir(im.dataset.coimp);return;}
+   const de=t.closest('[data-codel]');if(de){const id=Number(de.dataset.codel),r=CO.rows.find(z=>Number(z.id)===id);
+    if(!confirm('¿Eliminar «'+((r&&r.data&&r.data.nombre)||'este componente')+'» del catálogo?'))return;de.disabled=true;
+    try{const {error}=await SB.from('eq_componentes').delete().eq('id',id);if(error)throw error;CO.rows=CO.rows.filter(z=>Number(z.id)!==id);w.remove();coPinta();toast('Componente eliminado.');}
+    catch(er){de.disabled=false;toast('No se ha podido eliminar: '+esc((er&&er.message)||er));}return;}
+   return;}
+  if(view!=='compo')return;
+  if(t.closest('#coNuevo')){coEditar(null);return;}
+  const c=t.closest('[data-coid]');if(c)coVer(c.dataset.coid);});}
 </script>
 
 </body>
