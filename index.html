@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-P3BhTIr7CgEg7PjEm9xnfImxEvZwuqGorZnu20g+bZU='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-g7wl/9SW8Ov/TVSujb2Pz+Z6T/tBtELZf3gtPoyATx4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1135,7 +1135,7 @@ const x={'id':ids[i],'capt':null,'stage':'preparacion','origen':'Presupuesto man
 'cliente':{'nombre':v('nom'),'tel':v('tel'),'email':v('mail'),'calle':v('calle'),'pueblo':v('pob'),'comarca':v('com')},
 'pres':{'prop':tot},'extras':ex,'seg':[],'fotos':[],'docs':[],'files':[],'log':[]};
 if(N>1){x.grupo=ids[0];x.opcion=(i+1)+' de '+N;}
-if(fv){x.fv={'placas':m('placas'),'potPlaca':m('pot')||540,'marca':(PANELF.find(z=>z[0]===w('panel'))||[,,'SolarSpace'])[2].replace('Trina Solar','Trina'),'panelFicha':w('panel'),'invN':m('invN'),'invKW':m('invKW'),'instalacion':w('inst'),'batN':m('batN'),'batKWh':m('batKWh'),'batMarca':w('batMarca'),'cargador':w('carg'),'grua':['ambos','grua'].includes(w('extra'))?'Sí':'No','solarBloc':['ambos','sb'].includes(w('extra'))?'Sí':'No','altSinBat':false,'consumo':''};}
+if(fv){x.fv={'placas':m('placas'),'potPlaca':m('pot')||540,'marca':(PANELF.find(z=>z[0]===w('panel'))||[,,'SolarSpace'])[2].replace('Trina Solar','Trina'),'panelFicha':w('panel'),'invMan':pmManV(w('invM')),'invN':m('invN'),'invKW':m('invKW'),'instalacion':w('inst'),'batN':m('batN'),'batKWh':m('batKWh'),'batMarca':w('batMarca'),'cargador':w('carg'),'grua':['ambos','grua'].includes(w('extra'))?'Sí':'No','solarBloc':['ambos','sb'].includes(w('extra'))?'Sí':'No','extraMan':String(w('extra')||'').indexOf('man:')===0?w('extra'):'','altSinBat':false,'consumo':''};}
 if(ae){x.aero={'m2':m('m2'),'hibridar':w('hib'),'ficha':w('aeroF')};}
 const pi=[];if(fv&&x.fv.placas)pi.push(x.fv.placas+' placas');if(fv&&x.fv.batN)pi.push(x.fv.batN+'×'+x.fv.batKWh+' kWh');if(ae)pi.push('Aerotermia '+x.aero.m2+' m²');x.interes=(N>1?'Opción '+(i+1)+' · ':'')+(pi.join(' + ')||'Inversor');
 log(x,'Presupuesto creado a mano por oficina (sin ficha de visita)'+(N>1?' · opción '+(i+1)+' de '+N+' para este cliente':''));E.push(x);
@@ -1222,7 +1222,7 @@ if(fv&&n('batN')>0&&!(n('batKWh')>0))return 'pon la capacidad de la batería.';
 if(ae&&!(n('m2')>0))return 'pon los m² de la vivienda.';
 if(!g('no')||!(n('precio')>0))return 'pon el nº de presupuesto y el precio.';
 return {no:g('no'),precio:n('precio'),obs:g('obs'),
-fv:fv?{'placas':n('placas'),'potPlaca':n('pot')||515,'marca':(PANELF.find(z=>z[0]===g('panel'))||[,,'SolarSpace'])[2].replace('Trina Solar','Trina'),'panelFicha':g('panel'),'invN':n('invN'),'invKW':n('invKW'),'instalacion':g('inst'),'batN':n('batN'),'batKWh':n('batKWh'),'batMarca':g('batMarca'),'cargador':g('carg'),'grua':['ambos','grua'].includes(g('extra'))?'Sí':'No','solarBloc':['ambos','sb'].includes(g('extra'))?'Sí':'No','altSinBat':false}:null,
+fv:fv?{'placas':n('placas'),'potPlaca':n('pot')||515,'marca':(PANELF.find(z=>z[0]===g('panel'))||[,,'SolarSpace'])[2].replace('Trina Solar','Trina'),'panelFicha':g('panel'),'invN':n('invN'),'invKW':n('invKW'),'instalacion':g('inst'),'batN':n('batN'),'batKWh':n('batKWh'),'batMarca':g('batMarca'),'cargador':g('carg'),'grua':['ambos','grua'].includes(g('extra'))?'Sí':'No','solarBloc':['ambos','sb'].includes(g('extra'))?'Sí':'No','extraMan':String(g('extra')||'').indexOf('man:')===0?g('extra'):'','altSinBat':false}:null,
 aero:ae?{'m2':n('m2'),'hibridar':g('hib'),'ficha':g('aeroF')}:null};}
 let PE_N=0;
 {const _abPE=actionBox;actionBox=function(x){let h=_abPE.apply(this,arguments);try{const k='<span class="err hide" id="errOf">';
@@ -1660,6 +1660,37 @@ async function pnRegenerar(){if(PN_REGEN||!me||!PEOPLE[me]||!['oficina','direcci
 for(const x of L){try{await genPresupuesto(x,x.pres.genP,x.pres.genNo,x.pres.genObs||'');delete x.pres.reNum;log(x,'Presupuesto renumerado a '+x.pres.genNo+' (el nº estaba repetido)');save();}catch(e){console.warn('regenerar',x.id,e);}}
 PN_REGEN=false;try{render(true);}catch(e){}}
 {const _rPN=render;render=function(){const r=_rPN.apply(this,arguments);try{if(!PN_REGEN&&E.some(x=>x.pres&&x.pres.reNum))setTimeout(pnRegenerar,1500);}catch(e){}return r;};}
+/* Desplegables de equipos de los presupuestos: opción «Otro (escribir a mano)». El valor queda como «man:texto» y sale en el PDF sin ficha técnica */
+function pmManV(v){v=String(v||'');return v.indexOf('man:')===0?v.slice(4).trim():'';}
+{const _pmSK=pmSelK;pmSelK=function(id,ops,v){const mv=pmManV(v);let h=_pmSK.call(this,id,ops,v);
+const extra=(mv?'<option value="'+esc(v)+'" selected>✎ '+esc(mv)+'</option>':'')+'<option value="__man">✎ Otro (escribir a mano)…</option>';
+h=h.replace(/<\/select>$/,extra+'</select>');
+return h+'<input type="text" class="pmManIn'+(mv?'':' hide')+'" data-for="'+esc(id)+'" maxlength="120" placeholder="Escribe marca y modelo" value="'+esc(mv)+'" style="margin-top:6px">';};}
+function pmManSync(s,txt){let o=s.querySelector('option[data-man]');const t=String(txt||'').trim();
+if(!t){if(o)o.remove();s.value='__man';return;}if(!o){o=document.createElement('option');o.dataset.man='1';s.insertBefore(o,s.querySelector('option[value="__man"]'));}
+o.value='man:'+t;o.textContent='✎ '+t;s.value=o.value;}
+document.addEventListener('change',e=>{const s=e.target;if(!s||s.tagName!=='SELECT'||!s.id)return;const i=s.parentNode&&s.parentNode.querySelector('input.pmManIn[data-for="'+CSS.escape(s.id)+'"]');if(!i)return;
+const man=s.value==='__man'||s.value.indexOf('man:')===0;i.classList.toggle('hide',!man);if(s.value==='__man'){if(i.value.trim())pmManSync(s,i.value);else setTimeout(()=>i.focus(),0);}});
+document.addEventListener('input',e=>{const i=e.target;if(!i||!i.classList||!i.classList.contains('pmManIn'))return;const s=document.getElementById(i.dataset.for);if(s)pmManSync(s,i.value);});
+function pmManFalta(root){const s=[...(root||document).querySelectorAll('select')].find(z=>z.value==='__man');if(!s)return null;const n=s.closest('label');return (n&&n.firstChild&&n.firstChild.textContent||'un equipo').replace(/\s*\(ficha técnica\)/,'');}
+window.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='fPresMan')return;const k=pmManFalta(f);if(!k)return;e.preventDefault();e.stopImmediatePropagation();const m=$id('pmErr');const t='Escribe a mano «'+k+'» o elige una opción de la lista.';if(m){m.textContent=t;m.classList.remove('hide');}else toast(esc(t));},true);
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="genPres"]');if(!b)return;const r=document.getElementById('peOpts');const k=r&&pmManFalta(r);if(!k)return;e.preventDefault();e.stopImmediatePropagation();toast(esc('Escribe a mano «'+k+'» o elige una opción de la lista.'));},true);
+{const _epi=ecoPanelInfo;ecoPanelInfo=function(fv){const t=pmManV(fv&&fv.panelFicha);if(t)return {marca:t,ficha:null,pot:+(fv&&fv.potPlaca)||0};return _epi.apply(this,arguments);};}
+{const _peMan=presEquipos;presEquipos=function(x){const L=_peMan.apply(this,arguments);try{const fv=x&&x.fv,W=(t,u,v)=>new RegExp('\\d\\s*'+u,'i').test(t)||!(+v>0)?t:t+' '+v+' '+u;
+const fix=(re,s)=>{const it=L.find(e=>re.test(e.ficha||''))||L.find(e=>!e.ficha&&re.test(String(e.img||'').replace(/^fichas\/img\//,'').replace(/^bateria/,'bat').replace(/^inversor/,'inv').replace(/^cargador/,'carg')));if(it){it.s=s;it.ficha=null;it.conFicha=false;}};
+if(fv){let t;if(t=pmManV(fv.panelFicha))fix(/^panel/,/\d\s*W/i.test(t)?t:t+(+fv.potPlaca>0?' de '+fv.potPlaca+' W':''));
+if(t=fv.invMan)fix(/^inv/,W(t,'kW',fv.invKW));if(t=pmManV(fv.batMarca))fix(/^bat/,W(t,'kWh',fv.batKWh));if(t=pmManV(fv.cargador))fix(/^carg/,t);}
+const a=x&&x.aero&&pmManV(x.aero.ficha);if(a)fix(/^aero/,a);}catch(e){}return L;};}
+{const _psMan=presSpec;presSpec=function(x){const L=_psMan.apply(this,arguments);try{const fv=x&&x.fv;
+L.forEach(r=>{for(let j=0;j<r.length;j++)if(typeof r[j]==='string')r[j]=r[j].replace(/man:/g,'');});
+if(fv){if(fv.invMan){const r=L.find(z=>/^Inversor/i.test(z[0]||''));if(r)r[1]=fv.invMan+(+fv.invKW>0&&!/kW/i.test(fv.invMan)?' '+fv.invKW+' kW':'')+(fv.instalacion?', '+String(fv.instalacion).toLowerCase():'');}
+const c=pmManV(fv.cargador);if(c){const r=L.find(z=>/^Cargador/i.test(z[0]||''));if(r)r[1]=c;}
+const g=pmManV(fv.extraMan);if(g){let k=L.findIndex(e=>/^Estructura|^Grúa/i.test(e[0]||''));k=k<0?L.length:k+1;L.splice(k,0,['Grúa / estructura',g]);}}
+const a=x&&x.aero&&pmManV(x.aero.ficha);if(a){const r=L.find(z=>/^Aerotermia/i.test(z[0]||''));if(r&&!r[1].includes(a))r[1]=a+' · '+r[1];}}catch(e){}return L;};}
+/* editor: placas sin ficha, nombre escrito a mano */
+{const _eps=ecoPanelSel;ecoPanelSel=function(){_eps.apply(this,arguments);try{document.querySelectorAll('select.panf').forEach(s=>{if(s.querySelector('option[value=""]'))return;const r=s.closest('.edrow');let cur='';try{const x=E.find(e=>e.id===sel),eq=x?fixEd(x,x.pres&&x.pres.ed).equipos:[];cur=(eq[+s.dataset.eq]||{}).ficha;}catch(e){}
+s.insertAdjacentHTML('beforeend','<option value="">✎ Otra (sin ficha técnica · escribe el nombre a mano)</option>');if(cur==='')s.value='';
+s.addEventListener('change',()=>{if(s.value===''){const mi=r&&r.querySelector('[data-k="s"]');if(mi){mi.focus();mi.select();}}});});}catch(e){}};}
 </script>
 
 </body>
