@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-foSWcTLB7WzgYBVRACTcLtr1TUnV8soiLCgnG3BDSF0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-MO9UfKlbzD5bG9uHjEt4H3Qe54svaWmaK65BU3plbv4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -897,67 +897,129 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  }catch(er){LC_HOJA_MSG='⚠️ '+(er.message||er)+(a==='probar'&&!/sesión en este dispositivo/.test(er.message||'')?' Revisa el enlace, la clave y que el script esté implantado con acceso «Cualquier usuario».':'');lcSyncPinta();}});
 let LC_HOJA_K='';
 {const _ri2=renderImport;renderImport=function(){const r=_ri2.apply(this,arguments);try{const m=$id('main'),s=m&&m.querySelector('section');if(s&&role()==='captacion'&&!$id('lcSync')){s.insertAdjacentHTML('beforeend','<div id="lcSync" style="margin-top:18px">'+lcSyncHtml()+'</div>');LC_HOJA_MSG='';lcHojaCarga();}}catch(e){}return r;};}
-/* ---- Calendario de comerciales: próximas 2 semanas (días laborables) ---- */
+/* ---- Calendario de comerciales: semana actual + 2 siguientes (días laborables), cancelación por día entero o por franja horaria ---- */
 let LC_CAL_F='',LC_CAL_FW='',LC_CAL_T=null,LC_DIAS=new Map(),LC_DIAS_T=0;
 function lcCalCss(){if($id('lcCalCss'))return;const st=document.createElement('style');st.id='lcCalCss';st.textContent=
 '.lc-cal{border:1px solid var(--line,#dde3ea);border-radius:12px;padding:10px;background:var(--panel,#fff);margin-bottom:10px}.lc-cal-h{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.lc-cal-h b{font-size:15px}.lc-cal-h span{font-size:12px;opacity:.7}'+
 '.lc-cal-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.lc-cal-d{border:1px solid var(--line,#dde3ea);border-radius:9px;padding:6px 7px;min-height:62px;font-size:12.5px;line-height:1.35;background:var(--bg,#f6f8fa);text-align:left;color:inherit;font-family:inherit;cursor:pointer;width:100%}'+
 '.lc-cal-d .lc-cal-n{font-weight:700;display:block;margin-bottom:2px}.lc-cal-d.libre{background:#e8f7ee;border-color:#9fd8b4}.lc-cal-d.libre .lc-cal-x{color:#13803d;font-weight:600}.lc-cal-d.ocup{background:#fff5e6;border-color:#f3c98b}'+
 '.lc-cal-d.canc{background:#fdecec;border-color:#ef9a9a}.lc-cal-d.canc .lc-cal-x{color:#b42318;font-weight:700}.lc-cal-d.hoy{outline:2px solid #2f6fdb;outline-offset:-1px}'+
-'.lc-cal-d .lc-cal-v{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc-cal-d:hover{filter:brightness(.96)}.lc-cal-d.elegido{outline:3px solid #13803d}'+
+'.lc-cal-d.parc{background:linear-gradient(135deg,#fdecec 0 50%,#e8f7ee 50% 100%);border-color:#ef9a9a}.lc-cal-d .lc-cal-fr{display:block;color:#b42318;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc-cal-d.pasado{opacity:.55}'+
+'.lc-cal-d .lc-cal-v{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc-cal-d:hover{filter:brightness(.96)}.lc-cal-d.elegido{outline:3px solid #13803d}.lc-cal-sem{grid-column:1/-1;font-size:12px;font-weight:700;opacity:.75;margin:4px 0 -2px}'+
 '.lc-cal-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.lc-cal-chips button.on{background:#1f3b8f;color:#fff;border-color:#1f3b8f}#lcCal2{margin-bottom:16px}'+
-'.lc-dia-v{border:1px solid var(--line,#dde3ea);border-radius:9px;padding:6px 9px;margin:0 0 6px;font-size:13.5px}.lc-dia-c{background:#fdecec;border:1px solid #ef9a9a;border-radius:10px;padding:8px 10px;margin:0 0 8px}'+
-'@media (max-width:640px){.lc-cal-g{grid-template-columns:repeat(3,minmax(0,1fr))}}';document.head.appendChild(st);}
+'.lc-dia-v{border:1px solid var(--line,#dde3ea);border-radius:9px;padding:6px 9px;margin:0 0 6px;font-size:13.5px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.lc-dia-v.choca{border-color:#ef9a9a;background:#fff4f4}.lc-dia-c{background:#fdecec;border:1px solid #ef9a9a;border-radius:10px;padding:8px 10px;margin:0 0 8px}'+
+'.lc-dia-f{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fdecec;border:1px solid #ef9a9a;border-radius:10px;padding:6px 10px;margin:0 0 6px;font-size:13.5px}.lc-dia-tipo{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 6px}.lc-dia-tipo label{display:flex;gap:6px;align-items:center;font-size:14px}'+
+'.lc-ed{border:1px solid var(--line,#dde3ea);border-radius:12px;padding:10px 12px;margin:10px 0}.lc-ed h3{margin:0 0 8px}.lc-ed .row{flex-wrap:wrap}'+
+'@media (max-width:640px){.lc-cal-g{grid-template-columns:repeat(3,minmax(0,1fr))}.lc-cal-sem{display:none}}';document.head.appendChild(st);}
 function lcCalIso(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
-function lcCalDias(){const r=[],d=new Date();d.setHours(12,0,0,0);while(r.length<10){const w=d.getDay();if(w!==0&&w!==6)r.push(new Date(d));d.setDate(d.getDate()+1);}return r;}
+function lcCalLunes(){const d=new Date();d.setHours(12,0,0,0);const w=d.getDay();d.setDate(d.getDate()-(w===0?6:w-1));return d;}
+function lcCalDias(){const r=[],d=lcCalLunes();while(r.length<15){const w=d.getDay();if(w!==0&&w!==6)r.push(new Date(d));d.setDate(d.getDate()+1);}return r;}
 function lcCalComs(){try{return COMS().filter(k=>PEOPLE[k]);}catch(e){return Object.keys(PEOPLE).filter(k=>PEOPLE[k].role==='comercial'&&!PEOPLE[k].off);}}
 function lcCalMapa(){const M={};E.forEach(x=>{try{if(!x||!x.comercial||!x.visita||!x.visita.fecha||x.visita.sinVisita||x.impBorrado)return;if(['lead','descartado','rechazado'].includes(x.stage))return;const k=x.comercial,f=String(x.visita.fecha).slice(0,10);((M[k]=M[k]||{})[f]=M[k][f]||[]).push(x);}catch(e){}});
  Object.values(M).forEach(o=>Object.values(o).forEach(a=>a.sort((p,q)=>String(p.visita.hora||'').localeCompare(String(q.visita.hora||'')))));return M;}
 function lcCalPueblo(x){return String((x.cliente&&x.cliente.pueblo)||'').replace(/^\s*\d{4,5}\s*/,'').trim();}
 function lcCalLab(d,largo){const t=d.toLocaleDateString('es-ES',largo?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'}).replace('.','');return t.charAt(0).toUpperCase()+t.slice(1);}
-async function lcDiasCarga(forzar){if(!forzar&&Date.now()-LC_DIAS_T<30000)return;LC_DIAS_T=Date.now();try{const {data,error}=await SB.from('eq_dias').select('comercial,fecha,nota,quien,created_at').gte('fecha',lcCalIso(new Date()));if(error)throw error;const M=new Map();(data||[]).forEach(r=>M.set(r.comercial+'|'+String(r.fecha).slice(0,10),r));LC_DIAS=M;}catch(e){LC_DIAS_T=0;console.warn('eq_dias',e);}lcCalAgendaPinta();lcCalWPinta();}
-function lcCalCom(k,M,pick){const D=lcCalDias(),hoy=lcCalIso(new Date()),V=M[k]||{};let tot=0,nc=0;
- const cel=D.map(d=>{const iso=lcCalIso(d),L=V[iso]||[],c=LC_DIAS.get(k+'|'+iso);tot+=L.length;if(c)nc++;
-  const cls='lc-cal-d'+(c?' canc':L.length?' ocup':' libre')+(iso===hoy?' hoy':'');
+function lcHm(t){return t?String(t).slice(0,5):'';}
+function lcDiaRows(k,iso){return LC_DIAS.get(k+'|'+iso)||[];}
+function lcDiaEntero(k,iso){return lcDiaRows(k,iso).find(r=>!r.desde)||null;}
+function lcDiaFranjas(k,iso){return lcDiaRows(k,iso).filter(r=>r.desde).sort((a,b)=>lcHm(a.desde).localeCompare(lcHm(b.desde)));}
+function lcFrTxt(r){return lcHm(r.desde)+'–'+lcHm(r.hasta);}
+/* ¿Está el comercial no disponible ese día y hora? Devuelve la cancelación que lo impide o null. Sin hora solo cuenta el día entero. */
+function lcBloqueo(k,iso,hora){if(!k||!iso)return null;const e=lcDiaEntero(k,iso);if(e)return e;const h=lcHm(hora);if(!h)return null;return lcDiaFranjas(k,iso).find(r=>h>=lcHm(r.desde)&&h<lcHm(r.hasta))||null;}
+function lcBloqueoTxt(k,r){return (PEOPLE[k]?PEOPLE[k].name:k)+' no está disponible '+(r.desde?'de '+lcHm(r.desde)+' a '+lcHm(r.hasta):'ese día')+(r.nota?' ('+r.nota+')':'')+'.';}
+async function lcDiasCarga(forzar){if(!forzar&&Date.now()-LC_DIAS_T<30000)return;LC_DIAS_T=Date.now();try{const {data,error}=await SB.from('eq_dias').select('id,comercial,fecha,desde,hasta,nota,quien,created_at').gte('fecha',lcCalIso(lcCalLunes()));if(error)throw error;const M=new Map();(data||[]).forEach(r=>{const key=r.comercial+'|'+String(r.fecha).slice(0,10);(M.get(key)||M.set(key,[]).get(key)).push(r);});LC_DIAS=M;}catch(e){LC_DIAS_T=0;console.warn('eq_dias',e);}lcCalAgendaPinta();lcCalWPinta();try{const b=$id('lcDiaB');if(b&&b.dataset.k)b.innerHTML=lcDiaHtml(b.dataset.k,b.dataset.f);}catch(e){}}
+function lcCalCom(k,M,pick){const D=lcCalDias(),hoy=lcCalIso(new Date()),V=M[k]||{};let tot=0,nc=0,nf=0;
+ const cel=D.map((d,i)=>{const iso=lcCalIso(d),L=V[iso]||[],c=lcDiaEntero(k,iso),F=c?[]:lcDiaFranjas(k,iso);tot+=L.length;if(c)nc++;else if(F.length)nf++;
+  const cls='lc-cal-d'+(c?' canc':F.length?' parc':L.length?' ocup':' libre')+(iso===hoy?' hoy':'')+(iso<hoy?' pasado':'');
   const vis=L.map(x=>'<span class="lc-cal-v" title="'+esc((x.visita.hora||'')+' '+((x.cliente&&x.cliente.nombre)||'')+' · '+lcCalPueblo(x))+'">'+esc(x.visita.hora||'—')+' '+esc(lcCalPueblo(x))+'</span>').join('');
-  const cont=c?'<span class="lc-cal-x">🚫 No disponible</span>'+(c.nota?'<span class="lc-cal-v" title="'+esc(c.nota)+'">'+esc(c.nota)+'</span>':'')+vis:L.length?vis:'<span class="lc-cal-x">Libre</span>';
-  return '<button type="button" class="'+cls+'" '+(pick?'data-lccal':'data-lccald')+'="'+esc(k)+'|'+iso+'"><span class="lc-cal-n">'+esc(lcCalLab(d))+(L.length?' · '+L.length:'')+'</span>'+cont+'</button>';}).join('');
- return '<div class="lc-cal"><div class="lc-cal-h"><b>'+esc((PEOPLE[k]&&PEOPLE[k].name)||k)+'</b><span>'+tot+' visita'+(tot===1?'':'s')+(nc?' · '+nc+' día'+(nc===1?'':'s')+' no disponible'+(nc===1?'':'s'):'')+' en las próximas 2 semanas (lunes a viernes)</span></div><div class="lc-cal-g">'+cel+'</div></div>';}
+  const fr=F.map(r=>'<span class="lc-cal-fr" title="'+esc('No disponible '+lcFrTxt(r)+(r.nota?' · '+r.nota:''))+'">🚫 '+esc(lcFrTxt(r))+'</span>').join('');
+  const cont=c?'<span class="lc-cal-x">🚫 No disponible</span>'+(c.nota?'<span class="lc-cal-v" title="'+esc(c.nota)+'">'+esc(c.nota)+'</span>':'')+vis:(fr+vis)||'<span class="lc-cal-x">Libre</span>';
+  const sem=i%5===0?'<div class="lc-cal-sem">'+(i===0?'Esta semana':i===5?'Semana que viene':'Dentro de 2 semanas')+' · del '+d.getDate()+'/'+(d.getMonth()+1)+'</div>':'';
+  return sem+'<button type="button" class="'+cls+'" '+(pick?'data-lccal':'data-lccald')+'="'+esc(k)+'|'+iso+'"><span class="lc-cal-n">'+esc(lcCalLab(d))+(L.length?' · '+L.length:'')+'</span>'+cont+'</button>';}).join('');
+ return '<div class="lc-cal"><div class="lc-cal-h"><b>'+esc((PEOPLE[k]&&PEOPLE[k].name)||k)+'</b><span>'+tot+' visita'+(tot===1?'':'s')+(nc?' · '+nc+' día'+(nc===1?'':'s')+' no disponible'+(nc===1?'':'s'):'')+(nf?' · '+nf+' día'+(nf===1?'':'s')+' con horas ocupadas':'')+' esta semana y las 2 siguientes (lunes a viernes)</span></div><div class="lc-cal-g">'+cel+'</div></div>';}
 function lcCalHtml(pick,sel){lcCalCss();const C=lcCalComs();if(!C.length)return '<p class="hint">No hay comerciales activos.</p>';const k=C.includes(sel)?sel:C[0];
  return '<div class="lc-cal-chips">'+C.map(c=>'<button type="button" class="btn sm'+(c===k?' on':'')+'" data-lccalc="'+(pick?'w':'a')+'|'+esc(c)+'">'+esc(PEOPLE[c].name)+'</button>').join('')+'</div>'+
- '<p class="hint" style="margin:0 0 8px">'+(pick?'Pulsa un día libre para ponerlo en la cita (comercial y día). Luego pon la hora.':'Verde = libre · naranja = con visitas · rojo = no disponible. Pulsa un día para ver sus visitas o cancelarlo con una nota.')+'</p>'+lcCalCom(k,lcCalMapa(),pick);}
-function lcCalAgendaPinta(){const b=$id('lcCal2');if(b)b.innerHTML='<h4 class="h-sec">🗓️ Próximas 2 semanas por comercial</h4>'+lcCalHtml(false,LC_CAL_F);}
+ '<p class="hint" style="margin:0 0 8px">'+(pick?'Pulsa un día para ponerlo en la cita (comercial y día). Luego pon la hora. Rojo = no disponible todo el día; rojo y verde = no disponible unas horas (se puede agendar fuera de esas horas).':'Verde = libre · naranja = con visitas · rojo = no disponible · rojo y verde = no disponible unas horas. Pulsa un día para ver sus visitas, abrir el lead o cancelar el día entero o unas horas.')+'</p>'+lcCalCom(k,lcCalMapa(),pick);}
+function lcCalAgendaPinta(){const b=$id('lcCal2');if(b)b.innerHTML='<h4 class="h-sec">🗓️ Esta semana y las 2 siguientes por comercial</h4>'+lcCalHtml(false,LC_CAL_F);}
 function lcCalWPinta(){const b=$id('lcCalWB');if(b)b.innerHTML=lcCalHtml(true,LC_CAL_FW);}
 {const _rag=renderAgenda;renderAgenda=function(){const r=_rag.apply(this,arguments);try{if(role()==='captacion'&&view==='agenda'){const m=$id('main');if(m&&!$id('lcCal2')){const host=m.querySelector('.panel,.card,section')||m;host.insertAdjacentHTML('afterbegin','<div id="lcCal2"></div>');lcCalAgendaPinta();lcDiasCarga();}}}catch(e){}return r;};}
-function lcCalBtn(com,dia){return '<button type="button" class="btn sm" data-lccalw="'+com+'|'+dia+'" style="align-self:flex-start">🗓️ Ver días libres de los comerciales (2 semanas)</button>';}
-{const _ab4=actionBox0;actionBox0=function(x){let h=_ab4.apply(this,arguments);try{if(lcEs()&&x&&x.stage==='lead'&&typeof h==='string'&&h.includes('id="agCom"')&&!h.includes('data-lccalw')){const i=h.indexOf('<span class="err hide" id="errAg"');if(i>=0)h=h.slice(0,i)+'<div class="row">'+lcCalBtn('agCom','agDia')+'</div>'+h.slice(i);}}catch(e){}return h;};}
-function lcCalAbre(com,dia){LC_CAL_T={com,dia};const c=$id(com);LC_CAL_FW=c&&c.value&&lcCalComs().includes(c.value)?c.value:(LC_CAL_FW||'');const w=lcWin('lcCalW','Días libres · próximas 2 semanas','<div id="lcCalWB">'+lcCalHtml(true,LC_CAL_FW)+'</div>');w.style.width='min(760px,calc(100vw - 16px))';lcDiasCarga();}
-function lcDiaHtml(k,iso){const d=new Date(iso+'T12:00'),L=(lcCalMapa()[k]||{})[iso]||[],c=LC_DIAS.get(k+'|'+iso);
- const vis=L.length?L.map(x=>'<div class="lc-dia-v"><b>'+esc(x.visita.hora||'—')+'</b> · '+esc((x.cliente&&x.cliente.nombre)||'')+(lcCalPueblo(x)?' · '+esc(lcCalPueblo(x)):'')+'</div>').join(''):'<p class="hint" style="margin:0 0 8px">Sin visitas este día.</p>';
- const quien=c&&c.quien&&PEOPLE[c.quien]?PEOPLE[c.quien].name:'';
+function lcCalBtn(com,dia){return '<button type="button" class="btn sm" data-lccalw="'+com+'|'+dia+'" style="align-self:flex-start">🗓️ Ver días libres de los comerciales (3 semanas)</button>';}
+{const _ab4=actionBox0;actionBox0=function(x){let h=_ab4.apply(this,arguments);try{if(lcEs()&&x&&x.stage==='lead'&&typeof h==='string'&&h.includes('id="agCom"')&&!h.includes('data-lccalw')){const i=h.indexOf('<span class="err hide" id="errAg"');if(i>=0)h=h.slice(0,i)+'<div class="row">'+lcCalBtn('agCom','agDia')+'</div>'+h.slice(i);lcDiasCarga();}}catch(e){}return h;};}
+function lcCalAbre(com,dia){LC_CAL_T={com,dia};const c=$id(com);LC_CAL_FW=c&&c.value&&lcCalComs().includes(c.value)?c.value:(LC_CAL_FW||'');const w=lcWin('lcCalW','Días libres · esta semana y las 2 siguientes','<div id="lcCalWB">'+lcCalHtml(true,LC_CAL_FW)+'</div>');w.style.width='min(760px,calc(100vw - 16px))';lcDiasCarga();}
+function lcDiaHtml(k,iso){const d=new Date(iso+'T12:00'),L=(lcCalMapa()[k]||{})[iso]||[],c=lcDiaEntero(k,iso),F=lcDiaFranjas(k,iso);
+ const nom=id=>{const p=Object.keys(PEOPLE).find(z=>z===id||PEOPLE[z].uid===id||PEOPLE[z].id===id);return p?PEOPLE[p].name:'';};
+ const choca=x=>!!lcBloqueo(k,iso,x.visita.hora);
+ const vis=L.length?L.map(x=>'<div class="lc-dia-v'+(choca(x)?' choca':'')+'"><span><b>'+esc(x.visita.hora||'—')+'</b> · '+esc((x.cliente&&x.cliente.nombre)||'')+(lcCalPueblo(x)?' · '+esc(lcCalPueblo(x)):'')+(choca(x)?' <b style="color:#b42318">· choca con la cancelación</b>':'')+'</span><button type="button" class="btn sm" data-lcopen="'+x.id+'">✏️ Abrir lead</button></div>').join(''):'<p class="hint" style="margin:0 0 8px">Sin visitas este día.</p>';
+ const quien=c&&c.quien?nom(c.quien):'';
+ const fr=F.map(r=>'<div class="lc-dia-f"><span>🚫 <b>'+esc(lcFrTxt(r))+'</b>'+(r.nota?' · '+esc(r.nota):'')+(r.quien&&nom(r.quien)?' <span class="hint">· lo marcó '+esc(nom(r.quien))+'</span>':'')+'</span><button type="button" class="btn sm" data-lcdia="quitarF" data-id="'+esc(String(r.id))+'" data-k="'+esc(k)+'" data-f="'+iso+'">✔ Quitar</button></div>').join('');
+ const avisoVis=L.some(choca)?'<p class="hint" style="margin:0 0 6px">⚠️ Hay visitas dentro del horario no disponible: recuerda cambiarlas de fecha u hora (pulsa «Abrir lead»).</p>':'';
+ let form;
+ if(c)form='<label class="fl">Motivo<textarea id="lcDiaNota" rows="2" style="min-height:60px;height:64px" maxlength="500">'+esc(c.nota||'')+'</textarea></label><span class="err hide" id="lcDiaErr"></span>'+
+  '<div class="row"><button type="button" class="btn primary" data-lcdia="nota" data-id="'+esc(String(c.id))+'" data-k="'+esc(k)+'" data-f="'+iso+'">💾 Guardar motivo</button><button type="button" class="btn" data-lcdia="quitar" data-id="'+esc(String(c.id))+'" data-k="'+esc(k)+'" data-f="'+iso+'">✔ Quitar cancelación (vuelve a estar disponible)</button></div>';
+ else form='<h4 class="h-sec" style="margin:10px 0 6px">Marcar como no disponible</h4><div class="lc-dia-tipo"><label><input type="radio" name="lcDiaTipo" value="franja" checked> Solo unas horas</label><label><input type="radio" name="lcDiaTipo" value="dia"> Todo el día</label></div>'+
+  '<div class="row" id="lcDiaHoras"><label class="fl">Desde<input type="time" id="lcDiaDesde" value="10:00"></label><label class="fl">Hasta<input type="time" id="lcDiaHasta" value="14:00"></label></div>'+
+  '<label class="fl">Motivo<textarea id="lcDiaNota" rows="2" style="min-height:60px;height:64px" maxlength="500" placeholder="Ej.: tiene médico, tiene que llevar al niño al médico…"></textarea></label><span class="err hide" id="lcDiaErr"></span>'+
+  '<div class="row"><button type="button" class="btn primary" data-lcdia="cancelar" data-k="'+esc(k)+'" data-f="'+iso+'">🚫 Marcar no disponible</button></div>';
  return '<p style="margin:0 0 8px"><b>'+esc(PEOPLE[k]?PEOPLE[k].name:k)+'</b> · '+esc(lcCalLab(d,true))+'</p>'+
- (c?'<div class="lc-dia-c"><b>🚫 Día no disponible</b>'+(quien?'<div class="hint" style="margin:2px 0 0">Lo marcó '+esc(quien)+'</div>':'')+'</div>':'')+
- '<h4 class="h-sec" style="margin:6px 0">Visitas</h4>'+vis+(c||!L.length?'':'<p class="hint" style="margin:0 0 6px">⚠️ Si cancelas el día, recuerda cambiar de fecha estas visitas.</p>')+
- '<label class="fl">'+(c?'Motivo':'Motivo de la cancelación')+'<textarea id="lcDiaNota" rows="2" style="min-height:60px;height:64px" maxlength="500" placeholder="Ej.: tiene médico, tiene que llevar al niño al médico…">'+esc(c?c.nota||'':'')+'</textarea></label><span class="err hide" id="lcDiaErr"></span>'+
- '<div class="row">'+(c?'<button type="button" class="btn primary" data-lcdia="nota" data-k="'+esc(k)+'" data-f="'+iso+'">💾 Guardar motivo</button><button type="button" class="btn" data-lcdia="quitar" data-k="'+esc(k)+'" data-f="'+iso+'">✔ Quitar cancelación (vuelve a estar disponible)</button>':'<button type="button" class="btn primary" data-lcdia="cancelar" data-k="'+esc(k)+'" data-f="'+iso+'">🚫 Cancelar este día</button>')+'</div>';}
-function lcDiaAbre(k,iso){lcCalCss();const w=lcWin('lcDiaW','Día del comercial','<div id="lcDiaB">'+lcDiaHtml(k,iso)+'</div>');w.style.width='min(480px,calc(100vw - 16px))';}
-async function lcDiaGuarda(a,k,iso,btn){const er=$id('lcDiaErr'),nota=($id('lcDiaNota')?.value||'').trim();if(er)er.classList.add('hide');
- if(a!=='quitar'&&!nota){if(er){er.textContent='Escribe el motivo (por ejemplo: tiene médico).';er.classList.remove('hide');}return;}
- btn.disabled=true;try{let r;if(a==='quitar')r=await SB.from('eq_dias').delete().eq('comercial',k).eq('fecha',iso);else r=await SB.from('eq_dias').upsert({empresa_id:EMP,comercial:k,fecha:iso,nota},{onConflict:'empresa_id,comercial,fecha'});if(r&&r.error)throw r.error;
-  if(a==='quitar')LC_DIAS.delete(k+'|'+iso);else LC_DIAS.set(k+'|'+iso,Object.assign({},LC_DIAS.get(k+'|'+iso)||{},{comercial:k,fecha:iso,nota,quien:(LC_DIAS.get(k+'|'+iso)||{}).quien||me}));
-  toast(a==='quitar'?'✔ '+PEOPLE[k].name+' vuelve a estar disponible ese día.':a==='cancelar'?'🚫 Día cancelado para '+PEOPLE[k].name+'.':'💾 Motivo guardado.');$id('lcDiaW')?.remove();lcCalAgendaPinta();lcCalWPinta();lcDiasCarga(true);}
- catch(e){btn.disabled=false;if(er){er.textContent='No se ha podido guardar: '+(e.message||e);er.classList.remove('hide');}}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lccalw],[data-lccal],[data-lccald],[data-lccalc],[data-lcdia]');if(!t)return;
+ (c?'<div class="lc-dia-c"><b>🚫 Día no disponible (todo el día)</b>'+(quien?'<div class="hint" style="margin:2px 0 0">Lo marcó '+esc(quien)+'</div>':'')+'</div>':'')+
+ (!c&&F.length?'<h4 class="h-sec" style="margin:6px 0">Horas no disponibles</h4>'+fr+'<p class="hint" style="margin:0 0 8px">Fuera de estas horas se puede agendar.</p>':'')+
+ '<h4 class="h-sec" style="margin:6px 0">Visitas</h4>'+vis+avisoVis+form;}
+function lcDiaAbre(k,iso){lcCalCss();const w=lcWin('lcDiaW','Día del comercial','<div id="lcDiaB" data-k="'+esc(k)+'" data-f="'+iso+'">'+lcDiaHtml(k,iso)+'</div>');w.style.width='min(520px,calc(100vw - 16px))';lcDiasCarga(true);}
+async function lcDiaGuarda(a,k,iso,btn){const er=$id('lcDiaErr'),nota=($id('lcDiaNota')?.value||'').trim(),id=btn.dataset.id;if(er)er.classList.add('hide');
+ const fallo=m=>{if(er){er.textContent=m;er.classList.remove('hide');}else toast(m);};
+ const tipo=(document.querySelector('input[name="lcDiaTipo"]:checked')||{}).value||'dia';let desde=null,hasta=null;
+ if(a==='cancelar'||a==='nota'){if(!nota)return fallo('Escribe el motivo (por ejemplo: tiene médico).');}
+ if(a==='cancelar'&&tipo==='franja'){desde=$id('lcDiaDesde')?.value||'';hasta=$id('lcDiaHasta')?.value||'';if(!desde||!hasta)return fallo('Pon la hora de inicio y la de fin.');if(hasta<=desde)return fallo('La hora de fin tiene que ser posterior a la de inicio.');
+  const so=lcDiaFranjas(k,iso).find(r=>desde<lcHm(r.hasta)&&hasta>lcHm(r.desde));if(so)return fallo('Se solapa con la franja '+lcFrTxt(so)+'. Quítala primero o elige otras horas.');}
+ btn.disabled=true;try{let r;
+  if(a==='quitar'||a==='quitarF')r=await SB.from('eq_dias').delete().eq('id',id);
+  else if(a==='nota')r=await SB.from('eq_dias').update({nota}).eq('id',id);
+  else r=await SB.from('eq_dias').insert({empresa_id:EMP,comercial:k,fecha:iso,desde,hasta,nota});
+  if(r&&r.error)throw r.error;
+  toast(a==='quitar'?'✔ '+PEOPLE[k].name+' vuelve a estar disponible ese día.':a==='quitarF'?'✔ Franja quitada.':a==='cancelar'?(desde?'🚫 '+PEOPLE[k].name+' no disponible de '+desde+' a '+hasta+'. El resto del día se puede agendar.':'🚫 Día cancelado para '+PEOPLE[k].name+'.'):'💾 Motivo guardado.');
+  if(a==='quitarF'||(a==='cancelar'&&desde)){LC_DIAS_T=0;await lcDiasCarga(true);}else{$id('lcDiaW')?.remove();lcDiasCarga(true);}}
+ catch(e){btn.disabled=false;fallo('No se ha podido guardar: '+(e.message||e));}}
+document.addEventListener('change',e=>{if(e.target&&e.target.name==='lcDiaTipo'){const h=$id('lcDiaHoras');if(h)h.style.display=e.target.value==='dia'?'none':'';}});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lccalw],[data-lccal],[data-lccald],[data-lccalc],[data-lcdia],[data-lcopen]');if(!t)return;
+ if(t.dataset.lcopen){e.preventDefault();const id=+t.dataset.lcopen;$id('lcDiaW')?.remove();$id('lcCalW')?.remove();try{openExp(id);}catch(er){toast('No se ha podido abrir el lead.');}setTimeout(()=>{const b=$id('lcEd');if(b)try{b.scrollIntoView({block:'start',behavior:'smooth'});}catch(er){}},60);return;}
  if(t.dataset.lccalw){e.preventDefault();const [c,d]=t.dataset.lccalw.split('|');lcCalAbre(c,d);return;}
  if(t.dataset.lccalc){const [m,k]=t.dataset.lccalc.split('|');if(m==='a'){LC_CAL_F=k;lcCalAgendaPinta();}else{LC_CAL_FW=k;lcCalWPinta();}return;}
  if(t.dataset.lccald){const [k,iso]=t.dataset.lccald.split('|');lcDiaAbre(k,iso);return;}
  if(t.dataset.lcdia){lcDiaGuarda(t.dataset.lcdia,t.dataset.k,t.dataset.f,t);return;}
- const [k,iso]=t.dataset.lccal.split('|'),T=LC_CAL_T;if(!T)return;const c=LC_DIAS.get(k+'|'+iso);if(c){toast('🚫 '+PEOPLE[k].name+' no está disponible ese día'+(c.nota?': '+c.nota:'')+'. Elige otro.');return;}
+ const [k,iso]=t.dataset.lccal.split('|'),T=LC_CAL_T;if(!T)return;const c=lcDiaEntero(k,iso);if(c){toast('🚫 '+PEOPLE[k].name+' no está disponible ese día'+(c.nota?': '+c.nota:'')+'. Elige otro.');return;}
+ if(iso<lcCalIso(new Date())){toast('Ese día ya ha pasado. Elige otro.');return;}
  const s=$id(T.com),d=$id(T.dia);if(!s||!d){toast('Vuelve a abrir el lead para agendar.');return;}
  if(![...s.options].some(o=>o.value===k)){toast('Ese comercial no está en la lista para agendar.');return;}
  s.value=k;s.dispatchEvent(new Event('change',{bubbles:true}));d.value=iso;d.dispatchEvent(new Event('input',{bubbles:true}));d.dispatchEvent(new Event('change',{bubbles:true}));
  document.querySelectorAll('#lcCalW .lc-cal-d.elegido').forEach(x=>x.classList.remove('elegido'));t.classList.add('elegido');
- toast('📅 '+PEOPLE[k].name+' · '+lcCalLab(new Date(iso+'T12:00'),true)+'. Ahora pon la hora.');const h=$id(T.dia.replace(/Dia$/,'Hora'));if(h)try{h.focus();}catch(er){}});
+ const F=lcDiaFranjas(k,iso);
+ toast('📅 '+PEOPLE[k].name+' · '+lcCalLab(new Date(iso+'T12:00'),true)+'. '+(F.length?'Ojo: no disponible '+F.map(r=>'de '+lcHm(r.desde)+' a '+lcHm(r.hasta)).join(' y ')+'. Pon una hora fuera de esas horas.':'Ahora pon la hora.'));const h=$id(T.dia.replace(/Dia$/,'Hora'));if(h)try{h.focus();}catch(er){}});
+/* No dejar agendar dentro de una cancelación (día entero o franja): «Agendar visita» del lead y «+ Nuevo lead» */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="agendar"]');if(!b||!lcEs())return;const k=lcVal('agCom'),d=lcVal('agDia'),h=lcVal('agHora');if(!k||CCS().includes(k))return;
+ const r=lcBloqueo(k,d,h);if(r){e.preventDefault();e.stopImmediatePropagation();toast('🚫 '+lcBloqueoTxt(k,r)+' Elige otra hora o día.');}},true);
+document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='fLead'||!lcEs()||!$id('lcNCom'))return;const k=lcVal('lcNCom');if(!k||CCS().includes(k))return;const r=lcBloqueo(k,lcVal('lcNDia'),lcVal('lcNHora'));if(!r)return;
+ e.preventDefault();e.stopImmediatePropagation();LC_NEWG=null;const er=$id('lcNErr');if(er){er.textContent='🚫 '+lcBloqueoTxt(k,r)+' Elige otra hora o día.';er.classList.remove('hide');er.scrollIntoView({block:'center'});}},true);
+/* Lead con visita agendada: editable por captación (datos del cliente y la cita) */
+function lcEdHtml(x){const c=x.cliente||{},v=x.visita||{},op=COMS().map(i=>'<option value="'+i+'"'+(i===x.comercial?' selected':'')+'>'+esc(PEOPLE[i].name)+'</option>').join('')+(x.comercial&&!COMS().includes(x.comercial)&&PEOPLE[x.comercial]?'<option value="'+esc(x.comercial)+'" selected>'+esc(PEOPLE[x.comercial].name)+'</option>':'');
+ const f=(id,l,val,t)=>'<label class="fl">'+l+'<input type="'+(t||'text')+'" id="'+id+'" value="'+esc(val||'')+'"></label>';
+ return '<div class="lc-ed" id="lcEd"><h3>✏️ Editar lead y cita</h3>'+
+ '<div class="row">'+f('lcEdNom','Nombre',c.nombre)+f('lcEdTel','Teléfono',c.tel,'tel')+f('lcEdMail','Email',c.email,'email')+'</div>'+
+ '<div class="row">'+f('lcEdCalle','Dirección',c.calle)+f('lcEdPob','Población',c.pueblo)+f('lcEdCom2','Comarca',c.comarca)+'</div>'+
+ '<div class="row"><label class="fl">Comercial<select id="lcEdCom">'+op+'</select></label>'+f('lcEdDia','Día',String(v.fecha||'').slice(0,10),'date')+f('lcEdHora','Hora',v.hora,'time')+'</div>'+
+ '<div class="row">'+lcCalBtn('lcEdCom','lcEdDia')+'</div>'+
+ '<label class="fl">Nota del cambio (opcional)<input type="text" id="lcEdNota" placeholder="Ej.: el cliente prefiere por la tarde"></label>'+
+ '<span class="err hide" id="lcEdErr"></span><div class="row"><button type="button" class="btn primary" data-lced="'+x.id+'">💾 Guardar cambios</button></div></div>';}
+{const _ab6=actionBox0;actionBox0=function(x){const h=_ab6.apply(this,arguments);try{if(role()==='captacion'&&x&&x.stage==='visita'&&x.visita&&!x.visita.sinVisita&&typeof h==='string'){lcCalCss();lcDiasCarga();return h+lcEdHtml(x);}}catch(e){}return h;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lced]');if(!b)return;const x=E.find(z=>z.id===+b.dataset.lced);if(!x)return;const er=$id('lcEdErr'),v=lcVal,fallo=m=>{er.textContent=m;er.classList.remove('hide');};er.classList.add('hide');
+ const n={nombre:v('lcEdNom'),tel:v('lcEdTel'),email:v('lcEdMail'),calle:v('lcEdCalle'),pueblo:v('lcEdPob'),comarca:v('lcEdCom2')},k=v('lcEdCom'),dia=v('lcEdDia'),hora=v('lcEdHora'),nota=v('lcEdNota');
+ if(!n.nombre||!n.tel)return fallo('Faltan el nombre o el teléfono.');if(!n.calle)return fallo('Falta la dirección de la visita.');if(!k||!dia||!hora)return fallo('Faltan el comercial, el día o la hora de la visita.');
+ const cambiaCita=k!==x.comercial||dia!==String(x.visita.fecha||'').slice(0,10)||hora!==String(x.visita.hora||'');
+ if(cambiaCita){const r=lcBloqueo(k,dia,hora);if(r)return fallo('🚫 '+lcBloqueoTxt(k,r)+' Elige otra hora o día.');}
+ const c0=x.cliente||{},L={nombre:'nombre',tel:'teléfono',email:'email',calle:'dirección',pueblo:'población',comarca:'comarca'},cam=Object.keys(n).filter(q=>String(c0[q]||'')!==n[q]);
+ if(!cam.length&&!cambiaCita){toast('No hay cambios.');return;}
+ if(cam.length){x.cliente=Object.assign({},c0,n);try{log(x,'Datos del lead editados ('+cam.map(q=>L[q]).join(', ')+')',nota||'');}catch(er2){}}
+ if(cambiaCita){const antes=first(x.comercial)+' · '+fDate(x.visita.fecha)+' '+(x.visita.hora||'');x.comercial=k;x.visita=Object.assign({},x.visita,{fecha:dia,hora});try{log(x,'Cita cambiada: '+antes+' → '+first(k)+' · '+fDate(dia)+' '+hora,nota||'');}catch(er2){}}
+ save();try{render(true);}catch(er2){}lcCalAgendaPinta();toast('💾 Lead guardado.'+(cambiaCita?' '+first(k)+' tiene la cita en su agenda.':''));});
 /* ---- Lead repetido entre personas de captación (mismo cliente en hojas de Laia y Carmen) ---- */
 function lcRepe(x){return x&&x.stage==='lead'&&!x.impBorrado&&x.repe&&Array.isArray(x.repe.ent)&&x.repe.ent.length>1&&!x.repe.resuelto?x.repe:null;}
 function lcRepeMio(x){const r=lcRepe(x);return !!(r&&me&&r.ent.some(e=>e.para===me));}
