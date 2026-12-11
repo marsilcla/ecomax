@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-Py+9yyaBfaxu9AgJdEwzt5uYXN99pY1nykuOXBm740E='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-6fP6ELAVo/tfLxcn8w2zAI0tpZEkz6YqzqATZy8e2Ns='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1577,6 +1577,39 @@ function coImprimir(id){const r=CO.rows.find(z=>Number(z.id)===Number(id));if(!r
   if(view!=='compo')return;
   if(t.closest('#coNuevo')){coEditar(null);return;}
   const c=t.closest('[data-coid]');if(c)coVer(c.dataset.coid);});}
+/* Extras: elegir un componente del catálogo (rellena concepto y precio con IVA); la entrada manual sigue igual */
+let PMC_LOAD=null;
+function pmCompoLoad(){if(CO.cargado)return Promise.resolve();if(PMC_LOAD)return PMC_LOAD;
+PMC_LOAD=(async()=>{try{const {data,error}=await SB.from('eq_componentes').select('id,data,updated_at').order('id',{ascending:true}).limit(2000);if(!error){CO.rows=data||[];CO.cargado=true;}}catch(e){}PMC_LOAD=null;})();return PMC_LOAD;}
+function pmCompoOpts(){const rows=CO.rows.filter(r=>r&&r.data&&r.data.nombre);if(!rows.length)return '<option value="">'+(CO.cargado?'No hay componentes en el catálogo':'Cargando componentes…')+'</option>';
+const by={};rows.forEach(r=>{const c=r.data.cat||'Otros';(by[c]=by[c]||[]).push(r);});
+return '<option value="">— Elegir de Componentes (o escribe a mano) —</option>'+Object.keys(by).sort((a,b)=>a.localeCompare(b)).map(c=>'<optgroup label="'+esc(c)+'">'+by[c].sort((a,b)=>String(a.data.nombre).localeCompare(b.data.nombre)).map(r=>{const p=Number(r.data.precio);return '<option value="'+r.id+'">'+esc(r.data.nombre)+(isFinite(p)&&p>0?' · '+pmEur(p*1.21)+' IVA incl.':'')+'</option>';}).join('')+'</optgroup>').join('');}
+function pmCompoFill(){document.querySelectorAll('select.pmExSel').forEach(s=>{if(s.dataset.ok==='1'&&CO.cargado)return;const v=s.value;s.innerHTML=pmCompoOpts();s.value=v;if(CO.cargado)s.dataset.ok='1';});}
+{const _pfC=pmExtraFila;pmExtraFila=function(o){_pfC.apply(this,arguments);try{const L=document.getElementById('pmExL_'+o),f=L&&L.lastElementChild;if(!f||f.querySelector('.pmExSel'))return;
+f.style.flexWrap='wrap';f.insertAdjacentHTML('afterbegin','<label class="fl" style="flex:1 1 100%">Componente<select class="pmExSel">'+pmCompoOpts()+'</select></label>');
+pmCompoLoad().then(pmCompoFill);}catch(e){}};}
+document.addEventListener('change',e=>{const s=e.target;if(!s||!s.classList||!s.classList.contains('pmExSel'))return;const f=s.closest('.pmExF'),r=CO.rows.find(z=>String(z.id)===s.value);if(!f||!r)return;
+const d=r.data||{},p=Number(d.precio);f.querySelector('.pmExC').value=String(d.nombre||'').slice(0,120);if(isFinite(p)&&p>=0)f.querySelector('.pmExI').value=Math.round(p*1.21*100)/100;
+const o=s.closest('.pmExtras')?.dataset.o;if(o!=null)pmExtrasTotal(o);});
+/* Varias opciones del mismo pedido: una sola entrada en la lista y un paginador en el expediente */
+function pgMiembros(x){if(!x||x.grupo==null)return [];return E.filter(e=>e.grupo===x.grupo).sort((a,b)=>(parseInt(a.opcion)||0)-(parseInt(b.opcion)||0)||a.id-b.id);}
+function pgFix(){try{if(view!=='exp')return;
+const its=[...document.querySelectorAll('section.list-col .item[data-id]')];const vistos={};
+its.forEach(b=>{const x=E.find(e=>String(e.id)===b.dataset.id),li=b.closest('li')||b;if(!x||x.grupo==null){if(li.style.display==='none')li.style.display='';return;}
+const k=String(x.grupo);if(vistos[k]){if(li.style.display!=='none')li.style.display='none';if(String(sel)===b.dataset.id){const v=vistos[k];if(v.getAttribute('aria-current')!=='true')v.setAttribute('aria-current','true');}return;}
+vistos[k]=b;if(li.style.display==='none')li.style.display='';const n=pgMiembros(x).length;if(n>1&&!b.querySelector('.pgN'))b.querySelector('.sub')?.insertAdjacentHTML('afterbegin','<b class="pgN" style="color:#3b7d16">'+n+' presupuestos · </b>');});
+const d=document.getElementById('detail');if(!d||sel==null)return;const x=E.find(e=>e.id===sel),M=pgMiembros(x),bar=d.querySelector('#pgBar');
+if(M.length<2){if(bar)bar.remove();return;}if(bar&&bar.dataset.for===String(sel)&&bar.dataset.n===String(M.length))return;if(bar)bar.remove();
+const i=M.findIndex(e=>e.id===sel),pill=e=>{try{return stageInfo?'':''}catch(_){return ''}};
+const btn=(e,k)=>'<button type="button" class="btn '+(e.id===sel?'sun':'ghost')+' sm pgGo" data-id="'+e.id+'" title="'+esc((e.pres&&e.pres.taclia)||'')+'" style="min-width:38px">'+(k+1)+'</button>';
+const h='<div id="pgBar" data-for="'+sel+'" data-n="'+M.length+'" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:rgba(122,184,46,.08)">'+
+'<b style="margin-right:4px">Este cliente tiene '+M.length+' presupuestos</b>'+
+'<button type="button" class="btn ghost sm pgGo" data-id="'+(M[i-1]||M[M.length-1]).id+'" aria-label="Anterior"'+(i<=0?' disabled':'')+'>‹</button>'+M.map(btn).join('')+
+'<button type="button" class="btn ghost sm pgGo" data-id="'+(M[i+1]||M[0]).id+'" aria-label="Siguiente"'+(i>=M.length-1?' disabled':'')+'>›</button>'+
+'<span class="hint" style="margin-left:auto">Viendo el '+(i+1)+' de '+M.length+(x.pres&&x.pres.taclia?' · nº '+esc(x.pres.taclia):'')+(x.pres&&x.pres.prop?' · '+pmEur(x.pres.prop):'')+'</span></div>';
+const head=d.querySelector('.d-head');head?head.insertAdjacentHTML('beforebegin',h):d.insertAdjacentHTML('afterbegin',h);}catch(e){}}
+new MutationObserver(()=>pgFix()).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.pgGo');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();const id=+b.dataset.id;if(!E.some(x=>x.id===id))return;sel=id;mode='view';render(true);},true);
 </script>
 
 </body>
