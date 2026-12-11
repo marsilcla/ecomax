@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-LuYZJl6KNhSwajEvRKO9d8+4sZDARRME34nLEL7Q8tg='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-P3BhTIr7CgEg7PjEm9xnfImxEvZwuqGorZnu20g+bZU='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1639,6 +1639,27 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ---- Código postal del cliente (cliente.cp): 4 cifras = falta el 0 inicial (8960 → 08960) ---- */
 function cpFix(v){v=String(v==null?'':v).trim().replace(/\.0+$/,'');return /^\d{4}$/.test(v)?'0'+v:v;}
 IMP_CAMPOS.push(['cp','Código postal',/c[oó]digo ?postal|^c\.? ?p\.?$|postal|zip/i]);
+/* Nº de presupuesto: nunca repetido. Reintenta el servidor si devuelve un nº ya usado; si el servidor falla, usa el máximo conocido + 1. Bloquea nº repetidos escritos a mano. Regenera los PDF renumerados (pres.reNum). */
+function pnPref(){return String(new Date().getFullYear()-1900);}
+function pnUsados(exc){const s=new Set();E.forEach(x=>{if(exc!=null&&x.id===exc)return;const p=x.pres||{};[p.taclia,p.genNo].forEach(n=>{if(n)s.add(String(n).trim());});});return s;}
+function pnMaxLocal(){const pr=pnPref(),re=new RegExp('^'+pr+'-(\\d+)');let m=0;pnUsados().forEach(n=>{const k=re.exec(n);if(k)m=Math.max(m,+k[1]);});return m;}
+let PN_LOC=0;
+{const _pnN=pnNuevo;pnNuevo=async function(){const us=pnUsados();let err=null;
+for(let i=0;i<6;i++){try{const n=await _pnN();if(!us.has(n)){PN_LOC=0;return n;}console.warn('nº repetido del servidor',n);}catch(e){err=e;break;}}
+console.warn('eq_pres_num',err&&err.message||err);const pr=pnPref();PN_LOC=Math.max(PN_LOC,pnMaxLocal())+1;let n;do{n=pr+'-'+String(PN_LOC).padStart(3,'0');if(!us.has(n))break;PN_LOC++;}while(true);return n;};}
+function pnRepe(v,id){v=String(v||'').trim();if(!v)return null;const x=E.find(e=>e.id!==id&&e.pres&&(String(e.pres.taclia||'').trim()===v||String(e.pres.genNo||'').trim()===v));return x||null;}
+window.addEventListener('click',e=>{const t=e.target;if(!t.closest||PN_BUSY)return;const b=t.closest('[data-act="genPres"],[data-act="subir"],[data-ofok]');if(!b||b.disabled)return;
+const i=document.getElementById('tacliaNo');if(!i||!(i.value||'').trim())return;const id=typeof sel!=='undefined'?sel:null,r=pnRepe(i.value,id);
+const vs=[i,...document.querySelectorAll('.peOpt [id^="pe_no_"]')].map(z=>(z.value||'').trim()).filter(Boolean);const dupIn=vs.length!==new Set(vs).size;
+if(!r&&!dupIn)return;e.preventDefault();e.stopImmediatePropagation();toast(dupIn?'Hay dos opciones con el mismo nº de presupuesto. Deja el nº vacío y se pondrá uno automático.':'El nº '+esc(i.value.trim())+' ya lo tiene el presupuesto de '+esc((r.cliente&&r.cliente.nombre)||('#'+r.id))+'. Deja el nº vacío y se pondrá uno automático.');},true);
+window.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='fPresMan'||PN_BUSY)return;const vs=[...f.querySelectorAll('[id^="pm_no_"]')].map(z=>(z.value||'').trim()).filter(Boolean);if(!vs.length)return;
+const r=vs.map(v=>pnRepe(v,null)).find(Boolean),dupIn=vs.length!==new Set(vs).size;if(!r&&!dupIn)return;e.preventDefault();e.stopImmediatePropagation();
+const m=$id('pmErr'),t=dupIn?'Hay dos opciones con el mismo nº de presupuesto. Déjalo vacío y se pondrá uno automático.':'Ese nº de presupuesto ya existe (lo tiene '+((r.cliente&&r.cliente.nombre)||('#'+r.id))+'). Déjalo vacío y se pondrá uno automático.';if(m){m.textContent=t;m.classList.remove('hide');}else toast(esc(t));},true);
+let PN_REGEN=false;
+async function pnRegenerar(){if(PN_REGEN||!me||!PEOPLE[me]||!['oficina','direccion','fininst'].includes(PEOPLE[me].role))return;const L=E.filter(x=>x.pres&&x.pres.reNum&&x.pres.genNo&&x.pres.genP>0);if(!L.length)return;PN_REGEN=true;
+for(const x of L){try{await genPresupuesto(x,x.pres.genP,x.pres.genNo,x.pres.genObs||'');delete x.pres.reNum;log(x,'Presupuesto renumerado a '+x.pres.genNo+' (el nº estaba repetido)');save();}catch(e){console.warn('regenerar',x.id,e);}}
+PN_REGEN=false;try{render(true);}catch(e){}}
+{const _rPN=render;render=function(){const r=_rPN.apply(this,arguments);try{if(!PN_REGEN&&E.some(x=>x.pres&&x.pres.reNum))setTimeout(pnRegenerar,1500);}catch(e){}return r;};}
 </script>
 
 </body>
