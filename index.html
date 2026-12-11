@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-EjRo9TY7KtsjMTPsrFB3R+we10HJ6d74UFuR+z6Htw4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-foSWcTLB7WzgYBVRACTcLtr1TUnV8soiLCgnG3BDSF0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -997,7 +997,7 @@ const optHTML=o=>'<div class="pmOpt" data-o="'+o+'" style="border-top:2px solid 
 '<label class="fl" style="margin-top:12px">Grúa y estructura Solarbloc'+pmSelK('pm_extra_'+o,[['no','Sin grúa ni estructura Solarbloc'],['ambos','Grúa y estructura Solarbloc'],['grua','Solo grúa'],['sb','Solo estructura Solarbloc']],'no')+'</label></div>'+
 '<div id="pmAE_'+o+'" class="hide"><label class="fl" style="margin-bottom:12px">Aerotermia (ficha técnica)'+pmSelK('pm_aeroF_'+o,AEROF.map(k=>[k,FICHAS[k][1].replace(/^aerotermia /,'')]),'aeroAq12')+'</label><div class="row"><label class="fl">Superficie de la vivienda (m²)'+num('pm_m2_'+o,120)+'</label><label class="fl">¿Hibridar con el sistema actual?'+sel_('pm_hib_'+o,['No','Sí'],'No')+'</label></div></div>'+
 '<h3>Presupuesto</h3>'+
-'<div class="row"><label class="fl">Nº de presupuesto *<input type="text" id="pm_no_'+o+'" autocomplete="off"></label><label class="fl">Precio total (IVA incl.) *'+num('pm_precio_'+o,'',0.01)+'</label></div>'+
+'<div class="row"><label class="fl">Nº de presupuesto<input type="text" id="pm_no_'+o+'" autocomplete="off"></label><label class="fl">Precio total (IVA incl.) *'+num('pm_precio_'+o,'',0.01)+'</label></div>'+
 '<label class="fl">Observaciones para el cliente (opcional, salen en el presupuesto)<textarea id="pm_obs_'+o+'" placeholder="Ej.: incluye retirada del termo antiguo"></textarea></label></div>';
 $id('main').innerHTML='<section class="panel page" style="max-width:720px;margin:0 auto"><div class="page-h"><div><button type="button" class="btn ghost" id="pmVolver">← Volver a la Bandeja</button><p style="margin-top:10px">Crea un presupuesto sin ficha de visita: pon los datos del cliente y lo que se instala. La app genera el PDF con el formato de Ecomax (con la portada y las fichas técnicas) y lo guarda como un expediente nuevo, listo para revisarlo y pasarlo a Gonzalo. Si el cliente pide varias opciones (por ejemplo 6 y 8 placas, o placas y aerotermia), añádelas abajo: se genera un presupuesto por cada opción.</p></div></div>'+
 '<form class="f" id="fPresMan" novalidate>'+
@@ -1016,7 +1016,6 @@ const tipo=()=>$id('pm_tipo_'+o).value,upd=()=>{$id('pmFV_'+o).classList.toggle(
 $id('pm_tipo_'+o).addEventListener('change',upd);upd();
 $id('pm_panel_'+o).addEventListener('change',()=>{const w={panelSS515:515,panelTrina515:515,panelJA:540}[$id('pm_panel_'+o).value];if(w)$id('pm_pot_'+o).value=w;});
 const q=document.querySelector('.pmQuitar[data-o="'+o+'"]');if(q)q.addEventListener('click',()=>{document.querySelector('.pmOpt[data-o="'+o+'"]').remove();opts.splice(opts.indexOf(o),1);titles();});
-if(o>0){const n0=($id('pm_no_'+opts[0])?.value||'').trim();if(n0)$id('pm_no_'+o).value=n0+'-'+String.fromCharCode(65+opts.length-1);}
 titles();return o;};
 addOpt();
 $id('pmMas').addEventListener('click',()=>{const o=addOpt();document.querySelector('.pmOpt[data-o="'+o+'"]').scrollIntoView({block:'start',behavior:'smooth'});});
@@ -1114,7 +1113,7 @@ return '<div class="peOpt" data-o="'+o+'" style="border:1px dashed var(--line);b
 '<div class="row"><label class="fl">Nº de baterías'+num('batN',fv?fv.batN:0)+'</label><label class="fl">Capacidad batería (kWh)'+num('batKWh',fv?fv.batKWh:5,0.1)+'</label><label class="fl">Batería (ficha técnica)'+pmSelK(id('batMarca'),[['Deye',FICHAS.bat[1].replace(/^batería /,'')],['Uhome',FICHAS.batUhome[1].replace(/^batería /,'')]],fv&&fv.batMarca==='Uhome'?'Uhome':'Deye')+'</label></div>'+
 '<div class="row"><label class="fl">Cargador de coche'+pmSelK(id('carg'),[['No','Sin cargador'],['Sí, 8,5 kW',FICHAS.carg[1].replace(/^cargador /,'')+' 8,5 kW']],fv&&fv.cargador&&fv.cargador!=='No'?'Sí, 8,5 kW':'No')+'</label><label class="fl">Grúa y estructura Solarbloc'+pmSelK(id('extra'),[['no','Sin grúa ni Solarbloc'],['ambos','Grúa y Solarbloc'],['grua','Solo grúa'],['sb','Solo Solarbloc']],ex)+'</label></div></div>'+
 '<div id="'+id('AE')+'"><div class="row"><label class="fl">Aerotermia (ficha técnica)'+pmSelK(id('aeroF'),AEROF.map(k=>[k,FICHAS[k][1].replace(/^aerotermia /,'')]),ae&&ae.ficha&&FICHAS[ae.ficha]?ae.ficha:'aeroAq12')+'</label><label class="fl">Superficie (m²)'+num('m2',ae?ae.m2:120)+'</label><label class="fl">¿Hibridar?'+sel_('hib',['No','Sí'],ae&&ae.hibridar==='Sí'?'Sí':'No')+'</label></div></div>'+
-'<div class="row"><label class="fl">Nº de presupuesto *<input type="text" id="'+id('no')+'" autocomplete="off" value="'+esc(d.no||'')+'"></label><label class="fl">Precio total (IVA incl.) *'+num('precio','',0.01)+'</label></div>'+
+'<div class="row"><label class="fl">Nº de presupuesto<input type="text" id="'+id('no')+'" autocomplete="off" value="'+esc(d.no||'')+'"></label><label class="fl">Precio total (IVA incl.) *'+num('precio','',0.01)+'</label></div>'+
 '<label class="fl">Observaciones para el cliente (opcional)<textarea id="'+id('obs')+'" rows="2"></textarea></label></div>';}
 function peBind(o){const g=k=>document.getElementById('pe_'+k+'_'+o);if(!g('tipo'))return;
 const upd=()=>{const t=g('tipo').value;g('FV').classList.toggle('hide',t==='Aerotermia');g('AE').classList.toggle('hide',t==='Placas solares');};g('tipo').addEventListener('change',upd);upd();
@@ -1136,7 +1135,7 @@ if(x&&x.stage==='preparacion'&&['oficina','direccion'].includes(role())&&h.inclu
 h=h.replace(k,'<div id="peOpts" data-x="'+x.id+'"></div><span class="err hide" id="peErr"></span><button type="button" class="btn ghost" id="peMas" data-x="'+x.id+'" style="width:100%;margin:6px 0 10px;border-style:dashed">+ Añadir otra opción (el cliente pide varios presupuestos)</button>'+k);}}catch(e){}return h;};}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
 const mas=t.closest('#peMas');if(mas){e.preventDefault();e.stopPropagation();const x=E.find(z=>String(z.id)===mas.dataset.x);if(!x)return;const o=PE_N++,n0=(document.getElementById('tacliaNo')?.value||'').trim(),cnt=document.querySelectorAll('.peOpt').length;
-document.getElementById('peOpts').insertAdjacentHTML('beforeend',pmOptBlock(o,{fv:x.fv,aero:x.aero,no:n0?n0+'-'+String.fromCharCode(66+cnt):''}));peBind(o);peTitles();return;}
+document.getElementById('peOpts').insertAdjacentHTML('beforeend',pmOptBlock(o,{fv:x.fv,aero:x.aero,no:''}));peBind(o);peTitles();return;}
 const q=t.closest('.peQuitar');if(q){e.preventDefault();e.stopPropagation();document.querySelector('.peOpt[data-o="'+q.dataset.o+'"]')?.remove();peTitles();return;}
 const gb=t.closest('[data-act="genPres"]');if(!gb)return;const L=[...document.querySelectorAll('.peOpt')];if(!L.length)return;
 const err=m=>{const s=document.getElementById('peErr');if(s){s.textContent=m;s.classList.remove('hide');s.scrollIntoView({block:'center',behavior:'smooth'});}e.preventDefault();e.stopImmediatePropagation();},
@@ -1287,6 +1286,27 @@ if(!f.finalizado)L.push({'rol':'oficina','who':null,'what':'Financiación en seg
  const preGuarda=async()=>{const L=pendPg();if(L.length<10)return;let i=0;const uno=async()=>{while(i<L.length){const x=L[i++];try{const s=expStr(x);if(SYNC.exp.get(x.id)!==s)await guardaUno('exp','eq_exp',x,s);}catch(e){console.error(e);}}};await Promise.all(Array.from({length:8},uno));};
  flush=async function(){if(!_flushing){if(!_prePg)_prePg=preGuarda().finally(()=>{_prePg=null;});try{await _prePg;}catch(e){}}return _flPg.apply(this,arguments);};
  const _salPg=salir;salir=async function(){const n=pendPg().length;if(n>0)try{toast('Guardando '+n+' cambio'+(n===1?'':'s')+' antes de salir…');}catch(e){}return _salPg.apply(this,arguments);};}
+/* Nº de presupuesto automático y correlativo (contador atómico en el servidor: eq_pres_num / eq_pres_sig) */
+let PN_SIG=null,PN_T=0,PN_ERR=0;
+async function pnSiguiente(){if(Date.now()-PN_T<20000&&PN_SIG)return PN_SIG;try{const {data,error}=await SB.rpc('eq_pres_sig');if(!error&&data){PN_SIG=String(data);PN_T=Date.now();}}catch(e){}return PN_SIG;}
+async function pnNuevo(){const {data,error}=await SB.rpc('eq_pres_num');if(error||!data)throw new Error(error&&error.message||'sin número');PN_T=0;return String(data);}
+const PN_SEL='#tacliaNo,[id^="pm_no_"],[id^="pe_no_"]';
+function pnPlaceholders(){const L=[...document.querySelectorAll(PN_SEL)].filter(i=>!i.dataset.pn);if(!L.length)return;L.forEach(i=>{i.dataset.pn='1';if(!i.placeholder)i.placeholder='Automático';});
+pnSiguiente().then(s=>{if(s)document.querySelectorAll(PN_SEL).forEach(i=>{i.placeholder='Automático (el siguiente es '+s+')';});});}
+new MutationObserver(()=>pnPlaceholders()).observe(document.body,{childList:true,subtree:true});
+async function pnRellenar(L){for(const i of L){if((i.value||'').trim())continue;i.value=await pnNuevo();i.dispatchEvent(new Event('input',{bubbles:true}));}}
+let PN_BUSY=false;
+window.addEventListener('click',e=>{const t=e.target;if(!t.closest||PN_BUSY)return;const b=t.closest('[data-act="genPres"],[data-act="subir"],[data-ofok]');if(!b||b.disabled)return;
+const L=[document.getElementById('tacliaNo'),...document.querySelectorAll('.peOpt [id^="pe_no_"]')].filter(i=>i&&!(i.value||'').trim());if(!L.length)return;
+if(!(+(document.getElementById('precioProp')?.value||0)>0))return;
+e.preventDefault();e.stopImmediatePropagation();PN_BUSY=true;const t0=b.textContent;b.disabled=true;b.textContent='Asignando nº…';
+pnRellenar(L).then(()=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;b.click();}).catch(er=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;toast('No se ha podido sacar el nº automático ('+(er&&er.message||er)+'). Escríbelo a mano.');});},true);
+window.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='fPresMan'||PN_BUSY)return;const L=[...f.querySelectorAll('[id^="pm_no_"]')].filter(i=>!(i.value||'').trim());if(!L.length)return;
+if(!($id('pm_nom')?.value||'').trim()||!($id('pm_pob')?.value||'').trim())return;
+if([...f.querySelectorAll('[id^="pm_precio_"]')].some(i=>!(+i.value>0)))return;
+e.preventDefault();e.stopImmediatePropagation();PN_BUSY=true;const b=$id('pmGo'),t0=b.textContent;b.disabled=true;b.textContent='Asignando nº…';
+pnRellenar(L).then(()=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;f.requestSubmit();}).catch(er=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;toast('No se ha podido sacar el nº automático ('+(er&&er.message||er)+'). Escríbelo a mano.');});},true);
+{const _abPN=actionBox;actionBox=function(x){let h=_abPN.apply(this,arguments);try{if(x&&!(x.pres&&x.pres.taclia))h=h.replace(/(id="tacliaNo" value=")ECO-\d{4}-\d+(")/,'$1$2');}catch(e){}return h;};}
 </script>
 
 </body>
