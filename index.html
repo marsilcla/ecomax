@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-MO9UfKlbzD5bG9uHjEt4H3Qe54svaWmaK65BU3plbv4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-1Kljf9ahf+FVZU/Q5eQG8FKHCfNw5vejfedO/mgyJV0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1059,8 +1059,8 @@ const optHTML=o=>'<div class="pmOpt" data-o="'+o+'" style="border-top:2px solid 
 '<label class="fl" style="margin-top:12px">Grúa y estructura Solarbloc'+pmSelK('pm_extra_'+o,[['no','Sin grúa ni estructura Solarbloc'],['ambos','Grúa y estructura Solarbloc'],['grua','Solo grúa'],['sb','Solo estructura Solarbloc']],'no')+'</label></div>'+
 '<div id="pmAE_'+o+'" class="hide"><label class="fl" style="margin-bottom:12px">Aerotermia (ficha técnica)'+pmSelK('pm_aeroF_'+o,AEROF.map(k=>[k,FICHAS[k][1].replace(/^aerotermia /,'')]),'aeroAq12')+'</label><div class="row"><label class="fl">Superficie de la vivienda (m²)'+num('pm_m2_'+o,120)+'</label><label class="fl">¿Hibridar con el sistema actual?'+sel_('pm_hib_'+o,['No','Sí'],'No')+'</label></div></div>'+
 '<h3>Presupuesto</h3>'+
-'<div class="row"><label class="fl">Nº de presupuesto<input type="text" id="pm_no_'+o+'" autocomplete="off"></label><label class="fl">Precio total (IVA incl.) *'+num('pm_precio_'+o,'',0.01)+'</label></div>'+
-'<label class="fl">Observaciones para el cliente (opcional, salen en el presupuesto)<textarea id="pm_obs_'+o+'" placeholder="Ej.: incluye retirada del termo antiguo"></textarea></label></div>';
+'<div class="row"><label class="fl">Nº de presupuesto<input type="text" id="pm_no_'+o+'" autocomplete="off"></label><label class="fl">Precio de la instalación (IVA incl.) *'+num('pm_precio_'+o,'',0.01)+'</label></div>'+
+'<label class="fl">Observaciones para el cliente (opcional, salen en el presupuesto)<textarea id="pm_obs_'+o+'" placeholder="Ej.: incluye retirada del termo antiguo"></textarea></label>'+pmExtrasHTML(o)+'</div>';
 $id('main').innerHTML='<section class="panel page" style="max-width:720px;margin:0 auto"><div class="page-h"><div><button type="button" class="btn ghost" id="pmVolver">← Volver a la Bandeja</button><p style="margin-top:10px">Crea un presupuesto sin ficha de visita: pon los datos del cliente y lo que se instala. La app genera el PDF con el formato de Ecomax (con la portada y las fichas técnicas) y lo guarda como un expediente nuevo, listo para revisarlo y pasarlo a Gonzalo. Si el cliente pide varias opciones (por ejemplo 6 y 8 placas, o placas y aerotermia), añádelas abajo: se genera un presupuesto por cada opción.</p></div></div>'+
 '<form class="f" id="fPresMan" novalidate>'+
 '<h3>Cliente</h3>'+
@@ -1094,19 +1094,19 @@ if(fv&&m('batN')>0&&!(m('batKWh')>0))return err(lab(i)+'pon la capacidad de la b
 if(ae&&!(m('m2')>0))return err(lab(i)+'pon los m² de la vivienda para la aerotermia.');
 if(!w('no')||!(m('precio')>0))return err(lab(i)+'pon el nº de presupuesto y el precio.');
 if(nos.has(w('no')))return err(lab(i)+'el nº de presupuesto está repetido; cada opción necesita uno distinto.');nos.add(w('no'));
-plan.push({fv,ae,w,m});}
+const ex=pmExtrasLeer(o);if(typeof ex==='string')return err(lab(i)+ex);plan.push({fv,ae,w,m,ex,tot:Math.round((m('precio')+ex.reduce((a,z)=>a+z.imp,0))*100)/100});}
 const ids=[];try{for(let i=0;i<N;i++)ids.push(nextId('exp'));}catch(e){return;}
 const b=$id('pmGo');b.disabled=true;$id('pmMas').disabled=true;const hechos=[];let fallo=null;
-for(let i=0;i<N;i++){const {fv,ae,w,m}=plan[i];b.textContent=N>1?'Generando '+(i+1)+' de '+N+'…':'Generando…';
+for(let i=0;i<N;i++){const {fv,ae,w,m,ex,tot}=plan[i];b.textContent=N>1?'Generando '+(i+1)+' de '+N+'…':'Generando…';
 const x={'id':ids[i],'capt':null,'stage':'preparacion','origen':'Presupuesto manual (oficina)','manual':true,'comercial':v('comercial')||null,'tipos':[...(fv?['fv']:[]),...(ae?['aero']:[])],
 'cliente':{'nombre':v('nom'),'tel':v('tel'),'email':v('mail'),'calle':v('calle'),'pueblo':v('pob'),'comarca':v('com')},
-'pres':{'prop':m('precio')},'seg':[],'fotos':[],'docs':[],'files':[],'log':[]};
+'pres':{'prop':tot},'extras':ex,'seg':[],'fotos':[],'docs':[],'files':[],'log':[]};
 if(N>1){x.grupo=ids[0];x.opcion=(i+1)+' de '+N;}
 if(fv){x.fv={'placas':m('placas'),'potPlaca':m('pot')||540,'marca':(PANELF.find(z=>z[0]===w('panel'))||[,,'SolarSpace'])[2].replace('Trina Solar','Trina'),'panelFicha':w('panel'),'invN':m('invN'),'invKW':m('invKW'),'instalacion':w('inst'),'batN':m('batN'),'batKWh':m('batKWh'),'batMarca':w('batMarca'),'cargador':w('carg'),'grua':['ambos','grua'].includes(w('extra'))?'Sí':'No','solarBloc':['ambos','sb'].includes(w('extra'))?'Sí':'No','altSinBat':false,'consumo':''};}
 if(ae){x.aero={'m2':m('m2'),'hibridar':w('hib'),'ficha':w('aeroF')};}
 const pi=[];if(fv&&x.fv.placas)pi.push(x.fv.placas+' placas');if(fv&&x.fv.batN)pi.push(x.fv.batN+'×'+x.fv.batKWh+' kWh');if(ae)pi.push('Aerotermia '+x.aero.m2+' m²');x.interes=(N>1?'Opción '+(i+1)+' · ':'')+(pi.join(' + ')||'Inversor');
 log(x,'Presupuesto creado a mano por oficina (sin ficha de visita)'+(N>1?' · opción '+(i+1)+' de '+N+' para este cliente':''));E.push(x);
-try{const r=await genPresupuesto(x,m('precio'),w('no'),w('obs'));log(x,'Presupuesto '+w('no')+' generado por la app ('+eur(m('precio'))+', '+r.pages+' páginas)',w('obs')||'');hechos.push({x,r});}
+try{const r=await genPresupuesto(x,tot,w('no'),w('obs'));log(x,'Presupuesto '+w('no')+' generado por la app ('+eur(tot)+', '+r.pages+' páginas)',w('obs')||'');hechos.push({x,r});}
 catch(e){fallo=fallo||(e&&e.message||String(e));hechos.push({x,r:null});}}
 const ok=hechos.filter(h=>h.r),falta=[...new Set(ok.flatMap(h=>h.r.falta))];
 if(fallo)toast((N>1?'Expedientes creados':'Expediente creado')+', pero '+(ok.length?'algún PDF no se ha podido generar':'no se ha podido generar el PDF')+' ('+fallo+'). Ábrelo en la Bandeja y pulsa «Generar presupuesto».');
@@ -1362,13 +1362,26 @@ window.addEventListener('click',e=>{const t=e.target;if(!t.closest||PN_BUSY)retu
 const L=[document.getElementById('tacliaNo'),...document.querySelectorAll('.peOpt [id^="pe_no_"]')].filter(i=>i&&!(i.value||'').trim());if(!L.length)return;
 if(!(+(document.getElementById('precioProp')?.value||0)>0))return;
 e.preventDefault();e.stopImmediatePropagation();PN_BUSY=true;const t0=b.textContent;b.disabled=true;b.textContent='Asignando nº…';
-pnRellenar(L).then(()=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;b.click();}).catch(er=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;toast('No se ha podido sacar el nº automático ('+(er&&er.message||er)+'). Escríbelo a mano.');});},true);
+pnRellenar(L).then(()=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;setTimeout(()=>b.click(),0);}).catch(er=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;toast('No se ha podido sacar el nº automático ('+(er&&er.message||er)+'). Escríbelo a mano.');});},true);
 window.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='fPresMan'||PN_BUSY)return;const L=[...f.querySelectorAll('[id^="pm_no_"]')].filter(i=>!(i.value||'').trim());if(!L.length)return;
 if(!($id('pm_nom')?.value||'').trim()||!($id('pm_pob')?.value||'').trim())return;
 if([...f.querySelectorAll('[id^="pm_precio_"]')].some(i=>!(+i.value>0)))return;
 e.preventDefault();e.stopImmediatePropagation();PN_BUSY=true;const b=$id('pmGo'),t0=b.textContent;b.disabled=true;b.textContent='Asignando nº…';
-pnRellenar(L).then(()=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;f.requestSubmit();}).catch(er=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;toast('No se ha podido sacar el nº automático ('+(er&&er.message||er)+'). Escríbelo a mano.');});},true);
+pnRellenar(L).then(()=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;setTimeout(()=>f.requestSubmit(),0);}).catch(er=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;toast('No se ha podido sacar el nº automático ('+(er&&er.message||er)+'). Escríbelo a mano.');});},true);
 {const _abPN=actionBox;actionBox=function(x){let h=_abPN.apply(this,arguments);try{if(x&&!(x.pres&&x.pres.taclia))h=h.replace(/(id="tacliaNo" value=")ECO-\d{4}-\d+(")/,'$1$2');}catch(e){}return h;};}
+
+/* Presupuesto manual: extras (concepto + importe con IVA) que se suman al total y salen en el PDF */
+function pmEur(v){v=Math.round(v*100)/100;return nfES(v,Number.isInteger(v)?0:2)+' €';}
+function pmExtrasHTML(o){return '<div class="pmExtras" data-o="'+o+'" style="margin-top:12px"><h3>Extras</h3><p class="hint" style="margin:0 0 6px">Conceptos que no son equipos (por ejemplo retirada del termo antiguo, zanja, línea nueva…). Su importe se suma al precio y sale en el presupuesto.</p><div id="pmExL_'+o+'"></div><button type="button" class="btn ghost pmExAdd" data-o="'+o+'" style="width:100%;border-style:dashed">+ Añadir extra</button><p class="hint" id="pmExTot_'+o+'" style="margin-top:6px;font-weight:600"></p></div>';}
+function pmExtraFila(o){const L=document.getElementById('pmExL_'+o);if(!L)return;L.insertAdjacentHTML('beforeend','<div class="row pmExF" style="align-items:flex-end;margin-bottom:8px"><label class="fl" style="flex:3 1 220px">Concepto<input type="text" class="pmExC" autocomplete="off" placeholder="Ej.: retirada del termo antiguo"></label><label class="fl" style="flex:1 1 110px">Importe (IVA incl.)<input type="number" class="pmExI" inputmode="decimal" min="0" step="0.01"></label><button type="button" class="xdel pmExDel" aria-label="Quitar este extra" title="Quitar" style="margin-bottom:8px">✕</button></div>');L.lastElementChild.querySelector('.pmExC').focus();pmExtrasTotal(o);}
+function pmExtrasLeer(o){const R=[];for(const f of document.querySelectorAll('#pmExL_'+o+' .pmExF')){const c=(f.querySelector('.pmExC').value||'').trim(),t=(f.querySelector('.pmExI').value||'').trim(),imp=Number(t.replace(',','.'));
+if(!c&&!t)continue;if(!c)return 'a un extra le falta el concepto.';if(t===''||!isFinite(imp)||imp<0)return 'pon el importe del extra «'+c+'».';R.push({c:c.slice(0,120),imp:Math.round(imp*100)/100});}return R;}
+function pmExtrasTotal(o){const p=document.getElementById('pmExTot_'+o);if(!p)return;const ex=pmExtrasLeer(o),base=Math.max(0,Number(String(document.getElementById('pm_precio_'+o)?.value||'').replace(',','.'))||0);
+if(typeof ex==='string'||!ex.length){p.textContent='';return;}const s=ex.reduce((a,z)=>a+z.imp,0);p.textContent='Extras: '+pmEur(s)+' · Total del presupuesto: '+pmEur(base+s)+' (IVA incl.)';}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const a=t.closest('.pmExAdd');if(a){e.preventDefault();pmExtraFila(a.dataset.o);return;}
+const d=t.closest('.pmExDel');if(d){e.preventDefault();const o=d.closest('.pmExtras')?.dataset.o;d.closest('.pmExF').remove();if(o!=null)pmExtrasTotal(o);}});
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('.pmExtras');if(b){pmExtrasTotal(b.dataset.o);return;}const m=/^pm_precio_(\d+)$/.exec(t.id||'');if(m)pmExtrasTotal(m[1]);});
+{const _psEx=presSpec;presSpec=function(x,...r){const L=_psEx.call(this,x,...r);try{if(x&&x.manual&&Array.isArray(x.extras))x.extras.forEach(z=>L.push(['Extra: '+z.c,z.imp>0?pmEur(z.imp)+' (IVA incl.)':'Incluido']));}catch(e){}return L;};}
 </script>
 
 </body>
