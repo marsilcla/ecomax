@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-as4UdB+X+ChX9UxtGgPjY9HH//wgl+DMiDjPor6bLwM='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-j5zd3ogdkfUsHNNJnidrN83jpdZ3ImBKHMgb/QZ3LPU='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1177,8 +1177,8 @@ sin=E.filter(x=>x&&!x.finSeg&&x.pago&&x.pago.forma==='Financiado'&&visible(x)&&!
 $id('main').innerHTML='<section class="panel page"><div class="page-h"><div><h2>Financiación</h2><p>Seguimiento de los clientes financiados después de aceptar el presupuesto. Todo queda en la trazabilidad del expediente.</p></div>'+
 (fsgPuede()?'<button type="button" class="btn primary" id="fsgNuevo">+ Añadir cliente</button>':'')+'</div>'+
 '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px">'+fils.map(([k,t])=>'<button type="button" class="btn sm '+(FSG_FIL===k?'primary':'ghost')+' fsgFil" data-k="'+esc(k)+'">'+esc(t)+' ('+cnt(k)+')</button>').join('')+'</div>'+
-'<div class="tblw"><table class="t"><thead><tr><th>Cliente</th><th>Correo</th><th>Estado</th><th>Alta</th><th>Última gestión</th></tr></thead><tbody>'+
-(L.length?L.map(x=>{const u=fsgUlt(x),e=fsgEst(x);return '<tr class="click fsgRow" data-x="'+x.id+'"><td><b>'+esc(x.cliente&&x.cliente.nombre||'—')+'</b>'+(x.finAlta?'':'<br><small>Expediente '+esc(String(x.id))+'</small>')+'</td><td>'+esc(x.finSeg.correo||'—')+'</td><td><span class="pill '+(FSG_PILL[e]||'p-info')+'">'+esc(e)+'</span></td><td>'+esc((x.finSeg.alta||{}).w||'')+'</td><td>'+(u.w?esc(u.w)+' · '+esc(first(u.who))+(u.a?' · '+esc(u.a):''):'')+'</td></tr>';}).join(''):'<tr><td colspan="5" class="empty">No hay clientes en esta lista.</td></tr>')+
+'<div class="tblw"><table class="t"><thead><tr><th>Cliente</th><th>Correo</th><th>Importe</th><th>Estado</th><th>Alta</th><th>Última gestión</th></tr></thead><tbody>'+
+(L.length?L.map(x=>{const u=fsgUlt(x),e=fsgEst(x);return '<tr class="click fsgRow" data-x="'+x.id+'"><td><b>'+esc(x.cliente&&x.cliente.nombre||'—')+'</b>'+(x.finAlta?'':'<br><small>Expediente '+esc(String(x.id))+'</small>')+'</td><td>'+esc(x.finSeg.correo||'—')+'</td><td class="num">'+(x.finSeg.importe?eur(x.finSeg.importe):'—')+'</td><td><span class="pill '+(FSG_PILL[e]||'p-info')+'">'+esc(e)+'</span></td><td>'+esc((x.finSeg.alta||{}).w||'')+'</td><td>'+(u.w?esc(u.w)+' · '+esc(first(u.who))+(u.a?' · '+esc(u.a):''):'')+'</td></tr>';}).join(''):'<tr><td colspan="6" class="empty">No hay clientes en esta lista.</td></tr>')+
 '</tbody></table></div>'+
 (sin.length&&fsgPuede()?'<h3 style="margin-top:22px">Financiados sin seguimiento</h3><p class="hint">Expedientes con forma de pago «Financiado» que aún no están en esta lista.</p><div style="display:flex;flex-direction:column;gap:6px">'+sin.slice(0,30).map(x=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><span><b>'+esc(x.cliente&&x.cliente.nombre||'—')+'</b> <small>· '+esc((ST[x.stage]||{}).t||x.stage)+'</small></span><button type="button" class="btn sm ghost fsgAltaX" data-x="'+x.id+'">Añadir al seguimiento</button></div>').join('')+'</div>':'')+
 (viejo?'<details style="margin-top:22px"><summary class="hint" style="cursor:pointer">Ver la hoja anterior (CaixaBank · Saltoki)</summary><div id="fsgViejo"></div></details>':'')+
@@ -1199,10 +1199,11 @@ $id('main').innerHTML='<section class="panel page" style="max-width:720px;margin
 '<div id="fsgNuevoCli"><div class="row"><label class="fl">Nombre del cliente *<input type="text" id="fsg_nom" autocomplete="off"></label><label class="fl">Teléfono<input type="tel" id="fsg_tel"></label></div>'+
 '<label class="fl">Población<input type="text" id="fsg_pob"></label></div>'+
 '<label class="fl">Correo del cliente *<input type="email" id="fsg_mail" autocapitalize="none" autocomplete="off"></label>'+
+'<label class="fl">Importe a financiar (€)<input type="number" inputmode="decimal" min="0" step="0.01" id="fsg_imp"></label>'+
 '<label class="fl">DNI del cliente (foto o PDF)<input type="file" id="fsg_dni" accept="image/*,application/pdf" multiple></label>'+
 '<label class="fl">Observaciones<textarea id="fsg_obs" placeholder="Ej.: entidad, importe a financiar, plazo, lo que falta…"></textarea></label>'+
 '<span class="err hide" id="fsgErr"></span><button class="btn sun big" type="submit" id="fsgGo" style="margin-top:14px">Añadir al seguimiento (estado: Enviado)</button></form></section>';
-const selE=$id('fsgExp'),upd=()=>{const x=E.find(z=>String(z.id)===selE.value);$id('fsgNuevoCli').classList.toggle('hide',!!x);if(x&&!$id('fsg_mail').value)$id('fsg_mail').value=x.cliente?.email||'';};
+const selE=$id('fsgExp'),upd=()=>{const x=E.find(z=>String(z.id)===selE.value);$id('fsgNuevoCli').classList.toggle('hide',!!x);if(x&&!$id('fsg_mail').value)$id('fsg_mail').value=x.cliente?.email||'';const pi=x&&(x.pago?.importe||x.pres?.final||x.pres?.prop);if(pi&&!$id('fsg_imp').value)$id('fsg_imp').value=pi;};
 selE.addEventListener('change',upd);upd();
 $id('fsgBus').addEventListener('input',()=>{const q=$id('fsgBus').value.trim().toLowerCase();[...selE.options].forEach(o=>{if(o.value)o.hidden=!!q&&!(o.dataset.q||'').includes(q);});});
 $id('fsgVolver').addEventListener('click',()=>{FSG_ALTA=false;renderFin();});
@@ -1217,8 +1218,9 @@ if(!x){let id;try{id=nextId('exp');}catch(e){b.disabled=false;b.textContent='Añ
 x={'id':id,'capt':null,'stage':'tramitacion','origen':'Financiación (alta en oficina)','finAlta':true,'comercial':null,'tipos':[],'cliente':{'nombre':v('nom'),'tel':v('tel'),'email':mail,'calle':'','pueblo':v('pob'),'comarca':''},'pres':{},'seg':[],'fotos':[],'docs':[],'files':[],'log':[]};
 log(x,'Cliente dado de alta en oficina para el seguimiento de financiación (sin expediente previo)');E.push(x);}
 else if(!x.cliente.email)x.cliente.email=mail;
-x.finSeg={'alta':{'w':now(),'who':me},'correo':mail,'obs':v('obs'),'estado':'Enviado','hist':[],'finalizado':false,'conclusion':''};
-fsgRegistra(x,'alta en seguimiento · Enviado',v('obs'));
+const imp=Math.max(0,Number(String(v('imp')).replace(',','.'))||0);
+x.finSeg={'alta':{'w':now(),'who':me},'correo':mail,'importe':imp||null,'obs':v('obs'),'estado':'Enviado','hist':[],'finalizado':false,'conclusion':''};
+fsgRegistra(x,'alta en seguimiento · Enviado'+(imp?' · importe a financiar '+eur(imp):''),v('obs'));
 const fs=[...($id('fsg_dni').files||[])];if(fs.length){b.textContent='Subiendo el DNI…';const up=await addFiles(x,'Financiación · DNI',fs);
 if(up.length)fsgRegistra(x,'DNI adjuntado ('+up.map(f=>f.n).join(', ')+')');if(up.length<fs.length)toast('No se ha podido subir algún archivo del DNI. Súbelo desde la ficha.');}
 save();FSG_ALTA=false;FSG_SEL=x.id;FSG_FIL='activos';toast('Cliente añadido al seguimiento de financiación.');renderFin();window.scrollTo({top:0});});}
@@ -1229,9 +1231,10 @@ $id('main').innerHTML='<section class="panel page" style="max-width:820px;margin
 '<div class="f">'+
 '<h3>Datos del alta</h3>'+
 '<label class="fl">Correo del cliente<input type="email" id="fsgMail" value="'+esc(f.correo||'')+'"'+(ed?'':' disabled')+'></label>'+
+'<label class="fl">Importe a financiar (€)<input type="number" inputmode="decimal" min="0" step="0.01" id="fsgImp" value="'+esc(f.importe??'')+'"'+(ed?'':' disabled')+'></label>'+
 '<div class="fl"><span>DNI</span>'+(dni.length?fchips(dni):'<p class="hint" style="margin:4px 0">Sin DNI adjunto.</p>')+(ed?'<div><button type="button" class="btn sm ghost" id="fsgDniBtn" style="margin-top:6px">Subir DNI</button><input type="file" id="fsgDniUp" accept="image/*,application/pdf" multiple hidden></div>':'')+'</div>'+
 '<label class="fl">Observaciones<textarea id="fsgObs"'+(ed?'':' disabled')+'>'+esc(f.obs||'')+'</textarea></label>'+
-(ed?'<button type="button" class="btn sm ghost" id="fsgGuardaDatos">Guardar correo y observaciones</button>':'')+
+(ed?'<button type="button" class="btn sm ghost" id="fsgGuardaDatos">Guardar correo, importe y observaciones</button>':'')+
 '<h3 style="margin-top:20px">Estado de la financiación</h3>'+
 '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+FSG_EST.map(s=>'<button type="button" class="btn sm '+(f.estado===s?'primary':'ghost')+' fsgEst" data-s="'+esc(s)+'"'+(ed&&!f.finalizado?'':' disabled')+'>'+esc(s)+'</button>').join('')+'</div>'+
 (ed&&!f.finalizado?'<label class="fl">Nota del cambio (opcional)<input type="text" id="fsgNota" placeholder="Ej.: enviada a la entidad, piden nómina…"></label>':'')+
@@ -1245,7 +1248,7 @@ $id('fsgExpBtn')?.addEventListener('click',()=>{FSG_SEL=null;openExp(x.id,'traz'
 if(!ed)return;
 $id('fsgGuardaDatos').addEventListener('click',()=>{const m=$id('fsgMail').value.trim(),o=$id('fsgObs').value.trim(),c=[];
 if(m&&!/^\S+@\S+\.\S+$/.test(m))return toast('El correo no es válido.');
-if(m!==(f.correo||'')){f.correo=m;c.push('correo: '+(m||'—'));}if(o!==(f.obs||'')){f.obs=o;c.push('observaciones');}
+if(m!==(f.correo||'')){f.correo=m;c.push('correo: '+(m||'—'));}const im=Math.max(0,Number(String($id('fsgImp').value).replace(',','.'))||0)||null;if(im!==(f.importe||null)){f.importe=im;c.push('importe a financiar: '+(im?eur(im):'—'));}if(o!==(f.obs||'')){f.obs=o;c.push('observaciones');}
 if(!c.length)return toast('No hay cambios.');fsgRegistra(x,'datos cambiados ('+c.join(', ')+')',o!==''&&c.includes('observaciones')?o:'');toast('Guardado.');renderFin();});
 $id('fsgDniBtn')?.addEventListener('click',()=>{$id('fsgDniUp').value='';$id('fsgDniUp').click();});const up=$id('fsgDniUp');if(up)up.addEventListener('change',async()=>{const fs=[...(up.files||[])];if(!fs.length)return;toast('Subiendo el DNI…');const r=await addFiles(x,'Financiación · DNI',fs);
 if(r.length){fsgRegistra(x,'DNI adjuntado ('+r.map(z=>z.n).join(', ')+')');toast('DNI subido.');}else toast('No se ha podido subir el DNI.');renderFin();});
