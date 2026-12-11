@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-D/VZXxO3XJe8hJRpyIWruf1S3FBALNxYxYY1M+VDSLY='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-EjRo9TY7KtsjMTPsrFB3R+we10HJ6d74UFuR+z6Htw4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1281,6 +1281,12 @@ if(!f.finalizado)L.push({'rol':'oficina','who':null,'what':'Financiación en seg
    bq.then=function(ok,ko){let solo=false;try{solo=String(bq.method||'GET').toUpperCase()==='GET'&&bq.url&&[...bq.url.searchParams.keys()].every(k=>k==='select')&&!/vnd\.pgrst\.object/i.test(String((bq.headers&&bq.headers['Accept'])||''));}catch(e){solo=false;}
     return solo?pgTodo(t,cols==null?'*':cols).then(ok,ko):th(ok,ko);};return bq;};return q;};
  const _rcPg=recargar;recargar=async function(){PG.inc++;try{return await _rcPg.apply(this,arguments);}finally{PG.inc--;}};}
+/* Guardado rápido de muchos cambios a la vez (p. ej. al eliminar una importación con miles de leads): se guardan en paralelo, de 8 en 8, antes del guardado normal. Así «Salir» no se queda esperando minutos. */
+{let _prePg=null;const _flPg=flush;
+ const pendPg=()=>{try{return E.filter(x=>x&&x.id!=null&&SYNC.exp.get(x.id)!==expStr(x));}catch(e){return[];}};
+ const preGuarda=async()=>{const L=pendPg();if(L.length<10)return;let i=0;const uno=async()=>{while(i<L.length){const x=L[i++];try{const s=expStr(x);if(SYNC.exp.get(x.id)!==s)await guardaUno('exp','eq_exp',x,s);}catch(e){console.error(e);}}};await Promise.all(Array.from({length:8},uno));};
+ flush=async function(){if(!_flushing){if(!_prePg)_prePg=preGuarda().finally(()=>{_prePg=null;});try{await _prePg;}catch(e){}}return _flPg.apply(this,arguments);};
+ const _salPg=salir;salir=async function(){const n=pendPg().length;if(n>0)try{toast('Guardando '+n+' cambio'+(n===1?'':'s')+' antes de salir…');}catch(e){}return _salPg.apply(this,arguments);};}
 </script>
 
 </body>
