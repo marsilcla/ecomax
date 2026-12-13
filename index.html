@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-ax73kCmcByKlVPNoKzg2j8IXVOgAb3ASeHGBhBKmuu4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-Gf9uGixm5D0oihJv1pwGLXzfkbTGLa8mqd6+YXTMLG4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1704,6 +1704,38 @@ const i=document.createElement('input');i.type='text';i.className='panfMan';i.pl
 s.insertAdjacentElement('afterend',i);if(r.style)r.style.flexWrap='wrap';
 s.addEventListener('change',()=>{if(s.value===''){i.style.display='';i.value=mi.value;i.focus();i.select();}else i.style.display='none';});
 i.addEventListener('input',()=>{mi.value=i.value;mi.dispatchEvent(new Event('input',{bubbles:true}));mi.dispatchEvent(new Event('change',{bubbles:true}));});});}catch(e){}};}
+/* Laia y Carmen: «Pedir presupuesto» en los leads con el cuestionario rellenado; oficina pone los equipos y sigue el flujo normal */
+function ppSoyCapt(){return !!me&&!!PEOPLE[me]&&['captacion','captcom'].includes(PEOPLE[me].role);}
+function ppRelleno(x){try{const c=x&&x.cuest;if(!c||!c.tipo)return false;const v=c[c.tipo]||{};return Object.keys(v).some(k=>{const s=String(v[k]==null?'':v[k]).trim();return s&&s!=='No indicado'&&s!=='No lo sabe';});}catch(e){return false;}}
+function ppBox(x){return '<div class="action" id="ppBox"><h3>📄 Pedir presupuesto</h3><p class="hint" style="margin:0">El cuestionario ya está rellenado. '+esc(first(DEF('oficina'))||'Oficina')+' recibe el lead con todo lo que has apuntado y prepara el presupuesto.</p>'+
+'<label class="fl">Nota para oficina (opcional)<textarea id="ppNota" rows="2" placeholder="Ej.: quiere también precio con batería, prefiere que le llamen por la tarde"></textarea></label>'+
+'<div class="row"><button type="button" class="btn sun" data-pp="pedir" data-eid="'+x.id+'">📄 Pedir presupuesto</button></div></div>';}
+{const _abPP=actionBox0;actionBox0=function(x){const h=_abPP.apply(this,arguments);try{if(x&&x.stage==='lead'&&ppSoyCapt()&&role()==='captacion'&&ppRelleno(x))return h+ppBox(x);}catch(e){}return h;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pp="pedir"]');if(!b)return;e.preventDefault();e.stopPropagation();
+const x=E.find(z=>z.id===+b.dataset.eid);if(!x||x.stage!=='lead')return;const nota=($id('ppNota')?.value||'').trim(),c=x.cuest||{},t=c.tipo==='aero'?['aero']:['fv'];
+x.pidePres={w:now(),who:me,nota,tipo:c.tipo||'fv'};if(!x.capt)x.capt=me;if(PEOPLE[me].role==='captcom'&&!x.comercial)x.comercial=me;
+x.tipos=Array.from(new Set([...(x.tipos||[]).filter(k=>k==='fv'||k==='aero'),...t]));x.stage='preparacion';
+if(nota)(x.seg=x.seg||[]).push({w:now(),who:me,t:'Nota para oficina',n:nota});
+log(x,'Pide presupuesto a oficina con el cuestionario de la llamada',nota);save();
+toast('Pedido. '+(first(DEF('oficina'))||'Oficina')+' recibe el aviso.');sel=x.id;mode='view';render(true);},true);
+/* oficina: si el lead llega sin equipos, primero se eligen (mismos campos que «Añadir otra opción») */
+function ppDatos(x){const c=x.cuest||{},f=c.fv||{},o=c.of||{},a=c.aero||{},tp=c.tipo||'fv',inst=(tp==='aero'?a.fase:(tp==='of'?o.instalacion:f.instalacion))==='Trifásica'?'Trifásica':'Monofásica';
+const fv={placas:10,potPlaca:515,panelFicha:'panelSS515',invN:1,invKW:5,instalacion:inst,batN:0,batKWh:5,batMarca:'Deye',cargador:'No',grua:'No',solarBloc:'No'};
+return tp==='aero'?{aero:{m2:+a.metros||120,hibridar:'No'}}:{fv};}
+{const _abPP2=actionBox;actionBox=function(x){const h=_abPP2.apply(this,arguments);try{if(x&&x.pidePres&&x.stage==='preparacion'&&!x.fv&&!x.aero&&typeof h==='string'&&h.includes('data-act="genPres"')){
+let b=pmOptBlock('pp',ppDatos(x)).replace('class="peOpt"','class="ppOpt"').replace(/<button type="button" class="btn ghost peQuitar"[^>]*>Quitar<\/button>/,'').replace('<b class="peOptT">Otra opción</b>','<b>Qué se instala</b>');
+const k=b.indexOf('<div class="row"><label class="fl">Nº de presupuesto');if(k>0)b=b.slice(0,k)+'</div>';
+const p=x.pidePres;return '<div class="action" id="ppOf"><h3>Presupuesto pedido por '+esc(first(p.who)||'captación')+'</h3><p class="hint" style="margin:0">Viene de una llamada, sin visita. Mira el cuestionario en «Resumen», elige los equipos y después genera el presupuesto como siempre.</p>'+
+(p.nota?'<p style="margin:6px 0"><b>Nota:</b> '+esc(p.nota)+'</p>':'')+b+'<span class="err hide" id="ppErr"></span><div class="row"><button type="button" class="btn sun big" data-pp="equipos" data-eid="'+x.id+'">Guardar equipos y seguir</button></div></div>';}}catch(e){}return h;};}
+new MutationObserver(()=>{const d=document.querySelector('.ppOpt');if(d&&!d.dataset.b){d.dataset.b='1';try{peBind('pp');}catch(e){}}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pp="equipos"]');if(!b)return;e.preventDefault();e.stopPropagation();
+const x=E.find(z=>z.id===+b.dataset.eid);if(!x)return;const err=t=>{const m=$id('ppErr');m.textContent=t;m.classList.remove('hide');};
+const sv=[...document.querySelectorAll('.ppOpt select')].find(z=>z.value==='__man');if(sv)return err('Escribe a mano el equipo o elige una opción de la lista.');
+const tmp=document.createElement('div');tmp.style.display='none';tmp.innerHTML='<input id="pe_no_pp" value="-"><input id="pe_precio_pp" value="1">';document.body.appendChild(tmp);let r;try{r=peRead('pp');}finally{tmp.remove();}
+if(typeof r==='string')return err('Falta: '+r);
+x.fv=r.fv||null;x.aero=r.aero||null;x.tipos=[...(x.fv?['fv']:[]),...(x.aero?['aero']:[])];
+const pi=[];if(x.fv&&x.fv.placas)pi.push(x.fv.placas+' placas');if(x.fv&&x.fv.batN)pi.push(x.fv.batN+'×'+x.fv.batKWh+' kWh');if(x.aero)pi.push('Aerotermia '+x.aero.m2+' m²');x.interes=pi.join(' + ')||x.interes;
+log(x,'Oficina elige los equipos: '+(pi.join(' + ')||'inversor'));save();render(true);},true);
 </script>
 
 </body>
