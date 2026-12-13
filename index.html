@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-Gf9uGixm5D0oihJv1pwGLXzfkbTGLa8mqd6+YXTMLG4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-lxrr0YC64qRKXkeZfSQmOmlS5Vl7bdhrZUijxYxgkxA='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -941,7 +941,7 @@ function lcFrTxt(r){return lcHm(r.desde)+'–'+lcHm(r.hasta);}
 /* ¿Está el comercial no disponible ese día y hora? Devuelve la cancelación que lo impide o null. Sin hora solo cuenta el día entero. */
 function lcBloqueo(k,iso,hora){if(!k||!iso)return null;const e=lcDiaEntero(k,iso);if(e)return e;const h=lcHm(hora);if(!h)return null;return lcDiaFranjas(k,iso).find(r=>h>=lcHm(r.desde)&&h<lcHm(r.hasta))||null;}
 function lcBloqueoTxt(k,r){return (PEOPLE[k]?PEOPLE[k].name:k)+' no está disponible '+(r.desde?'de '+lcHm(r.desde)+' a '+lcHm(r.hasta):'ese día')+(r.nota?' ('+r.nota+')':'')+'.';}
-async function lcDiasCarga(forzar){if(!forzar&&Date.now()-LC_DIAS_T<30000)return;LC_DIAS_T=Date.now();try{const {data,error}=await SB.from('eq_dias').select('id,comercial,fecha,desde,hasta,nota,quien,created_at').gte('fecha',lcCalIso(lcCalLunes()));if(error)throw error;const M=new Map();(data||[]).forEach(r=>{const key=r.comercial+'|'+String(r.fecha).slice(0,10);(M.get(key)||M.set(key,[]).get(key)).push(r);});LC_DIAS=M;}catch(e){LC_DIAS_T=0;console.warn('eq_dias',e);}lcCalAgendaPinta();lcCalWPinta();try{const b=$id('lcDiaB');if(b&&b.dataset.k)b.innerHTML=lcDiaHtml(b.dataset.k,b.dataset.f);}catch(e){}}
+async function lcDiasCarga(forzar){if(!forzar&&Date.now()-LC_DIAS_T<30000)return;LC_DIAS_T=Date.now();try{const {data,error}=await SB.from('eq_dias').select('id,comercial,fecha,desde,hasta,nota,quien,created_at').gte('fecha',(LC_CV_DESDE=lcCalDesde()));if(error)throw error;const M=new Map();(data||[]).forEach(r=>{const key=r.comercial+'|'+String(r.fecha).slice(0,10);(M.get(key)||M.set(key,[]).get(key)).push(r);});LC_DIAS=M;}catch(e){LC_DIAS_T=0;console.warn('eq_dias',e);}lcCalAgendaPinta();lcCalWPinta();try{const b=$id('lcDiaB');if(b&&b.dataset.k)b.innerHTML=lcDiaHtml(b.dataset.k,b.dataset.f);}catch(e){}}
 function lcCalCom(k,M,pick){const D=lcCalDias(),hoy=lcCalIso(new Date()),V=M[k]||{};let tot=0,nc=0,nf=0;
  const cel=D.map((d,i)=>{const iso=lcCalIso(d),L=V[iso]||[],c=lcDiaEntero(k,iso),F=c?[]:lcDiaFranjas(k,iso);tot+=L.length;if(c)nc++;else if(F.length)nf++;
   const cls='lc-cal-d'+(c?' canc':F.length?' parc':L.length?' ocup':' libre')+(iso===hoy?' hoy':'')+(iso<hoy?' pasado':'');
@@ -1736,6 +1736,44 @@ if(typeof r==='string')return err('Falta: '+r);
 x.fv=r.fv||null;x.aero=r.aero||null;x.tipos=[...(x.fv?['fv']:[]),...(x.aero?['aero']:[])];
 const pi=[];if(x.fv&&x.fv.placas)pi.push(x.fv.placas+' placas');if(x.fv&&x.fv.batN)pi.push(x.fv.batN+'×'+x.fv.batKWh+' kWh');if(x.aero)pi.push('Aerotermia '+x.aero.m2+' m²');x.interes=pi.join(' + ')||x.interes;
 log(x,'Oficina elige los equipos: '+(pi.join(' + ')||'inversor'));save();render(true);},true);
+/* Calendario de comerciales: vista por día, semana o mes (lunes a viernes) y moverse adelante y atrás */
+var LC_CV={modo:'mes',base:null},LC_CV_DESDE=null;
+function lcCvBase(){if(!LC_CV.base){const d=new Date();d.setHours(12,0,0,0);LC_CV.base=d;}return LC_CV.base;}
+function lcCvLab(d){const w=d.getDay();const x=new Date(d);if(w===6)x.setDate(x.getDate()+2);else if(w===0)x.setDate(x.getDate()+1);return x;}
+lcCalDias=function(){const b=lcCvLab(new Date(lcCvBase())),r=[];
+ if(LC_CV.modo==='dia'){r.push(lcCvLab(b));return r;}
+ if(LC_CV.modo==='semana'){const w=b.getDay();b.setDate(b.getDate()-(w===0?6:w-1));for(let i=0;i<5;i++){r.push(new Date(b));b.setDate(b.getDate()+1);}return r;}
+ const b0=lcCvBase(),d=new Date(b0.getFullYear(),b0.getMonth(),1,12);while(d.getMonth()===b0.getMonth()){const w=d.getDay();if(w!==0&&w!==6)r.push(new Date(d));d.setDate(d.getDate()+1);}return r;};
+function lcCalDesde(){const D=lcCalDias(),l=lcCalLunes();return lcCalIso(D[0]<l?D[0]:l);}
+function lcCvTitulo(){const D=lcCalDias(),a=D[0],z=D[D.length-1],m=d=>d.toLocaleDateString('es-ES',{month:'long'});
+ if(LC_CV.modo==='dia')return lcCalLab(a,true)+' '+a.getFullYear();
+ if(LC_CV.modo==='semana')return 'Semana del '+a.getDate()+(a.getMonth()!==z.getMonth()?' de '+m(a):'')+' al '+z.getDate()+' de '+m(z)+' '+z.getFullYear();
+ const t=a.toLocaleDateString('es-ES',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1);}
+function lcCvNav(){const M=[['dia','Día'],['semana','Semana'],['mes','Mes']];
+ return '<div class="lc-cv"><div class="lc-cv-m">'+M.map(([k,t])=>'<button type="button" class="btn sm'+(LC_CV.modo===k?' on':'')+'" data-lccv="m:'+k+'">'+t+'</button>').join('')+'</div>'+
+ '<div class="lc-cv-n"><button type="button" class="btn sm" data-lccv="prev" aria-label="Anterior">‹</button><button type="button" class="btn sm" data-lccv="hoy">Hoy</button><button type="button" class="btn sm" data-lccv="next" aria-label="Siguiente">›</button><b>'+esc(lcCvTitulo())+'</b></div></div>';}
+lcCalCom=function(k,M,pick){const D=lcCalDias(),hoy=lcCalIso(new Date()),V=M[k]||{},dia=LC_CV.modo==='dia';let tot=0,nc=0,nf=0;
+ const celda=d=>{const iso=lcCalIso(d),L=V[iso]||[],c=lcDiaEntero(k,iso),F=c?[]:lcDiaFranjas(k,iso);tot+=L.length;if(c)nc++;else if(F.length)nf++;
+  const cls='lc-cal-d'+(c?' canc':F.length?' parc':L.length?' ocup':' libre')+(iso===hoy?' hoy':'')+(iso<hoy?' pasado':'');
+  const vis=L.map(x=>'<span class="lc-cal-v" title="'+esc((x.visita.hora||'')+' '+((x.cliente&&x.cliente.nombre)||'')+' · '+lcCalPueblo(x))+'">'+esc(x.visita.hora||'—')+' '+(dia?esc((x.cliente&&x.cliente.nombre)||'')+' · ':'')+esc(lcCalPueblo(x))+'</span>').join('');
+  const fr=F.map(r=>'<span class="lc-cal-fr" title="'+esc('No disponible '+lcFrTxt(r)+(r.nota?' · '+r.nota:''))+'">🚫 '+esc(lcFrTxt(r))+(dia&&r.nota?' · '+esc(r.nota):'')+'</span>').join('');
+  const cont=c?'<span class="lc-cal-x">🚫 No disponible</span>'+(c.nota?'<span class="lc-cal-v" title="'+esc(c.nota)+'">'+esc(c.nota)+'</span>':'')+vis:(fr+vis)||'<span class="lc-cal-x">Libre</span>';
+  return '<button type="button" class="'+cls+'" '+(pick?'data-lccal':'data-lccald')+'="'+esc(k)+'|'+iso+'"><span class="lc-cal-n">'+esc(lcCalLab(d,dia))+(L.length?' · '+L.length+(dia?' visita'+(L.length===1?'':'s'):''):'')+'</span>'+cont+'</button>';};
+ let cel='';
+ if(LC_CV.modo==='mes'){const w0=D[0].getDay()-1;for(let i=0;i<w0;i++)cel+='<div class="lc-cal-vac"></div>';cel+=D.map(celda).join('');}else cel=D.map(celda).join('');
+ const cab=dia?'':'<div class="lc-cal-cab">'+['Lun','Mar','Mié','Jue','Vie'].map(t=>'<span>'+t+'</span>').join('')+'</div>';
+ return '<div class="lc-cal"><div class="lc-cal-h"><b>'+esc((PEOPLE[k]&&PEOPLE[k].name)||k)+'</b><span>'+tot+' visita'+(tot===1?'':'s')+(nc?' · '+nc+' día'+(nc===1?'':'s')+' no disponible'+(nc===1?'':'s'):'')+(nf?' · '+nf+' día'+(nf===1?'':'s')+' con horas ocupadas':'')+' (lunes a viernes)</span></div>'+lcCvNav()+cab+'<div class="lc-cal-g'+(dia?' lc-cal-g1':'')+(LC_CV.modo==='mes'?' lc-cal-gm':'')+'">'+cel+'</div></div>';};
+lcCalAgendaPinta=function(){const b=$id('lcCal2');if(b)b.innerHTML='<h4 class="h-sec">🗓️ Calendario de comerciales</h4>'+lcCalHtml(false,LC_CAL_F);};
+lcCalBtn=function(com,dia){return '<button type="button" class="btn sm" data-lccalw="'+com+'|'+dia+'" style="align-self:flex-start">🗓️ Ver calendario de los comerciales</button>';};
+{const _lca=lcCalAbre;lcCalAbre=function(){const r=_lca.apply(this,arguments);try{const w=$id('lcCalW');const t=w&&[...w.querySelectorAll('*')].find(e=>e.childElementCount===0&&/Días libres · esta semana/.test(e.textContent));if(t)t.textContent='Calendario de los comerciales';}catch(e){}return r;};}
+function lcCvCss(){if($id('lcCvCss'))return;const st=document.createElement('style');st.id='lcCvCss';st.textContent='.lc-cv{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 8px}.lc-cv-m,.lc-cv-n{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lc-cv-m button.on{background:#1f3b8f;color:#fff;border-color:#1f3b8f}.lc-cv-n b{font-size:14.5px;margin-left:4px}'+
+'.lc-cal-cab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:12px;font-weight:700;opacity:.7;margin:0 0 4px;text-align:center}.lc-cal-g1{grid-template-columns:1fr!important}.lc-cal-g1 .lc-cal-d{min-height:120px;font-size:14px}.lc-cal-g1 .lc-cal-v{white-space:normal}'+
+'@media (max-width:640px){.lc-cal-gm,.lc-cal-cab{grid-template-columns:repeat(5,minmax(0,1fr))!important}.lc-cal-gm .lc-cal-d{min-height:52px;font-size:11px;padding:4px}.lc-cal-gm .lc-cal-v,.lc-cal-gm .lc-cal-fr{display:none}}';document.head.appendChild(st);}
+{const _lch=lcCalHtml;lcCalHtml=function(){lcCvCss();return _lch.apply(this,arguments);};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lccv]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.lccv,d=LC_CV.modo==='mes'&&b.dataset.lccv.indexOf('m:')!==0?new Date(lcCvBase()):lcCvLab(new Date(lcCvBase()));
+ if(a.indexOf('m:')===0){LC_CV.modo=a.slice(2);LC_CV.base=d;}else if(a==='hoy'){const h=new Date();h.setHours(12,0,0,0);LC_CV.base=h;}
+ else{const s=a==='next'?1:-1;if(LC_CV.modo==='mes'){d.setDate(1);d.setMonth(d.getMonth()+s);}else if(LC_CV.modo==='semana')d.setDate(d.getDate()+7*s);else{do{d.setDate(d.getDate()+s);}while(d.getDay()===0||d.getDay()===6);}LC_CV.base=d;}
+ lcCalAgendaPinta();lcCalWPinta();const ds=lcCalDesde();if(!LC_CV_DESDE||ds<LC_CV_DESDE)lcDiasCarga(true);},true);
 </script>
 
 </body>
