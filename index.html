@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-dh1WViEWEOKvargN1/gBeU+2a0fJyQ6grlhfQR8dk/A='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-tSzDdAkG19LdPyi36LPZPDXwVroiXUdArqWC+zlDSq4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -467,6 +467,7 @@ T=(s,x,y,o={})=>{p.setFont('helvetica',o.b?'bold':o.i?'italic':'normal');p.setFo
 op=a=>p.setGState(new p.GState({opacity:a}));
 let hero='';try{hero=await asset('fichas/img/portada.jpg','url');}catch(e){}
 /* cabecera blanca con logo */
+const MK=(typeof MK_ACT!=='undefined'&&MK_ACT&&MK_ACT.id!=='ecomax')?MK_ACT:null;if(MK)logo=MK.logo||'';
 if(logo)try{const ip=p.getImageProperties(logo),h=110;p.addImage(logo,'PNG',M,30,h*ip.width/ip.height,h);}catch(e){}
 T('PLACAS SOLARES',W-M,74,{b:1,sz:24,c:NAV,al:'right'});
 T('BATERÍAS  ·  AEROTERMIA',W-M,106,{b:1,sz:24,c:VER,al:'right'});
@@ -480,13 +481,14 @@ p.setFillColor(...VER);p.rect(-6,hy+hh-150,W+12,8,'F');
 T('Produce tu propia energía',M,hy+hh-86,{b:1,sz:50,c:BL});
 T('Instalaciones de autoconsumo solar y aerotermia, llave en mano',M,hy+hh-40,{sz:23,c:[214,226,245]});
 /* etiqueta verde tipo banner */
-p.setFillColor(...VER);p.roundedRect(W-M-230,hy+26,230,52,10,10,'F');
-T('ECOMAX ENERGÍA',W-M-115,hy+60,{b:1,sz:21,c:BL,al:'center'});
+{const bn=MK?cl(MK.nombre).toUpperCase():'ECOMAX ENERGÍA';p.setFont('helvetica','bold');p.setFontSize(21);const bw0=Math.min(W-2*M,Math.max(230,p.getTextWidth(bn)+48));p.setFillColor(...VER);p.roundedRect(W-M-bw0,hy+26,bw0,52,10,10,'F');
+T(bn,W-M-bw0/2,hy+60,{b:1,sz:21,c:BL,al:'center'});}
 /* carta de presentación */
 p.setFillColor(...BL);p.rect(-6,hy+hh,W+12,H-hy-hh,'F');
 let y=hy+hh+72;const nom=cl(ex&&ex.cliente&&ex.cliente.nombre);
 T(nom?'Estimado/a '+nom+':':'Estimado/a cliente:',M,y,{b:1,sz:24,c:NAV});y+=46;
 const par=['Gracias por confiar en Ecomax Energía. Somos especialistas en instalaciones de placas solares, baterías y aerotermia para hogares y negocios. Nuestro objetivo es que produzcas tu propia energía limpia, reduzcas tu factura de la luz y ganes en confort, con un servicio cercano de principio a fin.','En las páginas siguientes encontrarás el presupuesto que hemos preparado a tu medida, con los equipos incluidos y sus fichas técnicas. Tu comercial te acompañará en todo el proceso para resolver cualquier duda.'];
+if(MK)par[0]=MK.pres||par[0].replace('Ecomax Energía.',String(MK.nombre).trim().replace(/\.+$/,'')+'.');
 p.setFont('helvetica','normal');p.setFontSize(20);
 for(const t of par){const L=p.splitTextToSize(cl(t),W-2*M);T(L,M,y,{sz:20,c:GR,lh:1.5});y+=L.length*20*1.5+18;}
 /* ventajas */
@@ -495,11 +497,11 @@ V.forEach((v,i)=>{const x=M+i*(bw+g);p.setFillColor(240,246,234);p.roundedRect(x
 p.setFillColor(...VER);p.circle(x+bw/2,y+36,21,'F');p.setDrawColor(...BL);p.setLineWidth(4);p.line(x+bw/2-9,y+36,x+bw/2-2,y+43);p.line(x+bw/2-2,y+43,x+bw/2+10,y+29);
 T(v[0],x+bw/2,y+86,{b:1,sz:19,c:NAV,al:'center'});T(v[1],x+bw/2,y+110,{sz:17,c:GR,al:'center'});});
 y+=bh+58;
-T('Un cordial saludo,',M,y,{sz:20,c:GR});T('El equipo de Ecomax Energía',M,y+32,{b:1,sz:22,c:NAV});
+T('Un cordial saludo,',M,y,{sz:20,c:GR});T('El equipo de '+(MK?MK.nombre:'Ecomax Energía'),M,y+32,{b:1,sz:22,c:NAV});
 /* pie igual que el presupuesto */
 p.setFillColor(...NAV);p.rect(0,H-78,W,78,'F');
-T('654 094 963   ·   info@ecomaxenergia.com   ·   www.ecomaxenergia.com',W/2,H-44,{sz:20,c:BL,al:'center'});
-T('Energía que construye futuro',W/2,H-18,{i:1,sz:15,c:[190,205,235],al:'center'});
+T(MK?mkPie(MK):'654 094 963   ·   info@ecomaxenergia.com   ·   www.ecomaxenergia.com',W/2,H-44,{sz:20,c:BL,al:'center'});
+T(MK&&(MK.dir||MK.cif)?[MK.dir,MK.cif?'CIF '+MK.cif:''].filter(Boolean).join('  ·  '):'Energía que construye futuro',W/2,H-18,{i:1,sz:15,c:[190,205,235],al:'center'});
 const src=await PDoc.load(p.output('arraybuffer')),[pg]=await D.copyPages(src,[0]);D.insertPage(0,pg);
 }catch(e){console.warn('portada',e);}}
 
@@ -2041,6 +2043,57 @@ function lmPinta(){try{document.querySelectorAll('#detail .note, #detail .tl .c,
  const b=document.createElement('button');b.type='button';b.className='btn sm ghost';b.textContent='Leer más';b.style.margin='4px 0 0';b.style.display='block';
  b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const ab=el.style.display!=='block';el.style.display=ab?'block':'-webkit-box';el.style.overflow=ab?'visible':'hidden';b.textContent=ab?'Leer menos':'Leer más';};el.insertAdjacentElement('afterend',b);});}catch(e){}}
 {let lmT=0;new MutationObserver(()=>{if(lmT)return;lmT=requestAnimationFrame(()=>{lmT=0;lmPinta();});}).observe(document.body,{childList:true,subtree:true});}
+/* Empresa (logo y datos) que firma el presupuesto: Ecomax por defecto o empresas externas dadas de alta. Se guardan en ajustes (RULES.MARCAS) */
+const MK0={id:'ecomax',nombre:'Ecomax Energía',tel:'654 094 963',email:'info@ecomaxenergia.com',web:'www.ecomaxenergia.com'};
+let MK_ACT=null;
+function mkList(){const L=(RULES&&Array.isArray(RULES.MARCAS))?RULES.MARCAS.filter(m=>m&&m.id&&m.nombre):[];return [MK0,...L];}
+function mkGet(id){return mkList().find(m=>m.id===id)||MK0;}
+function mkPie(m){const a=[m.tel,m.email,m.web].map(s=>String(s||'').trim()).filter(Boolean);return a.length?a.join('   ·   '):m.nombre;}
+function mkPuede(){return ['oficina','direccion'].includes(role());}
+function mkSelHtml(xid,v){v=mkList().some(m=>m.id===v)?v:'ecomax';return '<div class="mkBox" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:0 0 12px"><label class="fl" style="flex:1 1 260px;margin:0">Logo y empresa del presupuesto<select id="ecoMarcaSel" data-x="'+esc(String(xid))+'">'+mkList().map(m=>'<option value="'+esc(m.id)+'"'+(m.id===v?' selected':'')+'>'+esc(m.nombre)+(m.id==='ecomax'?' (por defecto)':'')+'</option>').join('')+'</select></label>'+(mkPuede()?'<button type="button" class="btn ghost" data-mk="gest">🏢 Empresas y logos</button>':'')+'</div>';}
+function mkPon(){try{if(!mkPuede())return;
+ const f=$id('fPresMan');if(f&&!f.querySelector('#ecoMarcaSel')){const o=$id('pmOpts')||f.querySelector('.pmOpt');const h=document.createElement('div');h.innerHTML='<h3 style="margin:18px 0 8px">Logo</h3>'+mkSelHtml('new','ecomax');if(o)o.parentNode.insertBefore(h,o);else f.prepend(h);}
+ const g=document.querySelector('[data-act="genPres"]');const a=g&&g.closest('.action');if(a&&!a.querySelector('#ecoMarcaSel')){const x=E.find(z=>z.id===sel);const t=a.querySelector('#tacliaNo'),e=(t&&t.closest('.row'))||a.querySelector('#errOf')||g.parentNode;const h=document.createElement('div');h.innerHTML=mkSelHtml(x?x.id:'',x&&x.marca);e.parentNode.insertBefore(h,e);}}catch(e){}}
+new MutationObserver(()=>mkPon()).observe(document.body,{childList:true,subtree:true});
+{const _gpM=genPresupuesto;genPresupuesto=async function(x,...r){try{const s=$id('ecoMarcaSel');if(s&&x&&(s.dataset.x===String(x.id)||(s.dataset.x==='new'&&x.manual&&!x.marca)||(x.grupo!=null&&String(x.grupo)===s.dataset.x))){const v=s.value;if((x.marca||'ecomax')!==v){x.marca=v;log(x,'Logo y empresa del presupuesto: '+mkGet(v).nombre);}}}catch(e){}
+ const prev=MK_ACT;MK_ACT=mkGet(x&&x.marca);try{return await _gpM.call(this,x,...r);}finally{MK_ACT=prev;}};}
+{const _bpM=buildPresPDF;buildPresPDF=function(x,...r){const m=MK_ACT;if(!m||m.id==='ecomax')return _bpM.call(this,x,...r);
+ r[4]=m.logo||'';const J=window.jspdf,O=J.jsPDF,pie=mkPie(m);
+ const W=function(...a){const d=new O(...a),t=d.text;d.text=function(s,...q){if(typeof s==='string'&&s.indexOf('ecomaxenergia')>=0)s=pie;return t.call(this,s,...q);};return d;};
+ window.jspdf=Object.assign({},J,{jsPDF:W});try{return _bpM.call(this,x,...r);}finally{window.jspdf=J;}};}
+/* ventana para dar de alta empresas */
+function mkPng(file){return new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/im.width,300/im.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/png'));};im.onerror=()=>ko(new Error('imagen'));im.src=fr.result;};fr.onerror=ko;fr.readAsDataURL(file);});}
+let MK_ED=null;
+function mkWinHtml(){const L=mkList();const e=MK_ED;
+ const lista=L.map(m=>'<div style="display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 6px">'+(m.logo?'<img src="'+m.logo+'" alt="" style="height:34px;max-width:110px;object-fit:contain">':m.id==='ecomax'?'<span style="width:110px">Logo de la app</span>':'<span class="hint" style="width:110px">Sin logo</span>')+'<span style="flex:1"><b>'+esc(m.nombre)+'</b><br><span class="hint">'+esc(mkPie(m))+'</span></span>'+(m.id==='ecomax'?'<span class="hint">Por defecto</span>':'<button type="button" class="btn sm" data-mk="ed" data-id="'+esc(m.id)+'">Editar</button><button type="button" class="btn sm ghost" data-mk="del" data-id="'+esc(m.id)+'">Eliminar</button>')+'</div>').join('');
+ const v=k=>esc((e&&e[k])||'');
+ return '<h3 style="margin:0 0 8px">Empresas que pueden firmar el presupuesto</h3>'+lista+
+ '<h3 style="margin:16px 0 8px">'+(e&&e.id?'Editar '+esc(e.nombre):'Añadir empresa')+'</h3>'+
+ '<label class="fl">Nombre de la empresa *<input type="text" id="mk_nombre" maxlength="80" value="'+v('nombre')+'"></label>'+
+ '<label class="fl">Logo (PNG o JPG)<input type="file" id="mk_logo" accept="image/*"></label><div id="mk_prev" style="margin:4px 0 8px">'+(e&&e.logo?'<img src="'+e.logo+'" alt="" style="height:60px;max-width:240px;object-fit:contain">':'')+'</div>'+
+ '<div class="row"><label class="fl">Teléfono<input type="text" id="mk_tel" maxlength="40" value="'+v('tel')+'"></label><label class="fl">Email<input type="text" id="mk_email" maxlength="80" value="'+v('email')+'"></label></div>'+
+ '<div class="row"><label class="fl">Web<input type="text" id="mk_web" maxlength="80" value="'+v('web')+'"></label><label class="fl">CIF<input type="text" id="mk_cif" maxlength="20" value="'+v('cif')+'"></label></div>'+
+ '<label class="fl">Dirección<input type="text" id="mk_dir" maxlength="120" value="'+v('dir')+'"></label>'+
+ '<label class="fl">Presentación (primera página; si se deja vacía se usa una genérica con el nombre de la empresa)<textarea id="mk_pres" rows="4" maxlength="900">'+v('pres')+'</textarea></label>'+
+ '<span class="err hide" id="mk_err"></span><div class="row"><button type="button" class="btn sun" data-mk="guardar">'+(e&&e.id?'Guardar cambios':'Añadir empresa')+'</button>'+(e&&e.id?'<button type="button" class="btn ghost" data-mk="nuevo">Cancelar edición</button>':'')+'</div>';}
+function mkAbre(){let w=$id('mkWin');if(!w){w=document.createElement('div');w.id='mkWin';w.setAttribute('role','dialog');w.setAttribute('aria-label','Empresas y logos');w.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9000;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 8px';
+ w.innerHTML='<div style="background:var(--card,#fff);border-radius:16px;max-width:680px;width:100%;padding:16px 18px;position:relative"><button type="button" data-mk="cerrar" aria-label="Cerrar" class="btn sm" style="position:absolute;top:10px;right:10px">✕</button><div id="mkB"></div></div>';document.body.appendChild(w);}
+ $id('mkB').innerHTML=mkWinHtml();}
+function mkRepinta(){const s=$id('ecoMarcaSel');if(s){const v=s.value,b=s.closest('.mkBox');if(b){const t=document.createElement('div');t.innerHTML=mkSelHtml(s.dataset.x,v);b.replaceWith(t.firstChild);}}if($id('mkB'))$id('mkB').innerHTML=mkWinHtml();}
+let MK_LOGO=undefined;
+document.addEventListener('change',async e=>{if(e.target&&e.target.id==='mk_logo'){const f=e.target.files&&e.target.files[0];if(!f)return;try{MK_LOGO=await mkPng(f);$id('mk_prev').innerHTML='<img src="'+MK_LOGO+'" alt="" style="height:60px;max-width:240px;object-fit:contain">';}catch(er){toast('No se ha podido leer la imagen.');}}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.mk;
+ if(a==='gest'){MK_ED=null;MK_LOGO=undefined;mkAbre();return;}
+ if(a==='cerrar'){$id('mkWin')?.remove();return;}
+ if(a==='nuevo'){MK_ED=null;MK_LOGO=undefined;mkRepinta();return;}
+ if(a==='ed'){MK_ED=Object.assign({},mkGet(b.dataset.id));MK_LOGO=undefined;mkRepinta();return;}
+ if(a==='del'){const m=mkGet(b.dataset.id);if(!confirm('¿Eliminar '+m.nombre+'? Los presupuestos ya generados no cambian.'))return;RULES.MARCAS=(RULES.MARCAS||[]).filter(z=>z.id!==m.id);save();toast('Empresa eliminada.');mkRepinta();return;}
+ if(a==='guardar'){const g=k=>($id('mk_'+k)?.value||'').trim(),err=t=>{const s=$id('mk_err');s.textContent=t;s.classList.remove('hide');};
+  if(!g('nombre'))return err('Pon el nombre de la empresa.');if(/^ecomax/i.test(g('nombre'))&&!(MK_ED&&MK_ED.id))return err('Ecomax ya está (es la empresa por defecto).');
+  const L=Array.isArray(RULES.MARCAS)?RULES.MARCAS.slice():[];const id=MK_ED&&MK_ED.id||('mk'+Date.now().toString(36));const old=L.find(z=>z.id===id)||{};
+  const m={id,nombre:g('nombre'),tel:g('tel'),email:g('email'),web:g('web'),cif:g('cif'),dir:g('dir'),pres:g('pres'),logo:MK_LOGO!==undefined?MK_LOGO:(old.logo||''),w:now(),who:me};
+  const i=L.findIndex(z=>z.id===id);if(i>=0)L[i]=m;else L.push(m);RULES.MARCAS=L;save();toast(i>=0?'Empresa guardada.':'Empresa añadida. Ya la puedes elegir en «Logo».');
+  MK_ED=null;MK_LOGO=undefined;const s=$id('ecoMarcaSel');if(s&&i<0){mkRepinta();const s2=$id('ecoMarcaSel');if(s2)s2.value=id;}else mkRepinta();return;}},true);
 </script>
 
 </body>
