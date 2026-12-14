@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-YBKJt2s1fdX+pzICYT9Ydqc6zkZ81lbsZo5AGn2VW/w='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-w8LTdoYtLmx+KeopGPstWTiIjREn6EPB21O6fjMjJ3c='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1863,6 +1863,25 @@ function saAplica(){try{if(!saEs())return;const r=['importar','leads'].includes(
 {const _rmSa=renderMenu;renderMenu=function(){const r=_rmSa.apply(this,arguments);try{saAplica();if(saEs()){const m=document.querySelector('main');if(m&&!m.querySelector('[data-samodo]')){const cur=saModo();
  m.insertAdjacentHTML('afterbegin','<p class="hint" style="margin:0 0 6px"><b>Superadministrador</b> · ver y modificar la app como:</p><div class="ccmodo" role="group" aria-label="Ver la app como" style="grid-template-columns:repeat(3,1fr)">'+SA_MODOS.map(([k,t])=>'<button type="button" data-samodo="'+k+'" aria-pressed="'+(cur===k)+'">'+t+'</button>').join('')+'</div>');}}}catch(e){}return r;};}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-samodo]');if(!b||!saEs())return;e.preventDefault();e.stopPropagation();try{localStorage.setItem('eqSaModo-'+me,b.dataset.samodo);}catch(_){}view=null;sel=null;saAplica();render();window.scrollTo({top:0});},true);
+/* Editar presupuesto: desplegable de grúa y estructura Solarbloc (se aplica al guardar y sale en las especificaciones del PDF) */
+function egsVal(x){if(!x)return 'no';if(x.gruaSB)return x.gruaSB;const f=x.fv||{};return f.grua==='Sí'&&f.solarBloc==='Sí'?'ambos':f.grua==='Sí'?'grua':f.solarBloc==='Sí'?'sb':'no';}
+var EGS_P=null;function egsPon(){try{const m=$id('modalSlot');if(m&&!m.querySelector('[data-act="edSave"]'))EGS_P=null;if(!m||$id('ecoGSB'))return;const r=m.querySelector('input[data-sp="0"]');const row=r&&(r.closest('.edrow')||r.parentElement);if(!row||!row.parentElement)return;
+const x=E.find(e=>e.id===sel);if(!x)return;const v=EGS_P&&EGS_P.id===x.id?EGS_P.v:egsVal(x);
+const L=document.createElement('label');L.className='fl';L.style.margin='0 0 10px';L.innerHTML='Grúa y estructura Solarbloc<select id="ecoGSB">'+[['no','Sin grúa ni estructura Solarbloc'],['ambos','Grúa y estructura Solarbloc'],['sb','Solo estructura Solarbloc'],['grua','Solo grúa']].map(o=>'<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>').join('')+'</select><span class="hint" style="font-size:12.5px">Se añade a las especificaciones del presupuesto al guardar.</span>';
+row.parentElement.insertBefore(L,row);}catch(e){}}
+new MutationObserver(()=>egsPon()).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ecoGSB')EGS_P={id:sel,v:e.target.value};});
+window.addEventListener('click',e=>{const s=$id('ecoGSB');if(!s)return;const b=e.target.closest&&e.target.closest('#modalSlot button');if(!b||!/Guardar y volver a generar/.test(b.textContent))return;
+const x=E.find(z=>z.id===sel);if(!x)return;const v=s.value;if(egsVal(x)===v&&x.gruaSB)return;x.gruaSB=v;if(x.fv){x.fv.grua=['ambos','grua'].includes(v)?'Sí':'No';x.fv.solarBloc=['ambos','sb'].includes(v)?'Sí':'No';}
+log(x,'Grúa y estructura Solarbloc: '+s.options[s.selectedIndex].text);save();},true);
+{const _bpG=buildPresPDF;buildPresPDF=function(x,...r){try{const ed=r[5];let v=null;if(x&&x.gruaSB)v=x.gruaSB;else if(x&&x.manual&&x.fv)v=egsVal(x);
+if(v&&ed&&Array.isArray(ed.spec)){const re=/^(Estructura Solarbloc|Grúa para la instalación)$/i;const sp=ed.spec.filter(z=>!re.test(String(z&&z[0]||'').trim()));const A=[];if(v==='ambos'||v==='sb')A.push(['Estructura Solarbloc','Incluida']);if(v==='ambos'||v==='grua')A.push(['Grúa para la instalación','Incluida']);
+let k=sp.findIndex(z=>/^Estructura/i.test(z&&z[0]||''));k=k<0?sp.length:k+1;sp.splice(k,0,...A);r[5]=Object.assign({},ed,{spec:sp});}}catch(e){}return _bpG.call(this,x,...r);};}
+/* «Editar antes de generar» → «Guardar y volver a generar»: si aún no hay nº, se pide el automático primero */
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="edSave"]');if(!b||b.disabled||PN_BUSY)return;const x=E.find(z=>z.id===sel);if(!x)return;const i=$id('tacliaNo');
+if((i&&(i.value||'').trim())||(x.pres&&(x.pres.taclia||x.pres.genNo)))return;e.preventDefault();e.stopImmediatePropagation();PN_BUSY=true;const t0=b.textContent;b.disabled=true;b.textContent='Asignando nº…';
+pnNuevo().then(n=>{if(i){i.value=n;i.dispatchEvent(new Event('input',{bubbles:true}));}else{x.pres=Object.assign(x.pres||{},{taclia:n});}b.disabled=false;b.textContent=t0;PN_BUSY=false;setTimeout(()=>b.click(),0);})
+.catch(er=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;toast('No se ha podido sacar el nº automático ('+esc(er&&er.message||String(er))+'). Escríbelo a mano.');});},true);
 </script>
 
 </body>
