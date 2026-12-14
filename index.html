@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-H9wilbjLFbRXb/4Q4ugB5Yr6EDyZfCyfebaNP2RWkdA='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-5pRKywOjtR9lYsHJ7cOiOoW3d8jMEWS3e26Y3e59dWQ='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2100,6 +2100,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const m={id,nombre:g('nombre'),tel:g('tel'),email:g('email'),web:g('web'),cif:g('cif'),dir:g('dir'),pres:g('pres'),logo:MK_LOGO!==undefined?MK_LOGO:(old.logo||''),w:now(),who:me};
   const i=L.findIndex(z=>z.id===id);if(i>=0)L[i]=m;else L.push(m);RULES.MARCAS=L;save();toast(i>=0?'Empresa guardada.':'Empresa añadida. Ya la puedes elegir en «Logo».');
   MK_ED=null;MK_LOGO=undefined;const s=$id('ecoMarcaSel');if(s&&i<0){mkRepinta();const s2=$id('ecoMarcaSel');if(s2)s2.value=id;}else mkRepinta();return;}},true);
+/* Observaciones y comentarios largos en las fichas (dl.kv): ocupan todo el ancho, letra normal, una línea por entrada («//») y «Leer más» */
+{const _lmOld=lmPinta;lmPinta=function(){_lmOld();try{document.querySelectorAll('#detail dl.kv dd, #main dl.kv dd').forEach(dd=>{if(dd.dataset.lmw)return;const t=(dd.textContent||'').trim();if(t.length<90&&!/\/\//.test(t))return;dd.dataset.lmw='1';
+ const box=dd.parentElement&&dd.parentElement.tagName==='DIV'?dd.parentElement:null;if(box)box.style.gridColumn='1 / -1';
+ const partes=t.split(/\s*\/\/\s*/).map(s=>s.trim()).filter(Boolean);dd.textContent='';dd.style.fontWeight='400';dd.style.fontSize='15px';dd.style.lineHeight='1.45';
+ partes.forEach((p,i)=>{const d=document.createElement('div');if(i)d.style.cssText='margin-top:6px;padding-top:6px;border-top:1px solid rgba(127,127,127,.25)';const m=p.match(/^(.{2,30}?\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*\|)\s*(.*)$/s);if(m){const b=document.createElement('b');b.textContent=m[1]+' ';d.appendChild(b);d.appendChild(document.createTextNode(m[2]));}else d.textContent=p;dd.appendChild(d);});
+ if(t.length>220){dd.style.maxHeight='6.6em';dd.style.overflow='hidden';const b=document.createElement('button');b.type='button';b.className='btn sm ghost';b.textContent='Leer más';b.style.cssText='margin:6px 0 0;display:block';
+  b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const ab=dd.style.maxHeight!=='none';dd.style.maxHeight=ab?'none':'6.6em';b.textContent=ab?'Leer menos':'Leer más';};dd.insertAdjacentElement('afterend',b);}});}catch(e){}};}
 </script>
 
 </body>
