@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-lka5RMyxt8L6g1Sjr3oO82yLcWTnyQzA+LbT0OfH2h4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-eoEOpsJdwuE+HPQuxZKCS+Hlw0sDMDQ9uZn48NhJ+X8='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1979,6 +1979,16 @@ function ccNoAgenda(){try{return !!me&&!!PEOPLE[me]&&PEOPLE[me].role==='captcom'
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="agendar"]');if(b&&ccNoAgenda()){e.preventDefault();e.stopImmediatePropagation();toast('Tú no agendas visitas: usa «📄 Pedir presupuesto».');}},true);
 {const _miCc=menuItems;menuItems=function(){let L=_miCc.apply(this,arguments);try{if(ccNoAgenda())L=L.filter(i=>i[0]!=='agenda');}catch(e){}return L;};}
 {const _rCc=render;render=function(){try{if(me&&view==='agenda'&&ccNoAgenda())view=null;}catch(e){}return _rCc.apply(this,arguments);};}
+/* ---- Agenda del comercial: su propio calendario igual que el de captación (Día / Semana / Mes, ‹ Hoy ›), solo sus visitas y sin poder cancelar ---- */
+function lcCalSoyCom(){try{return role()==='comercial';}catch(e){return false;}}
+function lcCalMioHtml(){lcCalCss();try{lcCvCss();}catch(e){}
+ if(!lcCalComs().includes(me)&&!(PEOPLE[me]&&PEOPLE[me].role==='comercial'))return lcCalHtml(false,LC_CAL_F);
+ return '<p class="hint" style="margin:0 0 8px">Verde = libre · naranja = con visitas · rojo = no disponible · rojo y verde = no disponible unas horas. Pulsa un día para ver sus visitas y abrir cada cliente.</p>'+lcCalCom(me,lcCalMapa(),false);}
+{const _lap=lcCalAgendaPinta;lcCalAgendaPinta=function(){if(lcCalSoyCom()){const b=$id('lcCal2');if(b)b.innerHTML='<h4 class="h-sec">🗓️ Mi calendario</h4>'+lcCalMioHtml();return;}return _lap.apply(this,arguments);};}
+{const _rag2=renderAgenda;renderAgenda=function(){const r=_rag2.apply(this,arguments);try{if(lcCalSoyCom()&&view==='agenda'){const m=$id('main');if(m&&!$id('lcCal2')){const host=m.querySelector('.panel,.card,section')||m;host.insertAdjacentHTML('afterbegin','<div id="lcCal2"></div>');lcCalAgendaPinta();lcDiasCarga();}}}catch(e){}return r;};}
+{const _ldh=lcDiaHtml;lcDiaHtml=function(k,iso){let h=_ldh.apply(this,arguments);try{if(lcCalSoyCom()){h=h.replace(/<button type="button" class="btn sm" data-lcdia="quitarF"[^>]*>[^<]*<\/button>/g,'');
+ let i=h.indexOf('<h4 class="h-sec" style="margin:10px 0 6px">Marcar como no disponible');if(i<0)i=h.indexOf('<label class="fl">Motivo<textarea');if(i>=0)h=h.slice(0,i);
+ h=h.replace('recuerda cambiarlas de fecha u hora (pulsa «Abrir lead»)','habla con captación para cambiarlas').replace(/✏️ Abrir lead/g,'📂 Abrir cliente');}}catch(e){}return h;};}
 </script>
 
 </body>
