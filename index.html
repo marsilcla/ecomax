@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-cYX5licSTC78T3BeL0N0Fqd9qO28s69MeX6KtcO4oOs='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-42mb/hT6es53s43CYoLbV8sTvbdNOEqPDq8COFkz63k='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1774,6 +1774,76 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(a.indexOf('m:')===0){LC_CV.modo=a.slice(2);LC_CV.base=d;}else if(a==='hoy'){const h=new Date();h.setHours(12,0,0,0);LC_CV.base=h;}
  else{const s=a==='next'?1:-1;if(LC_CV.modo==='mes'){d.setDate(1);d.setMonth(d.getMonth()+s);}else if(LC_CV.modo==='semana')d.setDate(d.getDate()+7*s);else{do{d.setDate(d.getDate()+s);}while(d.getDay()===0||d.getDay()===6);}LC_CV.base=d;}
  lcCalAgendaPinta();lcCalWPinta();const ds=lcCalDesde();if(!LC_CV_DESDE||ds<LC_CV_DESDE)lcDiasCarga(true);},true);
+/* ---------- Legalizaciones y certificados por comercial (Ana) ----------
+   Cuando un cliente acepta y ha pagado el 70% (leg.cobro70 = Recibido; si es financiado, financiación aprobada/firmada o aceptada),
+   le llega a la gestora de legalizaciones (perfil con legal=true: Ana). Vista 'lgc' con pestañas por comercial.
+   Trazabilidad: se mantiene el comercial y se añade la gestora (x.leg.gestor). Oficina y dirección también ven la vista. */
+Object.assign(VIEWT,{'lgc':'Legalizaciones y certificados'});
+const LG={com:null};
+function lgPagado(x){try{if(!x||x.stage!=='tramitacion'||!x.leg||x.impBorrado)return false;if(x.leg.cobro70==='Recibido')return true;if(x.pago&&x.pago.forma==='Financiado'){if(x.fin&&['Aprobada','Firmada'].includes(x.fin.estado))return true;if(x.finSeg&&x.finSeg.estado==='Aceptado')return true;}}catch(e){}return false;}
+function lgPend(x){return lgPagado(x)&&!legalOk(x);}
+function lgHecho(x){return !!x&&!!x.leg&&!x.impBorrado&&(x.stage==='tramitacion'||x.stage==='cerrado')&&legalOk(x)&&(!!x.leg.gestor||lgPagado(x));}
+function lgGestores(){return Object.keys(PEOPLE).filter(k=>PEOPLE[k]&&PEOPLE[k].legal&&!PEOPLE[k].off);}
+function lgSoy(){try{return esLegal()&&!['oficina','direccion'].includes(role());}catch(e){return false;}}
+function lgPuede(){try{return !!me&&(esLegal()||['oficina','direccion'].includes(role()));}catch(e){return false;}}
+function lgGestorDe(x){if(x&&x.leg&&x.leg.gestor&&PEOPLE[x.leg.gestor])return x.leg.gestor;if(x&&x.stage==='tramitacion'&&lgPagado(x)){const g=lgGestores();if(g.length)return g[0];}return null;}
+
+/* Menú: para Ana sale la primera; para oficina y dirección, al final */
+{const _miLg=menuItems;menuItems=function(){const r=_miLg.apply(this,arguments);try{if(lgPuede()&&!r.some(x=>x[0]==='lgc')){const n=E.filter(lgPend).length;const it=['lgc','Legalizaciones y certificados por comercial',lgSoy()?'Clientes que han aceptado y pagado el 70%':'Pendientes de legalizar, por comercial',n];if(lgSoy())r.unshift(it);else r.push(it);}}catch(e){}return r;};}
+{const _rLg=render;render=function(a){if(me&&view==='lgc'){if(!lgPuede()){view=null;return _rLg.apply(this,arguments);}renderTop();return renderLgc();}return _rLg.apply(this,arguments);};}
+
+function lgCss(){if($id('lgCss'))return;const st=document.createElement('style');st.id='lgCss';st.textContent=
+'.lg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.lg-tabs button{border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}'+
+'.lg-tabs button[aria-pressed=true]{background:var(--brand,#1f7a3a);border-color:var(--brand,#1f7a3a);color:#fff}.lg-tabs button.cero{opacity:.55}'+
+'.lg-tabs .badge{min-width:20px}.lg-list{display:flex;flex-direction:column;gap:8px}.lg-row{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}'+
+'.lg-row .lg-c{min-width:200px;flex:1}.lg-row .lg-c b{font-size:15px}.lg-row .lg-c small{display:block;opacity:.75;margin-top:2px}.lg-row .lg-b{display:flex;gap:6px;flex-wrap:wrap}.lg-bar{height:6px;border-radius:4px;background:var(--line,#e5e5e5);overflow:hidden;margin-top:6px;max-width:260px}.lg-bar i{display:block;height:100%;background:var(--brand,#1f7a3a)}'+
+'.lg-det{margin-top:14px}.lg-det summary{cursor:pointer;font-weight:600;margin-bottom:8px}';
+document.head.appendChild(st);}
+
+function lgFila(x){const c=x.cliente||{};const h=legHechos(x),t=LEGSTEPS.length;const ac=findLog(x,/El cliente acepta/);const pend=LEGSTEPS.filter(([k])=>!(x.leg&&x.leg[k]==='Hecho')).map(s=>s[1]);
+ const pago=x.leg&&x.leg.cobro70==='Recibido'?'70% cobrado':'Financiado';const inst=x.leg?(x.leg.inst||'Pendiente'):'—';
+ return '<div class="lg-row"><div class="lg-c"><b>'+esc(c.nombre||('Cliente '+x.id))+'</b><small>'+esc([c.pueblo,c.tel].filter(Boolean).join(' · '))+'</small>'+
+ '<small>Comercial: <b>'+esc(first(x.comercial))+'</b>'+(ac&&ac.w?' · aceptó el '+esc(ac.w):'')+' · '+pago+' · Instalación: '+esc(inst)+'</small>'+
+ '<small>Legalización y certificados: <b>'+h+'/'+t+'</b>'+(pend.length&&pend.length<t?' · falta '+esc(pend.join(', ')):'')+'</small><div class="lg-bar"><i style="width:'+Math.round(100*h/t)+'%"></i></div></div>'+
+ '<div class="lg-b"><button type="button" class="btn sm" data-lgopen="'+x.id+'" data-lgs="res">Ver ficha</button><button type="button" class="btn sm primary" data-lgopen="'+x.id+'" data-lgs="leg">Legalización</button></div></div>';}
+
+function renderLgc(){lgCss();const pend=E.filter(lgPend),hechos=E.filter(lgHecho);
+ const ks=new Set([...COMSV(),...pend.map(x=>x.comercial||''),...hechos.map(x=>x.comercial||'')]);
+ const nP=k=>pend.filter(x=>(x.comercial||'')===k).length;
+ const keys=[...ks].sort((a,b)=>(nP(b)>0)-(nP(a)>0)||String(a?first(a):'~').localeCompare(String(b?first(b):'~'),'es'));
+ if(LG.com===null||(LG.com!=='all'&&!ks.has(LG.com)))LG.com=keys.find(k=>nP(k)>0)??'all';
+ const tab=(k,txt,n)=>'<button type="button" data-lgcom="'+esc(k)+'" aria-pressed="'+(LG.com===k)+'"'+(n?'':' class="cero"')+'>'+esc(txt)+(n?' <span class="badge">'+n+'</span>':'')+'</button>';
+ const tabs='<div class="lg-tabs" role="tablist">'+tab('all','Todos',pend.length)+keys.map(k=>tab(k,k?first(k):'Sin comercial',nP(k))).join('')+'</div>';
+ const f=x=>LG.com==='all'||(x.comercial||'')===LG.com;
+ const P=pend.filter(f).sort((a,b)=>a.id-b.id),H=hechos.filter(f).sort((a,b)=>b.id-a.id);
+ const quien=LG.com==='all'?'todos los comerciales':(LG.com?first(LG.com):'sin comercial');
+ const g=lgGestores();
+ $id('main').innerHTML='<section class="panel page"><div class="page-h"><div><h2>Legalizaciones y certificados</h2><p>Clientes que han aceptado el presupuesto y han pagado el 70%. Pulsa un comercial para ver sus clientes pendientes de legalizar.'+(g.length?' Los gestiona '+esc(nombres(g))+'.':'')+'</p></div></div>'+tabs+
+ '<h4 class="h-sec">Pendientes de legalizar · '+esc(quien)+' ('+P.length+')</h4>'+
+ (P.length?'<div class="lg-list">'+P.map(lgFila).join('')+'</div>':'<div class="empty">'+(LG.com==='all'?'No hay clientes pendientes de legalizar.':'Este comercial no tiene clientes pendientes de legalizar.')+'</div>')+
+ (H.length?'<details class="lg-det"><summary>Legalizaciones completadas ('+H.length+')</summary><div class="lg-list">'+H.map(lgFila).join('')+'</div></details>':'')+
+ '</section>';}
+
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-lgcom],[data-lgopen]');if(!t||view!=='lgc')return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.lgcom!=null){LG.com=t.dataset.lgcom;renderLgc();return;}
+ const id=+t.dataset.lgopen;if(!E.some(x=>x.id===id))return;openExp(id,t.dataset.lgs||'res');
+ try{if(view!=='exp'&&sel===id){view='exp';render(true);}}catch(_){}
+},true);
+
+/* Quién gestiona: al cobrar el 70% (o aprobarse la financiación) se apunta la gestora; si la gestora toca un paso de legalización, queda ella */
+{const _spLg=setPath;setPath=function(x,p){const r=_spLg.apply(this,arguments);try{if(x&&x.leg&&!x.leg.gestor){const k=String(p||'').replace(/^leg\./,'');
+ if(String(p).indexOf('leg.')===0&&LEG_COMP.includes(k)&&lgSoy())x.leg.gestor=me;
+ else if(lgPagado(x)){const g=lgGestores();if(g.length===1)x.leg.gestor=g[0];else if(g.includes(me))x.leg.gestor=me;}}}catch(e){}return r;};}
+
+/* Trazabilidad: se añade la gestora de legalizaciones y certificados (no se quita a nadie) */
+{const _chLg=chain;chain=function(x){const L=_chLg.apply(this,arguments);try{if(!x||!x.leg||!Array.isArray(L))return L;const g=lgGestorDe(x);if(!g)return L;const ok=legalOk(x);const lc=findLog(x,/^Legalización completa/);
+ const st={rol:'oficina',who:g,lg:1,what:ok?'Gestionó legalizaciones y certificados':'Gestiona legalizaciones y certificados · '+legHechos(x)+'/'+LEGSTEPS.length+' pasos',w:ok&&lc?lc.w:undefined,done:ok};
+ const i=L.findIndex(s=>/^Legalización y certificados/.test(s.what||''));if(i>=0)L.splice(i,0,st);else L.push(st);}catch(e){}return L;};}
+{const _ttLg=tabTraz;tabTraz=function(x){let h=_ttLg.apply(this,arguments);try{if(typeof h==='string')h=h.replace(/(<span class="tag">)[^<]*(<\/span><b>[^<]*<\/b><span class="what">Gestion(?:ó|a) legalizaciones y certificados)/g,'$1Legalizaciones y certificados$2');}catch(e){}return h;};}
+
+/* Aviso push a la gestora cuando un cliente acepta y paga el 70% */
+{const _caLg=calculaAlertas;calculaAlertas=function(a,b){const r=_caLg.apply(this,arguments);try{const n=b?JSON.parse(b):null;if(!n||!Array.isArray(r))return r;const o=a?JSON.parse(a):null;
+ if(lgPend(n)&&!(o&&lgPagado(o))){const c=n.cliente||{};lgGestores().forEach(u=>{if(u===me)return;r.push({uid:u,titulo:'Nueva legalización: '+(c.nombre||('Cliente '+n.id)),texto:'Comercial '+first(n.comercial)+' · ha aceptado y pagado el 70%'+(c.pueblo?' · '+c.pueblo:''),tag:'leg-'+n.id,eid:n.id});});}}catch(e){}return r;};}
 </script>
 
 </body>
