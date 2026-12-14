@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-FKYjDWICVDRpzHCPhYV3hrdic81BYvLmp4mpPtWjNWM='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-/cH4FT7e33cgF0/vZOikueZf5NAWYapCVhrgXqpT2ug='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2005,6 +2005,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  catch(er){SA_BORRA=null;saBorraPinta();toast('No se ha podido borrar: '+((er&&er.message)||er));}}},true);
 /* «Pedir presupuesto»: también cuenta como relleno el «Cuestionario de captación» normal (x.cap), que es el que sale a Carmen fuera de las ofertas 3.700 € */
 {const _prCap=ppRelleno;ppRelleno=function(x){if(_prCap.apply(this,arguments))return true;try{const c=x&&x.cap;return !!c&&typeof c==='object'&&Object.keys(c).some(k=>{if(k==='calza')return false;const s=String(c[k]==null?'':c[k]).trim();return s&&s!=='No indicado'&&s!=='No lo sabe';});}catch(e){return false;}};}
+/* Trazabilidad: Carmen (captcom) no hace visitas, solo contacta por teléfono. Sale como «Captación» y «Contacto», no como comercial de visitas */
+function trCC(k){return !!k&&!!PEOPLE[k]&&PEOPLE[k].role==='captcom';}
+{const _chCC=chain;chain=function(x){const L=_chCC.apply(this,arguments);try{if(!x||!Array.isArray(L)||!trCC(x.comercial)||findLog(x,/Ficha de visita enviada/))return L;
+ const i=L.findIndex(s=>s&&s.rol==='comercial'&&s.who===x.comercial&&/^Visita pendiente|^Hizo la visita/.test(s.what||''));if(i<0)return L;
+ const pp=x.pidePres;L[i]={rol:'comercial',who:x.comercial,cc:1,what:pp?'Contactó por teléfono y pidió presupuesto':'Contacto por teléfono pendiente',w:pp?pp.w:undefined,done:!!pp};}catch(e){}return L;};}
+{const _ttCC=tabTraz;tabTraz=function(x){let h=_ttCC.apply(this,arguments);try{if(typeof h!=='string'||!x)return h;const ks=new Set([x.capt,x.comercial].filter(trCC));
+ ks.forEach(k=>{const n=esc(PEOPLE[k].name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp('(<span class="tag">)[^<]*(</span><b>'+n+'</b><span class="what">)([^<]*)','g'),(m,a,b,w)=>a+(/^(Trajo el lead|Agendó la visita|Lead importado)/.test(w)?'Captación':'Contacto')+b+w);});}catch(e){}return h;};}
+/* Bandeja (oficina): lo de «Me toca» sale resaltado (sin abrir) y ya no se repite en «Abiertos» */
+function bjOf(){try{return view==='exp'&&role()==='oficina';}catch(e){return false;}}
+{const _lfBj=listFor;listFor=function(){let L=_lfBj.apply(this,arguments);try{if(bjOf()&&filt==='open')L=L.filter(x=>!needsMe(x));}catch(e){}return L;};}
+{const _rgBj=renderGrid;renderGrid=function(){const r=_rgBj.apply(this,arguments);try{if(bjOf()){const T=new Map(E.filter(visible).map(x=>[x.id,x]));let n=0;T.forEach(x=>{if(isOpen(x)&&!needsMe(x))n++;});
+ const b=document.querySelector('section.list-col .tabs [data-filt="open"]');if(b)b.textContent='Abiertos ('+n+')';
+ document.querySelectorAll('section.list-col .item[data-id]').forEach(el=>{const x=T.get(+el.dataset.id);if(x&&needsMe(x)){el.style.boxShadow='inset 0 0 0 2px #e6a100';el.style.background='rgba(230,161,0,.12)';el.title='Me toca · sin abrir';}});}}catch(e){}return r;};}
 </script>
 
 </body>
