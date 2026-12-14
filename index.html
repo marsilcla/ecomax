@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-/cH4FT7e33cgF0/vZOikueZf5NAWYapCVhrgXqpT2ug='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-dh1WViEWEOKvargN1/gBeU+2a0fJyQ6grlhfQR8dk/A='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2018,6 +2018,29 @@ function bjOf(){try{return view==='exp'&&role()==='oficina';}catch(e){return fal
 {const _rgBj=renderGrid;renderGrid=function(){const r=_rgBj.apply(this,arguments);try{if(bjOf()){const T=new Map(E.filter(visible).map(x=>[x.id,x]));let n=0;T.forEach(x=>{if(isOpen(x)&&!needsMe(x))n++;});
  const b=document.querySelector('section.list-col .tabs [data-filt="open"]');if(b)b.textContent='Abiertos ('+n+')';
  document.querySelectorAll('section.list-col .item[data-id]').forEach(el=>{const x=T.get(+el.dataset.id);if(x&&needsMe(x)){el.style.boxShadow='inset 0 0 0 2px #e6a100';el.style.background='rgba(230,161,0,.12)';el.title='Me toca · sin abrir';}});}}catch(e){}return r;};}
+/* Bandeja como la de Marga para todas las personas (Me toca resaltado y fuera de Abiertos): exp, leads e instalaciones */
+bjOf=function(){try{return ['exp','leads','inst'].includes(view)&&filt!=='pp';}catch(e){return false;}};
+/* Laia/Carmen: pestaña «Presupuesto pedido» en Leads para ver, cambiar y volver a mandar a oficina los leads de los que pidieron presupuesto */
+const PR_EDIT=['solicitud','preparacion','devuelta','aprobacion','aprobado','enviado'];
+function prMios(){try{return E.filter(x=>x&&x.pidePres&&!x.impBorrado&&visible(x)&&(saEs()||x.pidePres.who===me||x.capt===me)).sort((a,b)=>b.id-a.id);}catch(e){return [];}}
+function prPuede(x){return !!x&&!!x.pidePres&&ppSoyCapt()&&PR_EDIT.includes(x.stage);}
+{const _lfPr=listFor;listFor=function(){if(view==='leads'&&filt==='pp'&&ppSoyCapt())return prMios();return _lfPr.apply(this,arguments);};}
+{const _rgPr=renderGrid;renderGrid=function(){const r=_rgPr.apply(this,arguments);try{if(view==='leads'){let n=0;E.forEach(x=>{if(x&&['lead','visita','descartado'].includes(x.stage)&&visible(x)&&isOpen(x)&&!needsMe(x))n++;});const ob=document.querySelector('section.list-col .tabs [data-filt="open"]');if(ob)ob.textContent='Abiertos ('+n+')';}}catch(e){}try{if(view==='leads'&&ppSoyCapt()){const t=document.querySelector('section.list-col .tabs');if(t&&!t.querySelector('[data-filt="pp"]')){const n=prMios().length;t.insertAdjacentHTML('beforeend','<button type="button" data-filt="pp" aria-pressed="'+(filt==='pp')+'">📄 Presupuesto pedido ('+n+')</button>');}}}catch(e){}return r;};}
+{const _trPr=tabRes;tabRes=function(x){if(x&&prPuede(x)){const st=x.stage;x.stage='visita';try{return _trPr.apply(this,arguments);}finally{x.stage=st;}}return _trPr.apply(this,arguments);};}
+{const _abPr=actionBox0;actionBox0=function(x){const h=_abPr.apply(this,arguments);try{if(prPuede(x)){const p=x.pidePres,re=p.re?' · reenviado '+p.re+' '+(p.re===1?'vez':'veces'):'';
+ return '<div class="action" id="prBox"><h3>📄 Presupuesto pedido</h3><p class="hint" style="margin:0">Pedido el '+esc(p.w||'')+re+'. Si el cliente te llama para añadir o cambiar algo, cámbialo en «Resumen» (cuestionario y datos), escribe aquí qué ha cambiado y vuelve a mandárselo a '+esc(first(DEF('oficina'))||'oficina')+'.</p>'+
+ '<label class="fl">Qué ha cambiado (para oficina)<textarea id="prNota" rows="2" placeholder="Ej.: ahora también quiere batería; cambia el teléfono"></textarea></label><div class="row"><button type="button" class="btn sun" data-pr="reenviar" data-eid="'+x.id+'">↩️ Volver a mandar a '+esc(first(DEF('oficina'))||'oficina')+'</button></div></div>'+h;}}catch(e){}return h;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pr="reenviar"]');if(!b)return;e.preventDefault();e.stopPropagation();const x=E.find(z=>z.id===+b.dataset.eid);if(!prPuede(x))return;
+ const nota=($id('prNota')?.value||'').trim();if(!nota){toast('Escribe qué ha cambiado para que oficina lo sepa.');$id('prNota')?.focus();return;}
+ x.pidePres=Object.assign({},x.pidePres,{re:(x.pidePres.re||0)+1,reW:now(),reWho:me,reNota:nota});(x.seg=x.seg||[]).push({w:now(),who:me,t:'Cambios para oficina',n:nota});
+ if(!['solicitud','preparacion','devuelta'].includes(x.stage))x.stage='preparacion';log(x,'Vuelve a pedir presupuesto con cambios del cliente',nota);save();
+ toast('Enviado otra vez a '+(first(DEF('oficina'))||'oficina')+'.');sel=x.id;mode='view';render(true);},true);
+/* Observaciones y notas largas: se cortan con «Leer más» */
+function lmPinta(){try{document.querySelectorAll('#detail .note, #detail .tl .c, #main .lm-txt').forEach(el=>{if(el.dataset.lm)return;el.dataset.lm='1';const t=(el.textContent||'').trim();if(t.length<260)return;
+ el.style.display='-webkit-box';el.style.webkitLineClamp='4';el.style.webkitBoxOrient='vertical';el.style.overflow='hidden';el.style.whiteSpace='pre-line';
+ const b=document.createElement('button');b.type='button';b.className='btn sm ghost';b.textContent='Leer más';b.style.margin='4px 0 0';b.style.display='block';
+ b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const ab=el.style.display!=='block';el.style.display=ab?'block':'-webkit-box';el.style.overflow=ab?'visible':'hidden';b.textContent=ab?'Leer menos':'Leer más';};el.insertAdjacentElement('afterend',b);});}catch(e){}}
+{let lmT=0;new MutationObserver(()=>{if(lmT)return;lmT=requestAnimationFrame(()=>{lmT=0;lmPinta();});}).observe(document.body,{childList:true,subtree:true});}
 </script>
 
 </body>
