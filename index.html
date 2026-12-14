@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-w8LTdoYtLmx+KeopGPstWTiIjREn6EPB21O6fjMjJ3c='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-lka5RMyxt8L6g1Sjr3oO82yLcWTnyQzA+LbT0OfH2h4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1882,6 +1882,103 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 if((i&&(i.value||'').trim())||(x.pres&&(x.pres.taclia||x.pres.genNo)))return;e.preventDefault();e.stopImmediatePropagation();PN_BUSY=true;const t0=b.textContent;b.disabled=true;b.textContent='Asignando nº…';
 pnNuevo().then(n=>{if(i){i.value=n;i.dispatchEvent(new Event('input',{bubbles:true}));}else{x.pres=Object.assign(x.pres||{},{taclia:n});}b.disabled=false;b.textContent=t0;PN_BUSY=false;setTimeout(()=>b.click(),0);})
 .catch(er=>{b.disabled=false;b.textContent=t0;PN_BUSY=false;toast('No se ha podido sacar el nº automático ('+esc(er&&er.message||String(er))+'). Escríbelo a mano.');});},true);
+
+/* ---- Reclutamiento (Carmen, captcom): candidatos a comercial o colaborador con su currículum. Tabla eq_reclut (data jsonb). También lo ve el superadministrador ---- */
+Object.assign(VIEWT,{'reclut':'Reclutamiento'});
+const RC_EST=['Nuevo','Contactado','Entrevista','Incorporado','Descartado'];
+const RC_TIPO=['Comercial','Colaborador','Otro'];
+const RC_ORIG=['Currículum recibido','Recomendación','InfoJobs','LinkedIn','Redes sociales','Web','Otro'];
+const RC={rows:[],cargado:false,cargando:false,err:'',q:'',est:'activos',ed:null,files:null,busy:false};
+function rcPuede(){try{return !!me&&!!PEOPLE[me]&&(PEOPLE[me].role==='captcom'||saEs());}catch(e){return false;}}
+function rcCss(){if($id('rcCss'))return;const st=document.createElement('style');st.id='rcCss';st.textContent=
+'.rc-f{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.rc-f button{border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer}'+
+'.rc-f button[aria-pressed=true]{background:var(--brand,#1f7a3a);border-color:var(--brand,#1f7a3a);color:#fff}.rc-list{display:flex;flex-direction:column;gap:8px}'+
+'.rc-row{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;cursor:pointer;background:transparent;color:inherit;font:inherit;text-align:left;width:100%}'+
+'.rc-row:hover{border-color:var(--brand,#1f7a3a)}.rc-row b{font-size:15px}.rc-row small{display:block;opacity:.75;margin-top:2px}.rc-est{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eef4ff;color:#1d2939;white-space:nowrap}'+
+'.rc-est.Nuevo{background:#fff4d6;color:#7a4b00}.rc-est.Entrevista{background:#e9e4ff;color:#3b2a8a}.rc-est.Incorporado{background:#dff5e6;color:#0b5a2a}.rc-est.Descartado{background:#eee;color:#666}'+
+'.rc-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.rc-top input{flex:1;min-width:180px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}'+
+'.rc-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.rc-form .wide{grid-column:1/-1}.rc-form textarea{width:100%;min-height:90px;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}'+
+'.rc-cv{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rc-cv .fchip{display:inline-flex;gap:6px;align-items:center}.rc-cv .rc-del{border:0;background:transparent;color:#b42318;cursor:pointer;font-size:16px;padding:2px 6px}'+
+'.rc-hist{margin:10px 0 0;padding-left:18px;font-size:13px;opacity:.85}';
+document.head.appendChild(st);}
+function rcNuevos(){return RC.rows.filter(r=>(r.data.estado||'Nuevo')==='Nuevo').length;}
+async function rcCarga(force){if(RC.cargando||(RC.cargado&&!force))return;RC.cargando=true;RC.err='';
+ try{const {data,error}=await SB.from('eq_reclut').select('id,data,updated_at').order('id',{ascending:false}).limit(2000);if(error)throw error;RC.rows=(data||[]).map(r=>({id:r.id,data:r.data||{},u:r.updated_at}));RC.cargado=true;}
+ catch(e){RC.err=(e&&e.message)||String(e);}
+ RC.cargando=false;if(view==='reclut')renderReclut();else try{if(me&&!view)render();}catch(_){}}
+{const _miRc=menuItems;menuItems=function(){const r=_miRc.apply(this,arguments);try{if(rcPuede()&&!r.some(x=>x[0]==='reclut')){if(!RC.cargado)setTimeout(()=>rcCarga(),0);r.push(['reclut','Reclutamiento','Currículums de posibles comerciales y colaboradores',rcNuevos()]);}}catch(e){}return r;};}
+{const _rRc=render;render=function(a){if(me&&view==='reclut'){if(!rcPuede()){view=null;return _rRc.apply(this,arguments);}renderTop();return renderReclut();}return _rRc.apply(this,arguments);};}
+function rcOpts(L,v){return L.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('');}
+function rcFiltra(){const q=RC.q.trim().toLowerCase();return RC.rows.filter(r=>{const d=r.data,e=d.estado||'Nuevo';
+ if(RC.est==='activos'&&['Incorporado','Descartado'].includes(e))return false;if(RC.est!=='activos'&&RC.est!=='todos'&&e!==RC.est)return false;
+ if(q&&![d.nombre,d.tel,d.email,d.pueblo,d.zona,d.notas,d.tipo,d.origen].some(v=>String(v||'').toLowerCase().includes(q)))return false;return true;});}
+function rcFila(r){const d=r.data,e=d.estado||'Nuevo',cv=(d.files||[]).length;
+ return '<button type="button" class="rc-row" data-rcab="'+r.id+'"><span style="flex:1;min-width:200px"><b>'+esc(d.nombre||'Sin nombre')+'</b><small>'+esc([d.tipo,d.zona||d.pueblo,d.tel,d.email].filter(Boolean).join(' · '))+'</small>'+
+ '<small>'+esc([d.origen,d.alta&&d.alta.w?'alta '+d.alta.w:'',cv?'📎 '+cv+(cv>1?' archivos':' archivo'):'Sin currículum'].filter(Boolean).join(' · '))+'</small></span><span class="rc-est '+esc(e)+'">'+esc(e)+'</span></button>';}
+function renderReclut(){rcCss();const m=$id('main');if(!m)return;
+ if(RC.ed!=null)return rcForm();
+ if(!RC.cargado&&!RC.err){m.innerHTML='<section class="panel page"><p class="hint">Cargando candidatos…</p></section>';rcCarga();return;}
+ const cuenta=k=>k==='todos'?RC.rows.length:k==='activos'?RC.rows.filter(r=>!['Incorporado','Descartado'].includes(r.data.estado||'Nuevo')).length:RC.rows.filter(r=>(r.data.estado||'Nuevo')===k).length;
+ const fb=(k,t)=>'<button type="button" data-rcest="'+k+'" aria-pressed="'+(RC.est===k)+'">'+t+' ('+cuenta(k)+')</button>';
+ const L=rcFiltra();
+ m.innerHTML='<section class="panel page"><div class="page-h"><div><h2>Reclutamiento</h2><p>Currículums e información de posibles comerciales y colaboradores. Da de alta a cada candidato, adjunta su currículum (PDF o foto) y apunta en qué punto está.</p></div></div>'+
+ (RC.err?'<div class="lc-al on" style="margin:0 0 10px">No se han podido cargar los candidatos ('+esc(RC.err)+'). <button type="button" class="btn sm" data-rcrec="1">Reintentar</button></div>':'')+
+ '<div class="rc-top"><button type="button" class="btn primary" data-rcab="new">+ Nuevo candidato</button><input type="search" id="rcQ" placeholder="Buscar por nombre, teléfono, zona…" value="'+esc(RC.q)+'"></div>'+
+ '<div class="rc-f" role="group" aria-label="Estado">'+fb('activos','En curso')+RC_EST.map(e=>fb(e,e)).join('')+fb('todos','Todos')+'</div>'+
+ (L.length?'<div class="rc-list">'+L.map(rcFila).join('')+'</div>':'<div class="empty">'+(RC.rows.length?'No hay candidatos con este filtro.':'Todavía no hay candidatos. Pulsa «+ Nuevo candidato» cuando te llegue un currículum.')+'</div>')+'</section>';}
+function rcForm(){const m=$id('main');const r=RC.ed==='new'?null:RC.rows.find(z=>z.id===RC.ed);if(RC.ed!=='new'&&!r){RC.ed=null;return renderReclut();}
+ const d=r?r.data:{estado:'Nuevo',tipo:'Comercial',origen:'Currículum recibido'};if(RC.files==null)RC.files=(d.files||[]).slice();
+ const F=(id,t,v,ty)=>'<label class="fl">'+t+'<input type="'+(ty||'text')+'" id="'+id+'" value="'+esc(v||'')+'"></label>';
+ const cv=RC.files.map(f=>'<span class="rc-cvi"><button type="button" class="fchip" data-rcver="'+esc(f.fid)+'"><span>'+(f.t&&f.t.startsWith('image/')?'IMG':(f.t==='application/pdf'?'PDF':'DOC'))+'</span>'+esc(f.n)+'</button><button type="button" class="rc-del" title="Quitar" data-rcdel="'+esc(f.fid)+'">✕</button></span>').join('');
+ const h=(d.hist||[]).slice().reverse().map(z=>'<li>'+esc(z.w)+' · '+esc(first(z.who))+' · '+esc(z.a)+'</li>').join('');
+ m.innerHTML='<section class="panel page"><button type="button" class="btn sm" data-rcvol="1">← Volver a la lista</button><h3 style="margin:12px 0 2px">'+(r?esc(d.nombre||'Candidato'):'Nuevo candidato')+'</h3>'+(d.alta?'<p class="hint" style="margin:0 0 10px">Alta: '+esc(d.alta.w)+' · '+esc(first(d.alta.who))+'</p>':'<p class="hint" style="margin:0 0 10px">Rellena sus datos y adjunta el currículum.</p>')+
+ '<form class="f" id="rcFm" novalidate><div class="rc-form">'+F('rcNom','Nombre y apellidos *',d.nombre)+F('rcTel','Teléfono',d.tel,'tel')+F('rcMail','Email',d.email,'email')+F('rcPob','Población',d.pueblo)+F('rcZona','Zona en la que trabajaría',d.zona)+
+ '<label class="fl">Busca ser<select id="rcTipo">'+rcOpts(RC_TIPO,d.tipo)+'</select></label><label class="fl">Cómo nos ha llegado<select id="rcOrig">'+rcOpts(RC_ORIG,d.origen)+'</select></label><label class="fl">Estado<select id="rcEst">'+rcOpts(RC_EST,d.estado||'Nuevo')+'</select></label>'+
+ F('rcExp','Experiencia (sector, años…)',d.exp)+'<label class="fl wide">Notas (entrevista, disponibilidad, condiciones…)<textarea id="rcNotas">'+esc(d.notas||'')+'</textarea></label>'+
+ '<div class="wide"><b>Currículum y documentos</b><div class="rc-cv" id="rcCv" style="margin-top:6px">'+(cv||'<span class="hint">Sin archivos todavía.</span>')+'</div>'+
+ '<label class="btn sm" style="margin-top:8px;display:inline-flex;cursor:pointer">📎 Adjuntar currículum (PDF o foto)<input type="file" id="rcFile" accept="application/pdf,image/*,.doc,.docx" multiple hidden></label> <span class="hint" id="rcUp"></span></div></div>'+
+ '<span class="err hide" id="rcErr"></span><div class="row" style="margin-top:12px"><button type="submit" class="btn primary"'+(RC.busy?' disabled':'')+'>Guardar</button>'+(r?'<button type="button" class="btn ghost" data-rcborr="'+r.id+'">Eliminar candidato</button>':'')+'</div></form>'+
+ (h?'<details style="margin-top:12px"><summary>Historial</summary><ol class="rc-hist">'+h+'</ol></details>':'')+'</section>';}
+function rcLee(){const v=i=>($id(i)?.value||'').trim();return {nombre:v('rcNom'),tel:v('rcTel'),email:v('rcMail'),pueblo:v('rcPob'),zona:v('rcZona'),tipo:v('rcTipo'),origen:v('rcOrig'),estado:v('rcEst')||'Nuevo',exp:v('rcExp'),notas:$id('rcNotas')?.value||''};}
+async function rcGuarda(){if(RC.busy)return;const n=rcLee(),er=$id('rcErr');if(!n.nombre){er.textContent='Falta el nombre del candidato.';er.classList.remove('hide');return;}er.classList.add('hide');
+ const r=RC.ed==='new'?null:RC.rows.find(z=>z.id===RC.ed),old=r?r.data:{};const d=Object.assign({},old,n,{files:RC.files||[]});const H=(old.hist||[]).slice();
+ if(!r){d.alta={w:now(),who:me};H.push({w:now(),who:me,a:'Alta del candidato ('+n.estado+')'});}
+ else{if((old.estado||'Nuevo')!==n.estado)H.push({w:now(),who:me,a:'Estado: '+n.estado});const ch=['nombre','tel','email','pueblo','zona','tipo','origen','exp','notas'].filter(k=>String(old[k]||'')!==String(n[k]||''));if(ch.length)H.push({w:now(),who:me,a:'Datos actualizados'});
+  const fa=(old.files||[]).map(f=>f.fid).join(),fn=d.files.map(f=>f.fid).join();if(fa!==fn)H.push({w:now(),who:me,a:'Archivos: '+d.files.length});}
+ d.hist=H.slice(-60);RC.busy=true;
+ try{const q=r?SB.from('eq_reclut').update({data:d}).eq('id',r.id):SB.from('eq_reclut').insert({empresa_id:EMP,data:d});const {data:row,error}=await q.select('id,data,updated_at').single();if(error)throw error;
+  const o={id:row.id,data:row.data||d,u:row.updated_at};if(r)Object.assign(r,o);else RC.rows.unshift(o);RC.ed=null;RC.files=null;toast(r?'Candidato guardado.':'Candidato dado de alta.');}
+ catch(e){er.textContent='No se ha podido guardar ('+((e&&e.message)||e)+').';er.classList.remove('hide');}
+ RC.busy=false;if(RC.ed==null)renderReclut();}
+document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='rcFm')return;e.preventDefault();e.stopImmediatePropagation();rcGuarda();},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='rcQ'&&view==='reclut'){RC.q=e.target.value;const p=e.target.selectionStart;renderReclut();const i=$id('rcQ');if(i){i.focus();try{i.setSelectionRange(p,p);}catch(_){}}}});
+document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='rcFile'||view!=='reclut')return;const fs=[...(e.target.files||[])];if(!fs.length)return;const st=$id('rcUp');const keep=rcLee();
+ if(st)st.textContent='Subiendo '+fs.length+'…';let ok=0;for(const f of fs){try{const a=await ingest(f);a.cat='CV';(RC.files=RC.files||[]).push(a);ok++;}catch(er){toast('No se ha podido subir '+f.name+' ('+((er&&er.message)||er)+').');}}
+ rcForm();const m={rcNom:'nombre',rcTel:'tel',rcMail:'email',rcPob:'pueblo',rcZona:'zona',rcTipo:'tipo',rcOrig:'origen',rcEst:'estado',rcExp:'exp',rcNotas:'notas'};Object.keys(m).forEach(k=>{const el=$id(k);if(el)el.value=keep[m[k]]||el.value;});
+ const s2=$id('rcUp');if(s2)s2.textContent=ok?'✅ Adjuntado. Pulsa «Guardar» para guardarlo en la ficha.':'';});
+document.addEventListener('click',e=>{if(view!=='reclut')return;const t=e.target&&e.target.closest&&e.target.closest('[data-rcab],[data-rcest],[data-rcvol],[data-rcver],[data-rcdel],[data-rcborr],[data-rcrec]');
+ if(!t){const g=e.target.closest&&e.target.closest('#modalSlot [data-act="guardarArchivo"]');if(g&&RC.files){e.preventDefault();e.stopImmediatePropagation();const f=RC.files.find(z=>z.fid===g.dataset.fid);FS.get(g.dataset.fid).then(b=>b&&saveFile(f?f.n:'curriculum',b));}return;}
+ e.preventDefault();e.stopPropagation();const D=t.dataset;
+ if(D.rcab!=null){RC.ed=D.rcab==='new'?'new':+D.rcab;RC.files=null;renderReclut();window.scrollTo({top:0});return;}
+ if(D.rcest!=null){RC.est=D.rcest;renderReclut();return;}
+ if(D.rcrec!=null){rcCarga(true);return;}
+ if(D.rcvol!=null){RC.ed=null;RC.files=null;renderReclut();return;}
+ if(D.rcver!=null){try{verArchivo({files:RC.files||[]},D.rcver);}catch(_){}return;}
+ if(D.rcdel!=null){if(!confirm('¿Quitar este archivo de la ficha?'))return;const keep=rcLee();RC.files=(RC.files||[]).filter(f=>f.fid!==D.rcdel);rcForm();const m={rcNom:'nombre',rcTel:'tel',rcMail:'email',rcPob:'pueblo',rcZona:'zona',rcTipo:'tipo',rcOrig:'origen',rcEst:'estado',rcExp:'exp',rcNotas:'notas'};Object.keys(m).forEach(k=>{const el=$id(k);if(el)el.value=keep[m[k]];});return;}
+ if(D.rcborr!=null){const id=+D.rcborr;if(!confirm('¿Eliminar este candidato y su ficha? No se puede deshacer.'))return;SB.from('eq_reclut').delete().eq('id',id).then(({error})=>{if(error){toast('No se ha podido eliminar ('+error.message+').');return;}RC.rows=RC.rows.filter(z=>z.id!==id);RC.ed=null;RC.files=null;toast('Candidato eliminado.');renderReclut();});return;}
+},true);
+
+/* ---- Carmen no agenda visitas: en sus leads (modo captación) no salen comercial, día, hora ni «Agendar visita». Mantiene «Pedir presupuesto» ---- */
+function ccNoAgenda(){try{return !!me&&!!PEOPLE[me]&&PEOPLE[me].role==='captcom'&&role()==='captacion';}catch(e){return false;}}
+{const _abCc=actionBox0;actionBox0=function(x){let h=_abCc.apply(this,arguments);try{if(ccNoAgenda()&&x&&x.stage==='lead'&&typeof h==='string'&&h.includes('data-act="agendar"')){
+ h=h.replace('<h3>Contactar y agendar visita</h3>','<h3>Contactar</h3>')
+  .replace(/<div class="row"><label class="fl">Comercial<select id="agCom">[\s\S]*?<\/div>\s*/,'')
+  .replace(/<span class="err hide" id="errAg">[^<]*<\/span>\s*/,'')
+  .replace(/<label class="fl">Dirección de la visita<input[^>]*><\/label>\s*/,'')
+  .replace('<button class="btn primary" data-act="agendar">Agendar visita</button>','');}}catch(e){}return h;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="agendar"]');if(b&&ccNoAgenda()){e.preventDefault();e.stopImmediatePropagation();toast('Tú no agendas visitas: usa «📄 Pedir presupuesto».');}},true);
+{const _miCc=menuItems;menuItems=function(){let L=_miCc.apply(this,arguments);try{if(ccNoAgenda())L=L.filter(i=>i[0]!=='agenda');}catch(e){}return L;};}
+{const _rCc=render;render=function(){try{if(me&&view==='agenda'&&ccNoAgenda())view=null;}catch(e){}return _rCc.apply(this,arguments);};}
 </script>
 
 </body>
