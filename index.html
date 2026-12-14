@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-4QF9rrRU/t1n9kxMX2ns6CUb30zlpLbfLpXFkL632ZM='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-FKYjDWICVDRpzHCPhYV3hrdic81BYvLmp4mpPtWjNWM='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2003,6 +2003,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   _applying=true;try{try{quitaLocal('exp',id);}catch(_){const j=E.findIndex(x=>x.id===id);if(j>=0)E.splice(j,1);}SYNC.exp.delete(id);VERS.exp.delete(id);}finally{_applying=false;}
   SA_BORRA=null;sel=null;toast('Borrado. Queda una copia en la papelera del servidor.');render();window.scrollTo({top:0});}
  catch(er){SA_BORRA=null;saBorraPinta();toast('No se ha podido borrar: '+((er&&er.message)||er));}}},true);
+/* «Pedir presupuesto»: también cuenta como relleno el «Cuestionario de captación» normal (x.cap), que es el que sale a Carmen fuera de las ofertas 3.700 € */
+{const _prCap=ppRelleno;ppRelleno=function(x){if(_prCap.apply(this,arguments))return true;try{const c=x&&x.cap;return !!c&&typeof c==='object'&&Object.keys(c).some(k=>{if(k==='calza')return false;const s=String(c[k]==null?'':c[k]).trim();return s&&s!=='No indicado'&&s!=='No lo sabe';});}catch(e){return false;}};}
 </script>
 
 </body>
