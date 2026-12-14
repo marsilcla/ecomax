@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-42mb/hT6es53s43CYoLbV8sTvbdNOEqPDq8COFkz63k='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-YBKJt2s1fdX+pzICYT9Ydqc6zkZ81lbsZo5AGn2VW/w='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1844,6 +1844,25 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
 /* Aviso push a la gestora cuando un cliente acepta y paga el 70% */
 {const _caLg=calculaAlertas;calculaAlertas=function(a,b){const r=_caLg.apply(this,arguments);try{const n=b?JSON.parse(b):null;if(!n||!Array.isArray(r))return r;const o=a?JSON.parse(a):null;
  if(lgPend(n)&&!(o&&lgPagado(o))){const c=n.cliente||{};lgGestores().forEach(u=>{if(u===me)return;r.push({uid:u,titulo:'Nueva legalización: '+(c.nombre||('Cliente '+n.id)),texto:'Comercial '+first(n.comercial)+' · ha aceptado y pagado el 70%'+(c.pueblo?' · '+c.pueblo:''),tag:'leg-'+n.id,eid:n.id});});}}catch(e){}return r;};}
+
+/* ---- Superadministrador (nando, creador de la app): ve y modifica todo con «Ver la app como…»; «Importar Excel» solo lo usa él ---- */
+var SA_IDS=new Set(['4afd285b-e469-417e-95ac-7195be1cb620']);
+var SA_MODOS=[['oficina','Oficina'],['direccion','Dirección'],['captacion','Captación'],['comercial','Comercial'],['instalador','Instalador'],['comparativas','Comparativas']];
+function saEs(){return !!me&&SA_IDS.has(me)&&!!PEOPLE[me];}
+function saModo(){if(!saEs())return null;let v=null;try{v=localStorage.getItem('eqSaModo-'+me);}catch(e){}return SA_MODOS.some(m=>m[0]===v)?v:'oficina';}
+function saAplica(){try{if(!saEs())return;const r=['importar','leads'].includes(view)?'captacion':saModo();if(PEOPLE[me].role!==r)PEOPLE[me].role=r;}catch(e){}}
+{const _rdSa=render;render=function(){try{if(me&&view==='importar'&&!saEs())view=null;}catch(e){}saAplica();return _rdSa.apply(this,arguments);};}
+{const _rgSa=renderGrid;renderGrid=function(){saAplica();return _rgSa.apply(this,arguments);};}
+/* «Importar Excel» solo para el superadministrador, en cualquier modo */
+{const _miSa=menuItems;menuItems=function(){let L=_miSa.apply(this,arguments);try{L=L.filter(i=>i[0]!=='importar');if(saEs()){const it=['importar','Importar leads de Excel','Solo tú: listas de la empresa externa',0];const i=L.findIndex(z=>z[0]==='new:lead');L.splice(i>=0?i+1:0,0,it);}}catch(e){}return L;};}
+{const _lcSa=lcCapts;lcCapts=function(){const L=_lcSa.apply(this,arguments);return saEs()?L.filter(k=>k!==me):L;};}
+{const _ilSa=impLeer;impLeer=async function(){const r=await _ilSa.apply(this,arguments);try{if(saEs()&&IMP&&IMP.multi){const P=lcCapts();if(P.length&&!P.includes(IMP.para)){IMP.para=P[0];impRender();}}}catch(e){}return r;};}
+/* Ver todo: en modo captación, comercial o instalador ve lo de todas las personas, no solo lo suyo */
+{const _viSa=visible;visible=function(x){if(saEs()&&x){const r=PEOPLE[me].role;if(['captacion','comercial','instalador'].includes(r)){if(r==='instalador'&&!x.leg)return false;if(r==='comercial'&&!x.comercial)return false;PEOPLE[me].role='direccion';try{return _viSa.apply(this,arguments);}finally{PEOPLE[me].role=r;}}}return _viSa.apply(this,arguments);};}
+{const _nmSa=needsMe;needsMe=function(x){if(saEs()&&x){const r=PEOPLE[me].role,o=me,k=r==='comercial'?x.comercial:r==='instalador'?(x.leg&&x.leg.instalador):null;if(k&&k!==o&&PEOPLE[k]&&PEOPLE[k].role===r){me=k;try{return _nmSa.apply(this,arguments);}finally{me=o;}}}return _nmSa.apply(this,arguments);};}
+{const _rmSa=renderMenu;renderMenu=function(){const r=_rmSa.apply(this,arguments);try{saAplica();if(saEs()){const m=document.querySelector('main');if(m&&!m.querySelector('[data-samodo]')){const cur=saModo();
+ m.insertAdjacentHTML('afterbegin','<p class="hint" style="margin:0 0 6px"><b>Superadministrador</b> · ver y modificar la app como:</p><div class="ccmodo" role="group" aria-label="Ver la app como" style="grid-template-columns:repeat(3,1fr)">'+SA_MODOS.map(([k,t])=>'<button type="button" data-samodo="'+k+'" aria-pressed="'+(cur===k)+'">'+t+'</button>').join('')+'</div>');}}}catch(e){}return r;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-samodo]');if(!b||!saEs())return;e.preventDefault();e.stopPropagation();try{localStorage.setItem('eqSaModo-'+me,b.dataset.samodo);}catch(_){}view=null;sel=null;saAplica();render();window.scrollTo({top:0});},true);
 </script>
 
 </body>
