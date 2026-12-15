@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-ppy2E9V+9TYVYAS8yof1U+YlVxEz5xpjGQwiAXPQUWw='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-F09kFFl1T62tFDMbT/Kk5BBTuLcLE41qlux4oxANaQo='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2183,6 +2183,20 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='ecCp'&&String(
 /* Laia y Carmen también editan los datos del cliente en sus leads (antes de pedir presupuesto o agendar: stage lead) */
 {const _ecP=ecPuede;ecPuede=function(x){if(_ecP())return true;try{x=x||(sel!=null?E.find(z=>z.id===sel):null);return !!x&&ppSoyCapt()&&x.stage==='lead';}catch(e){return false;}};}
 {const _trEc2=tabRes;tabRes=function(x){const o=ecPuede;if(x&&!o()&&o(x)){ecPuede=()=>true;try{return _trEc2.apply(this,arguments);}finally{ecPuede=o;}}return _trEc2.apply(this,arguments);};}
+/* Confirmación de la cita: casilla junto a cada visita en «Día del comercial» (captación llama el día antes) */
+function vcOk(x){const v=x&&x.visita,c=v&&v.conf;return !!(c&&c.f===(v.fecha||'')&&c.h===(v.hora||''));}
+function vcTxt(c){let t='';try{const d=new Date(c.t);t=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}catch(e){}const n=(PEOPLE[c.who]&&PEOPLE[c.who].name)||'';return (n?n+' · ':'')+t;}
+function vcCss(){if($id('vcCss'))return;const s=document.createElement('style');s.id='vcCss';s.textContent='.vc-box{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;user-select:none;border:1px solid var(--line,#dde3ea);border-radius:999px;padding:3px 10px 3px 6px}.vc-box.on{background:#e6f6ec;color:#137a43;border-color:#a8dcbc;font-weight:600}.lc-dia-v{justify-content:flex-start!important}.lc-dia-v>[data-lcopen]{margin-left:auto}.vc-box input{width:20px;height:20px;accent-color:#1e9e5a;cursor:pointer;margin:0}.vc-box.ro{cursor:default}.vc-tag{display:inline-flex;align-items:center;gap:4px;background:#e6f6ec;color:#137a43;border:1px solid #a8dcbc;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}.lc-dia-v.conf{border-color:#a8dcbc;background:#f4fbf6}';document.head.appendChild(s);}
+{const _ldhVc=lcDiaHtml;lcDiaHtml=function(k,iso){let h=_ldhVc.apply(this,arguments);try{vcCss();const ro=lcCalSoyCom();
+ h=h.replace(/<div class="lc-dia-v([^"]*)"><span>([\s\S]*?)<\/span><button type="button" class="btn sm" data-lcopen="(\d+)">/g,(m,cl,sp,id)=>{const x=E.find(z=>z.id===+id);if(!x)return m;const ok=vcOk(x);
+  const txt=ok?'✔ Visto · '+esc(vcTxt(x.visita.conf)):'Confirmada';
+  const chk=ro?(ok?'<span class="vc-tag" title="Última confirmación">'+txt+'</span>':'<span class="hint" style="font-size:12px">Sin confirmar</span>'):'<label class="vc-box'+(ok?' on':'')+'" title="'+(ok?'Última confirmación. Desmárcala para quitarla.':'Marca cuando el cliente confirme la cita por teléfono')+'"><input type="checkbox" data-vcconf="'+id+'"'+(ok?' checked':'')+'>'+txt+'</label>';
+  return '<div class="lc-dia-v'+cl+(ok?' conf':'')+'"><span>'+sp+'</span>'+chk+'<button type="button" class="btn sm" data-lcopen="'+id+'">';});}catch(e){}return h;};}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.vcconf)return;if(lcCalSoyCom()){t.checked=!t.checked;return;}
+ const x=E.find(z=>z.id===+t.dataset.vcconf);if(!x||!x.visita){toast('No se ha encontrado la cita.');return;}const v=x.visita;
+ if(t.checked){v.conf={t:Date.now(),who:me,f:v.fecha||'',h:v.hora||''};log(x,'Cita confirmada con el cliente por teléfono',(v.fecha||'')+' '+(v.hora||''));toast('✔ Cita confirmada.');}
+ else{delete v.conf;log(x,'Confirmación de la cita quitada');toast('Confirmación quitada.');}
+ save();const b=$id('lcDiaB');if(b)b.innerHTML=lcDiaHtml(b.dataset.k,b.dataset.f);});
 </script>
 
 </body>
