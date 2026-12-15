@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-LNlLJDcpxqzuZdjrtdB0Syze9BjRbQjldn0FLjbUBuU='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-Rnw2/ac8qed74vBQqLRBXWCsEAqlCJBSvXky5DmoYZg='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2159,6 +2159,27 @@ let CC_X=null;
 function ccManual(x){return !!x&&!x.imp&&!x.impPara&&x.stage==='lead'&&(x.capt===me||((x.log||[])[0]||{}).who===me);}
 {const _ccNA=ccNoAgenda;ccNoAgenda=function(){if(!_ccNA())return false;const x=CC_X||(view==='leads'&&sel!=null?E.find(z=>z.id===sel):null);return !(x&&ccManual(x));};}
 {const _abCcM=actionBox0;actionBox0=function(x){CC_X=x||null;try{return _abCcM.apply(this,arguments);}finally{CC_X=null;}};}
+/* Oficina (Marga) y dirección pueden editar los datos del cliente en el Resumen (si llegan más tarde o faltan) */
+let EC_ED=null;
+function ecPuede(){try{return ['oficina','direccion'].includes(role())||saEs();}catch(e){return false;}}
+function ecForm(x){const c=x.cliente||{},cp0=c.cp||(/^\d{4,5}$/.test(String(c.pueblo||'').trim())?lcCp(c.pueblo):''),pu0=/^\d{4,5}$/.test(String(c.pueblo||'').trim())?'':(c.pueblo||'');
+ const f=(id,l,v,t)=>'<label class="fl">'+l+'<input type="'+(t||'text')+'" id="'+id+'" value="'+esc(v||'')+'"'+(id==='ecCp'?' inputmode="numeric" maxlength="5"':'')+'></label>';
+ return '<div class="sec" id="ecBox"><h4>Editar datos del cliente</h4><div class="f" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">'+f('ecNom','Nombre',c.nombre)+f('ecTel','Teléfono',c.tel,'tel')+f('ecMail','Email',c.email,'email')+f('ecCalle','Dirección',c.calle)+f('ecCp','Código postal',cp0)+f('ecPue','Población',pu0)+f('ecCom','Comarca',c.comarca)+'</div>'+
+ ((/^\d{4,5}$/.test(String(c.pueblo||'').trim())&&!c.cp)?'<p class="hint" style="margin:6px 0 0">En «Población» había un código postal ('+esc(c.pueblo)+'): lo he pasado a «Código postal». Al escribir el código postal se rellenan solos la población y la comarca si están vacías.</p>':'<p class="hint" style="margin:6px 0 0">Al escribir el código postal se rellenan solos la población y la comarca si están vacías.</p>')+
+ '<span class="err hide" id="ecErr"></span><div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn primary" data-ec="guardar" data-eid="'+x.id+'">Guardar</button><button type="button" class="btn ghost" data-ec="no">Cancelar</button></div></div>';}
+{const _trEc=tabRes;tabRes=function(x){let h=_trEc.apply(this,arguments);try{if(x&&typeof h==='string'&&ecPuede()){const a='<div class="sec"><h4>Cliente</h4>',i=h.indexOf(a);if(i>=0){const j=h.indexOf('</dl></div>',i);if(j>0){const k=j+11;
+ const ins=EC_ED===x.id?ecForm(x):'<div class="row" style="margin:-4px 0 10px"><button type="button" class="btn sm" data-ec="abrir">✏️ Editar datos del cliente</button></div>';h=EC_ED===x.id?h.slice(0,i)+ins+h.slice(k):h.slice(0,k)+ins+h.slice(k);}}}}catch(e){}return h;};}
+function ecRepinta(){try{renderDetail();}catch(e){render(true);}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ec]');if(!b||!ecPuede())return;e.preventDefault();e.stopPropagation();const a=b.dataset.ec,x=E.find(z=>z.id===sel);if(!x)return;
+ if(a==='abrir'){EC_ED=x.id;ecRepinta();setTimeout(()=>{const p=$id('ecCp');if(p&&p.value&&!$id('ecPue').value)ecCpRellena(true);$id('ecBox')?.scrollIntoView({block:'start',behavior:'smooth'});},50);return;}
+ if(a==='no'){EC_ED=null;ecRepinta();return;}
+ if(a==='guardar'){const v=id=>($id(id)?.value||'').trim(),n={nombre:v('ecNom'),tel:v('ecTel'),email:v('ecMail'),calle:v('ecCalle'),cp:v('ecCp')?lcCp(v('ecCp')):'',pueblo:v('ecPue'),comarca:v('ecCom')};
+  const er=$id('ecErr');if(!n.nombre||!n.tel){er.textContent='El nombre y el teléfono no pueden quedar vacíos.';er.classList.remove('hide');return;}
+  const c=x.cliente=x.cliente||{},cam=[];const L={nombre:'nombre',tel:'teléfono',email:'email',calle:'dirección',cp:'código postal',pueblo:'población',comarca:'comarca'};
+  Object.keys(n).forEach(k=>{if(String(c[k]||'')!==n[k]){cam.push(L[k]+': '+(c[k]||'—')+' → '+(n[k]||'—'));c[k]=n[k];}});
+  EC_ED=null;if(cam.length){log(x,'Datos del cliente editados',cam.join(' · '));save();toast('Datos del cliente guardados.');}else toast('No había cambios.');ecRepinta();}},true);
+function ecCpRellena(soloVacios){const cp=lcCp($id('ecCp')?.value);if(cp.length!==5)return;lcCpCarga().then(()=>{const r=lcCpBusca(cp);if(!r.length)return;const p=$id('ecPue'),c=$id('ecCom');if(p&&(!soloVacios||!p.value))p.value=r[0].town;if(c&&(!soloVacios||!c.value)&&r[0].county)c.value=r[0].county;}).catch(()=>{});}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='ecCp'&&String(e.target.value).replace(/\D/g,'').length===5)ecCpRellena(true);});
 </script>
 
 </body>
