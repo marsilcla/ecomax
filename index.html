@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-5pRKywOjtR9lYsHJ7cOiOoW3d8jMEWS3e26Y3e59dWQ='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-0xi+W0pGBN/UlMlG+h0H+9/AWG1IaDAnBY5fLIml3V0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2107,6 +2107,23 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  partes.forEach((p,i)=>{const d=document.createElement('div');if(i)d.style.cssText='margin-top:6px;padding-top:6px;border-top:1px solid rgba(127,127,127,.25)';const m=p.match(/^(.{2,30}?\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*\|)\s*(.*)$/s);if(m){const b=document.createElement('b');b.textContent=m[1]+' ';d.appendChild(b);d.appendChild(document.createTextNode(m[2]));}else d.textContent=p;dd.appendChild(d);});
  if(t.length>220){dd.style.maxHeight='6.6em';dd.style.overflow='hidden';const b=document.createElement('button');b.type='button';b.className='btn sm ghost';b.textContent='Leer más';b.style.cssText='margin:6px 0 0;display:block';
   b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const ab=dd.style.maxHeight!=='none';dd.style.maxHeight=ab?'none':'6.6em';b.textContent=ab?'Leer menos':'Leer más';};dd.insertAdjacentElement('afterend',b);}});}catch(e){}};}
+/* ---- Agenda del instalador: calendario Día / Semana / Mes con ‹ Hoy › (como captación y comerciales), solo sus instalaciones ---- */
+function lcInsSoy(){try{return role()==='instalador';}catch(e){return false;}}
+function lcInsMapa(){const M={};E.forEach(x=>{try{if(!x||x.impBorrado||x.stage!=='tramitacion'||!x.leg||!x.leg.fechaInst)return;if(!esInst(x))return;const f=String(x.leg.fechaInst).slice(0,10);(M[f]=M[f]||[]).push(x);}catch(e){}});return M;}
+function lcInsHtml(){lcCalCss();try{lcCvCss();}catch(e){}const D=lcCalDias(),hoy=lcCalIso(new Date()),M=lcInsMapa(),dia=LC_CV.modo==='dia';let tot=0;
+ const celda=d=>{const iso=lcCalIso(d),L=M[iso]||[];tot+=L.length;
+  const cls='lc-cal-d'+(L.length?' ocup':' libre')+(iso===hoy?' hoy':'')+(iso<hoy?' pasado':'')+(iso===IDAY&&L.length?' elegido':'');
+  const vis=L.map(x=>{const c=x.cliente||{},ok=x.leg.inst==='Instalada';return '<span class="lc-cal-v" title="'+esc((c.nombre||'')+' · '+lcCalPueblo(x)+(ok?' · Instalada':''))+'">'+(ok?'✅ ':'🔧 ')+(dia?esc(c.nombre||'')+' · ':'')+esc(lcCalPueblo(x)||c.nombre||'')+'</span>';}).join('');
+  return '<button type="button" class="'+cls+'" data-lcinsd="'+iso+'"><span class="lc-cal-n">'+esc(lcCalLab(d,dia))+(L.length?' · '+L.length+(dia?' instalaci'+(L.length===1?'ón':'ones'):''):'')+'</span>'+(vis||'<span class="lc-cal-x">Libre</span>')+'</button>';};
+ let cel='';if(LC_CV.modo==='mes'){const w0=D[0].getDay()-1;for(let i=0;i<w0;i++)cel+='<div class="lc-cal-vac"></div>';}cel+=D.map(celda).join('');
+ const cab=dia?'':'<div class="lc-cal-cab">'+['Lun','Mar','Mié','Jue','Vie'].map(t=>'<span>'+t+'</span>').join('')+'</div>';
+ return '<h4 class="h-sec">🗓️ Mi calendario de instalaciones</h4><p class="hint" style="margin:0 0 8px">Verde = libre · naranja = con instalaciones (✅ ya instalada). Pulsa un día para ver abajo sus instalaciones.</p>'+
+ '<div class="lc-cal"><div class="lc-cal-h"><b>'+esc((PEOPLE[me]&&PEOPLE[me].name)||'')+'</b><span>'+tot+' instalaci'+(tot===1?'ón':'ones')+' (lunes a viernes)</span></div>'+lcCvNav()+cab+'<div class="lc-cal-g'+(dia?' lc-cal-g1':'')+(LC_CV.modo==='mes'?' lc-cal-gm':'')+'">'+cel+'</div></div>';}
+function lcInsPinta(){const b=$id('lcCalI');if(b)b.innerHTML=lcInsHtml();}
+{const _lap3=lcCalAgendaPinta;lcCalAgendaPinta=function(){if(lcInsSoy()){lcInsPinta();return;}return _lap3.apply(this,arguments);};}
+{const _rag3=renderAgenda;renderAgenda=function(){const r=_rag3.apply(this,arguments);try{if(lcInsSoy()&&view==='agenda'){const m=$id('main'),pg=m&&m.querySelector('.page');if(pg&&!$id('lcCalI')){const h=pg.querySelector('.page-h');(h||pg).insertAdjacentHTML(h?'afterend':'afterbegin','<div id="lcCalI" style="margin-bottom:16px"></div>');lcInsPinta();}}}catch(e){}return r;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lcinsd]');if(!b)return;e.preventDefault();const iso=b.dataset.lcinsd,L=lcInsMapa()[iso]||[];
+ if(!L.length){toast('Sin instalaciones ese día.');return;}IDAY=iso;renderAgenda();setTimeout(()=>{const a=document.querySelector('#main .agcols');if(a)try{a.scrollIntoView({block:'start',behavior:'smooth'});}catch(er){}},50);});
 </script>
 
 </body>
