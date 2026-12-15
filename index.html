@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-3JfOoDIpKFHD2pvWDwsUUVy2ladq5b+jSvJtw8YHaEU='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-LNlLJDcpxqzuZdjrtdB0Syze9BjRbQjldn0FLjbUBuU='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2154,6 +2154,11 @@ function saArriba(){try{const d=$id('detail'),o=$id('saBorra');if(d&&o&&d.firstE
 /* Avisos: solo el más reciente de cada cliente (si el proceso avanza, los anteriores no se acumulan) */
 {const _okUno=okNotices;okNotices=function(){const L=_okUno.apply(this,arguments);try{if(!Array.isArray(L))return L;const S=L.slice().sort((a,b)=>parseW(b.l.w)-parseW(a.l.w)||b.i-a.i),keep=new Set(),vistos=new Set();
  S.forEach(n=>{const k=n&&n.e&&n.e.id;if(k==null){keep.add(n);return;}if(vistos.has(k))return;vistos.add(k);keep.add(n);});return L.filter(n=>keep.has(n));}catch(e){return L;}};}
+/* Carmen puede agendar la visita en los leads que ha creado ella a mano (no en los que le entran de la hoja o de Excel) */
+let CC_X=null;
+function ccManual(x){return !!x&&!x.imp&&!x.impPara&&x.stage==='lead'&&(x.capt===me||((x.log||[])[0]||{}).who===me);}
+{const _ccNA=ccNoAgenda;ccNoAgenda=function(){if(!_ccNA())return false;const x=CC_X||(view==='leads'&&sel!=null?E.find(z=>z.id===sel):null);return !(x&&ccManual(x));};}
+{const _abCcM=actionBox0;actionBox0=function(x){CC_X=x||null;try{return _abCcM.apply(this,arguments);}finally{CC_X=null;}};}
 </script>
 
 </body>
