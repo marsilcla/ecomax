@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-EnadNqdnm87tQ3Sv8heBmWpitgpvODThpiESGZLng9s='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-llBW7ZLxj7y6mTxbTWbTYa4d8iSJomgrikSAuCOuUho='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2207,6 +2207,48 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.da
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hab){hab=true;return;}if(Date.now()-T0<8000||document.visibilityState==='hidden')recarga();else aviso();});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')busca();});window.addEventListener('focus',busca);
  setInterval(busca,300000);setTimeout(busca,1500);})();
+/* Llamar al cliente desde la app (móvil: teléfono; ordenador: WhatsApp o teléfono) y dejar constancia de la llamada (cuándo, duración, resultado) en la trazabilidad */
+let LL=null;try{LL=JSON.parse(localStorage.getItem('eqLlamada')||'null');}catch(e){LL=null;}
+const LL_RES=['Contestó','No contesta','Buzón de voz','Número erróneo','Ocupado'];
+function llMovil(){return /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);}
+function llTel(t){let d=String(t||'').replace(/[^\d+]/g,'');if(d.startsWith('00'))d='+'+d.slice(2);if(!d.startsWith('+')){if(d.length===9)d='+34'+d;else if(d.length>9&&d.startsWith('34'))d='+'+d;}return d;}
+function llDur(ms){const s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return (m?m+' min ':'')+(s%60)+' s';}
+function llFecha(t){const d=new Date(t),z=n=>('0'+n).slice(-2);return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes());}
+function llGuardaLS(){try{if(LL)localStorage.setItem('eqLlamada',JSON.stringify(LL));else localStorage.removeItem('eqLlamada');}catch(e){}}
+function llCss(){if($id('llCss'))return;const s=document.createElement('style');s.id='llCss';s.textContent='.ll-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}.ll-bar .btn{font-weight:700;text-decoration:none!important}.ll-tel{background:#1e9e5a!important;color:#fff!important;border-color:#1e9e5a!important}.ll-wa{background:#25d366!important;color:#073b1e!important;border-color:#25d366!important}#llW{position:fixed;right:16px;bottom:16px;z-index:99998;width:min(360px,calc(100vw - 24px));background:var(--card,#fff);color:inherit;border:1px solid var(--line,#dde3ea);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px}#llW h4{margin:0 0 6px;font-size:15px}#llW .ll-reloj{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0 8px}#llW .ll-res{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#llW .ll-res label{border:1px solid var(--line,#dde3ea);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}#llW .ll-res input{margin:0 5px 0 0}#llW .ll-dur{display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0}#llW .ll-dur input{width:64px}#llW textarea{width:100%;min-height:48px;box-sizing:border-box}.ll-tab{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}.ll-tab td,.ll-tab th{border-bottom:1px solid var(--line,#e5e9ef);padding:6px 4px;text-align:left;vertical-align:top}';document.head.appendChild(s);}
+function llBarHtml(x){const t=x&&x.cliente&&x.cliente.tel;if(!t)return '';const n=llTel(t),wa=n.replace(/\D/g,'');
+ if(llMovil())return '<div class="ll-bar" id="llBar"><a class="btn ll-tel" href="tel:'+esc(n)+'" data-llama="tel" data-eid="'+x.id+'">📞 Llamar al cliente</a><span class="hint">Se apunta en la trazabilidad con la duración</span></div>';
+ return '<div class="ll-bar" id="llBar"><a class="btn ll-wa" href="whatsapp://send?phone='+esc(wa)+'" data-llama="whatsapp" data-eid="'+x.id+'">💬 Llamar por WhatsApp</a><a class="btn ll-tel" href="tel:'+esc(n)+'" data-llama="tel" data-eid="'+x.id+'">📞 Llamar por teléfono</a><span class="hint">En WhatsApp se abre el chat: pulsa el icono 📞 de arriba para llamar.</span></div>';}
+function llPintaBar(){try{const d=$id('detail');if(!d||$id('llBar'))return;const x=sel!=null?E.find(z=>z.id===sel):null;if(!x)return;const h=llBarHtml(x);if(!h)return;llCss();const m=d.querySelector('.d-meta');if(m)m.insertAdjacentHTML('afterend',h);}catch(e){}}
+{const _rdLl=renderDetail;renderDetail=function(){const r=_rdLl.apply(this,arguments);llPintaBar();try{if(LL)llVentana();}catch(e){}return r;};}
+function llVentana(){if(!LL)return;llCss();const x=E.find(z=>z.id===LL.id);const nom=x&&x.cliente?x.cliente.nombre||'':'';let w=$id('llW');
+ if(!w){w=document.createElement('div');w.id='llW';document.body.appendChild(w);}
+ const via=LL.via==='whatsapp'?'WhatsApp':'teléfono';
+ if(!LL.fin){w.innerHTML='<h4>📞 Llamada en curso · '+esc(via)+'</h4><div class="hint">'+esc(nom)+'</div><div class="ll-reloj" id="llReloj">0 s</div><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-ll="fin">⏹ Terminar llamada</button><button type="button" class="btn ghost" data-ll="tirar">Descartar</button></div>';llTic();return;}
+ const s=Math.max(0,Math.round((LL.fin-LL.t0)/1000));
+ w.innerHTML='<h4>📞 ¿Cómo ha ido la llamada?</h4><div class="hint">'+esc(nom)+' · '+esc(via)+' · '+esc(llFecha(LL.t0))+'</div>'+
+  '<div class="ll-res">'+LL_RES.map((r,i)=>'<label><input type="radio" name="llRes" value="'+esc(r)+'"'+(i===0?' checked':'')+'>'+esc(r)+'</label>').join('')+'</div>'+
+  '<div class="ll-dur">Duración <input type="number" id="llMin" min="0" value="'+Math.floor(s/60)+'"> min <input type="number" id="llSeg" min="0" max="59" value="'+(s%60)+'"> s</div>'+
+  '<textarea id="llNota" maxlength="500" placeholder="Nota (opcional)"></textarea>'+
+  '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn primary" data-ll="guardar">💾 Guardar en la trazabilidad</button><button type="button" class="btn ghost" data-ll="tirar">Descartar</button></div>';}
+let LL_INT=null;function llTic(){clearInterval(LL_INT);const f=()=>{const r=$id('llReloj');if(!r||!LL||LL.fin){clearInterval(LL_INT);return;}const s=Math.round((Date.now()-LL.t0)/1000);r.textContent=(Math.floor(s/60)?Math.floor(s/60)+' min ':'')+(s%60)+' s';};f();LL_INT=setInterval(f,1000);}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-llama]');if(!a)return;
+ if(LL&&!LL.fin){e.preventDefault();toast('Ya hay una llamada en curso: termínala primero.');llVentana();return;}
+ LL={id:+a.dataset.eid,via:a.dataset.llama,t0:Date.now(),who:me};llGuardaLS();setTimeout(llVentana,300);},true);
+document.addEventListener('visibilitychange',()=>{if(!LL||LL.fin)return;if(document.visibilityState==='hidden'){LL.oculta=Date.now();llGuardaLS();}
+ else if(LL.oculta&&llMovil()&&Date.now()-LL.oculta>3000){LL.fin=Date.now();llGuardaLS();llVentana();}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ll]');if(!b||!LL)return;e.preventDefault();const a=b.dataset.ll;
+ if(a==='tirar'){LL=null;llGuardaLS();$id('llW')?.remove();return;}
+ if(a==='fin'){LL.fin=Date.now();llGuardaLS();llVentana();return;}
+ if(a==='guardar'){const x=E.find(z=>z.id===LL.id);if(!x){toast('No se ha encontrado el lead.');return;}
+  const dur=Math.max(0,(parseInt($id('llMin')?.value,10)||0)*60+(parseInt($id('llSeg')?.value,10)||0)),res=(document.querySelector('input[name="llRes"]:checked')||{}).value||'',nota=($id('llNota')?.value||'').trim();
+  const r={t:LL.t0,via:LL.via,dur,res,nota,who:LL.who||me};(x.llamadas=x.llamadas||[]).push(r);
+  if(!Array.isArray(x.log))x.log=[];log(x,'📞 Llamada al cliente por '+(LL.via==='whatsapp'?'WhatsApp':'teléfono')+' · '+llDur(dur*1000)+' · '+res,nota||undefined);save();
+  LL=null;llGuardaLS();$id('llW')?.remove();toast('Llamada guardada en la trazabilidad.');try{renderDetail();}catch(er){}}},true);
+{const _ttLl=tabTraz;tabTraz=function(x){let h=_ttLl.apply(this,arguments);try{const L=(x&&x.llamadas)||[];if(L.length){llCss();
+ h+='<div class="sec" style="margin-top:14px"><h4>📞 Llamadas al cliente ('+L.length+')</h4><table class="ll-tab"><tr><th>Cuándo</th><th>Quién</th><th>Por</th><th>Duración</th><th>Resultado</th></tr>'+
+ L.slice().sort((a,b)=>b.t-a.t).map(r=>'<tr><td>'+esc(llFecha(r.t))+'</td><td>'+esc((PEOPLE[r.who]&&PEOPLE[r.who].name)||'')+'</td><td>'+(r.via==='whatsapp'?'WhatsApp':'Teléfono')+'</td><td>'+esc(llDur(r.dur*1000))+'</td><td>'+esc(r.res||'')+(r.nota?'<div class="hint">'+esc(r.nota)+'</div>':'')+'</td></tr>').join('')+'</table></div>';}}catch(e){}return h;};}
+setTimeout(()=>{try{if(LL&&me)llVentana();}catch(e){}},2500);
 </script>
 
 </body>
