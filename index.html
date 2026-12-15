@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-F09kFFl1T62tFDMbT/Kk5BBTuLcLE41qlux4oxANaQo='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-EnadNqdnm87tQ3Sv8heBmWpitgpvODThpiESGZLng9s='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2197,6 +2197,16 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.da
  if(t.checked){v.conf={t:Date.now(),who:me,f:v.fecha||'',h:v.hora||''};log(x,'Cita confirmada con el cliente por teléfono',(v.fecha||'')+' '+(v.hora||''));toast('✔ Cita confirmada.');}
  else{delete v.conf;log(x,'Confirmación de la cita quitada');toast('Confirmación quitada.');}
  save();const b=$id('lcDiaB');if(b)b.innerHTML=lcDiaHtml(b.dataset.k,b.dataset.f);});
+/* Actualización automática de la app instalada: busca versión nueva al abrir, al volver a la ventana y cada 5 min */
+(function(){if(!('serviceWorker' in navigator))return;const T0=Date.now();let rec=false,ult=0;
+ const busca=()=>{if(Date.now()-ult<20000)return;ult=Date.now();navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update().catch(()=>{});}).catch(()=>{});};
+ const recarga=()=>{if(rec)return;rec=true;location.reload();};
+ const aviso=()=>{if(document.getElementById('upAviso'))return;const d=document.createElement('div');d.id='upAviso';d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#1e3a8a;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 24px)';
+  d.innerHTML='<span>🔄 Hay una versión nueva de la app.</span><button type="button" style="background:#fff;color:#1e3a8a;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">Actualizar</button>';d.querySelector('button').onclick=()=>{try{if(typeof flush==='function')flush();}catch(e){}setTimeout(recarga,400);};document.body.appendChild(d);};
+ let hab=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hab){hab=true;return;}if(Date.now()-T0<8000||document.visibilityState==='hidden')recarga();else aviso();});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')busca();});window.addEventListener('focus',busca);
+ setInterval(busca,300000);setTimeout(busca,1500);})();
 </script>
 
 </body>
