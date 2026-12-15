@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-+k/TnvyAy3IVVHsdGZQq1NF1GuaPBX5fZLCdbADvTNM='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-hWOloUT22fczVhCLE1JG53IhqfmzvJzOi3MuXXJppyI='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2147,6 +2147,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(a==='si'&&x.stage!=='lead'){const antes=x.stage;(x.devLead=x.devLead||[]).push({w:now(),who:me,de:antes,comercial:x.comercial||null,pidePres:x.pidePres||null});
   x.stage='lead';x.comercial=null;if(x.pidePres){x.pidePresAnt=x.pidePres;delete x.pidePres;}if(x.impEst)x.impEst='nuevo';
   log(x,'Devuelto a lead nuevo (estaba en «'+(SA_STN[antes]||antes)+'»)');save();SA_DEV=null;toast('Devuelto a lead nuevo.');mode='view';render(true);}},true);
+/* El recuadro de superadministrador / «Devolver a lead nuevo» sale arriba del todo del expediente, para encontrarlo sin bajar */
+function saArriba(){try{const d=$id('detail'),o=$id('saBorra');if(d&&o&&d.firstElementChild!==o){d.insertAdjacentElement('afterbegin',o);}if(o){o.style.margin='0 0 14px';}}catch(e){}}
+{const _sbpUp=saBorraPinta;saBorraPinta=function(){const r=_sbpUp.apply(this,arguments);saArriba();return r;};}
+{const _dpUp=devPinta;devPinta=function(){const r=_dpUp.apply(this,arguments);saArriba();return r;};}
 </script>
 
 </body>
