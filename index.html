@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-ukX0TUhxdZOrr0i1P+cTiASzkKGB98Q0elAxLeRG+Vg='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-y3ZM5uAuTFc9aWElajpGKzykOd4tl381hICjojWgu34='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2743,6 +2743,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  b.disabled=true;toast(poner?'Añadiendo la hoja al presupuesto…':'Quitando la hoja del presupuesto…');
  try{await haCambia(x,poner);toast(poner?'✔ Hoja de aceptación añadida al final del PDF.':'✔ Hoja de aceptación quitada del PDF.');}catch(er){console.error(er);toast('No se ha podido cambiar: '+(er&&er.message||er));}
  try{renderDetail();}catch(er){}},true);
+/* Garantía Deye: los presupuestos con inversor Deye llevan la hoja de garantía (fichas/garantia-deye.pdf) después de las fichas técnicas y antes de la hoja de aceptación (bloque gd*) */
+const GD_PDF='fichas/garantia-deye.pdf';
+function gdTiene(x){try{if(!x)return false;let eq=[];try{eq=(fixEd(x,x.pres&&x.pres.ed)||{}).equipos||[];}catch(e){}if(!eq.length)try{eq=presEquipos(x)||[];}catch(e){}
+ return eq.some(e=>{if(!e)return false;if(e.ficha==='inv')return true;const t=[e.t,e.s,e.d].join(' ');return /deye/i.test(t)&&/invers/i.test(t);});}catch(e){return false;}}
+{const _epGd=ecoPortada;ecoPortada=async function(D){const x=arguments[3];const r=await _epGd.apply(this,arguments);
+ try{if(D&&!D.__gd&&gdTiene(x)){D.__gd=1;const sv=D.save;D.save=async function(){try{const L=window.PDFLib;const g=await L.PDFDocument.load(await asset(GD_PDF,'bytes'),{ignoreEncryption:true});
+  (await D.copyPages(g,g.getPageIndices())).forEach(p=>D.addPage(p));}catch(e){console.error('garantía Deye',e);try{toast('No se ha podido añadir la garantía Deye al PDF.');}catch(_){}}return sv.apply(this,arguments);};}}catch(e){console.error(e);}
+ return r;};}
 </script>
 
 </body>
