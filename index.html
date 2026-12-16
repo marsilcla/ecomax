@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-H9chErrQKQSkIMRpdWupArphx7w+sF9DmTemtJ4RwDE='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-EKwyPz4OYRNNtVeGpYZoNbkKRPA3itASDDzgs3T+bVs='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2691,6 +2691,40 @@ let HA_CG=false;
     return r;
   };
 }
+/* Bandeja de Marga (oficina): pestañas por quien pidió el presupuesto (comercial, Carmen, Laia…) y orden por fecha (más reciente o más antiguo) */
+let BC_K=null,BC_O='new',BC_BASE=[];try{BC_K=localStorage.getItem('eqBcK')||null;BC_O=localStorage.getItem('eqBcO')==='old'?'old':'new';}catch(e){}
+function bcEs(){try{return !!me&&view==='exp'&&role()==='oficina';}catch(e){return false;}}
+function bcQuien(x){try{const p=x&&x.pidePres;return (p&&p.who)||(x&&x.comercial)||'';}catch(e){return '';}}
+function bcNom(k){try{return k&&PEOPLE[k]?PEOPLE[k].name:'Sin comercial';}catch(e){return 'Sin comercial';}}
+function bcFecha(x){try{const p=x.pidePres;if(p&&p.w){const t=parseW(p.w);if(t)return t;}const L=Array.isArray(x.log)?x.log:[];
+ for(let i=L.length-1;i>=0;i--){const l=L[i];if(l&&/Ficha de visita enviada|Pide presupuesto|creado a mano/i.test(l.a||'')){const t=parseW(l.w);if(t)return t;}}
+ for(const l of L){const t=l&&parseW(l.w);if(t)return t;}}catch(e){}return 0;}
+function bcFechaTxt(x){try{const t=bcFecha(x);if(!t)return '';const d=new Date(t);return d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'');}catch(e){return '';}}
+{const _lfBc=listFor;listFor=function(){let L=_lfBc.apply(this,arguments);try{if(bcEs()&&Array.isArray(L)){BC_BASE=L;
+ if(BC_K!==null)L=L.filter(x=>bcQuien(x)===BC_K);
+ const s=BC_O==='old'?1:-1;L=L.slice().sort((a,b)=>s*((bcFecha(a)-bcFecha(b))||(a.id-b.id)));}}catch(e){}return L;};}
+function bcBarHtml(){const C=new Map();BC_BASE.forEach(x=>{const k=bcQuien(x);C.set(k,(C.get(k)||0)+1);});if(BC_K!==null&&!C.has(BC_K))C.set(BC_K,0);
+ const ks=[...C.keys()].sort((a,b)=>(a===''?1:0)-(b===''?1:0)||bcNom(a).localeCompare(bcNom(b),'es'));
+ const bt=(k,t,n)=>'<button type="button" data-bck="'+esc(k===null?'*':k)+'" aria-pressed="'+(BC_K===k)+'">'+esc(t)+' <span class="bcN">'+n+'</span></button>';
+ return '<div class="bcBar" role="group" aria-label="Pedido por"><span class="bcLbl">Pedido por</span>'+bt(null,'Todos',BC_BASE.length)+ks.map(k=>bt(k,bcNom(k),C.get(k))).join('')+'</div>'+
+ '<div class="bcBar bcOrd" role="group" aria-label="Orden por fecha"><span class="bcLbl">Fecha</span><button type="button" data-bco="new" aria-pressed="'+(BC_O==='new')+'">↓ Más reciente primero</button><button type="button" data-bco="old" aria-pressed="'+(BC_O==='old')+'">↑ Más antiguo primero</button></div>';}
+function bcCss(){if(document.getElementById('bcCss'))return;const s=document.createElement('style');s.id='bcCss';s.textContent=
+ '.bcBar{display:flex;gap:4px;padding:0 14px 8px;flex-wrap:wrap;align-items:center}.bcBar .bcLbl{font-size:12px;color:var(--muted);margin-right:4px;font-weight:600}'+
+ '.bcBar button{border:1px solid var(--line,rgba(127,127,127,.3));background:transparent;padding:3px 10px;border-radius:999px;cursor:pointer;font-size:12.5px;color:var(--muted)}'+
+ '.bcBar button[aria-pressed="true"]{background:var(--info-soft);color:var(--ink);font-weight:600;border-color:var(--accent)}.bcBar .bcN{opacity:.75}'+
+ '.item .bcQ{grid-column:1/-1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item .bcQ b{color:var(--ink);font-weight:600}';
+ document.head.appendChild(s);}
+{const _rgBc=renderGrid;renderGrid=function(){const r=_rgBc.apply(this,arguments);try{if(bcEs()){bcCss();const t=document.querySelector('section.list-col .tabs');
+ if(t&&!document.querySelector('section.list-col .bcBar')){t.insertAdjacentHTML('afterend',bcBarHtml());
+  document.querySelectorAll('section.list-col .bcBar button').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
+   if(b.dataset.bco){BC_O=b.dataset.bco;try{localStorage.setItem('eqBcO',BC_O);}catch(_){}}
+   else{const k=b.dataset.bck;BC_K=k==='*'?null:k;try{if(BC_K===null)localStorage.removeItem('eqBcK');else localStorage.setItem('eqBcK',BC_K);}catch(_){}}
+   render();}));}
+ /* Al buscar, se busca en todos: se quita el filtro de persona */
+ const lb=document.getElementById('lBusca');if(lb&&!lb.dataset.bc){lb.dataset.bc=1;lb.addEventListener('input',()=>{if(BC_K!==null&&lb.value.trim()){BC_K=null;try{localStorage.removeItem('eqBcK');}catch(_){}
+  const v=lb.value;setTimeout(()=>{render();const n=document.getElementById('lBusca');if(n){if(!n.value)n.value=v;n.focus();try{n.setSelectionRange(n.value.length,n.value.length);}catch(_){}}},0);}});}
+ const T=new Map(E.map(x=>[x.id,x]));document.querySelectorAll('section.list-col .item[data-id]').forEach(el=>{const x=T.get(+el.dataset.id);if(!x||el.querySelector('.bcQ'))return;
+  const f=bcFechaTxt(x);el.insertAdjacentHTML('beforeend','<span class="bcQ">Pedido por <b>'+esc(bcNom(bcQuien(x)))+'</b>'+(f?' · '+esc(f):'')+'</span>');});}}catch(e){}return r;};}
 </script>
 
 </body>
