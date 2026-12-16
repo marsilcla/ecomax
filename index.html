@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-y3ZM5uAuTFc9aWElajpGKzykOd4tl381hICjojWgu34='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-Tv1PLQmnLulZ1XBzbjC5Ih+rT/Gi2sg0kjzPhZDJ3O4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2751,6 +2751,49 @@ function gdTiene(x){try{if(!x)return false;let eq=[];try{eq=(fixEd(x,x.pres&&x.p
  try{if(D&&!D.__gd&&gdTiene(x)){D.__gd=1;const sv=D.save;D.save=async function(){try{const L=window.PDFLib;const g=await L.PDFDocument.load(await asset(GD_PDF,'bytes'),{ignoreEncryption:true});
   (await D.copyPages(g,g.getPageIndices())).forEach(p=>D.addPage(p));}catch(e){console.error('garantía Deye',e);try{toast('No se ha podido añadir la garantía Deye al PDF.');}catch(_){}}return sv.apply(this,arguments);};}}catch(e){console.error(e);}
  return r;};}
+/* Firma a distancia: enlace para que el cliente firme la hoja de aceptación desde su móvil (firmar.html + eq_firma_* en el servidor) */
+function hrUrl(t){return location.origin+location.pathname.replace(/[^/]*$/,'')+'firmar.html?t='+t;}
+function hrTel(t){let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===9)d='34'+d;return d;}
+function hrMsg(x,url){const n=((x.cliente&&x.cliente.nombre)||'').split(' ')[0];return 'Hola'+(n?' '+n:'')+', te enviamos la hoja de aceptación de tu presupuesto de Ecomax Energía'+(x.pres&&x.pres.taclia?' (nº '+x.pres.taclia+')':'')+'. Puedes revisarla y firmarla con el dedo desde el móvil en este enlace:\n'+url+'\nGracias.';}
+function hrFecha(t){const d=new Date(t),z=n=>('0'+n).slice(-2);return z(d.getDate())+'/'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes());}
+{const _bhHr=haBoxHtml;haBoxHtml=function(x){let h=_bhHr(x);try{if(!haIncl(x))return h;const a=x.acep,r=x.acepRem;
+ if(a&&a.firma&&a.remoto)h=h.replace(/\. La firma ya está en la última página/,' a distancia (desde el enlace). La firma ya está en la última página');
+ if(!(a&&a.firma)){const est=r&&r.token?'<p class="hint" style="margin:8px 0 0">📨 Enlace enviado el '+esc(hrFecha(r.w))+(r.who&&PEOPLE[r.who]?' por '+esc(PEOPLE[r.who].name):'')+'. Cuando el cliente firme, la firma se pone sola en el presupuesto.</p>':'';
+  h=h.replace(/<\/div><\/div>$/,'<button type="button" class="btn" data-hr="enviar">📲 Enviar para firmar a distancia</button></div>'+est+'</div>');}}catch(e){}return h;};}
+async function hrCrea(x){const D=haDatos(x,null,null);delete D.firma;delete D.dia;delete D.mes;delete D.anyo;
+ try{const r=await SB.storage.from(BUCKET).createSignedUrl(EMP+'/'+x.pres.fid,60*60*24*30);if(r&&r.data&&r.data.signedUrl)D.pdf=r.data.signedUrl;}catch(e){}
+ const {data,error}=await SB.rpc('eq_firma_crear',{p_exp:x.id,p_datos:D});if(error)throw error;if(!data)throw new Error('sin enlace');
+ x.acepRem={token:data,w:Date.now(),who:me};log(x,'📨 Hoja de aceptación enviada al cliente para firmar a distancia');save();return data;}
+function hrVentana(x,url){const tel=hrTel(x.cliente&&x.cliente.tel),mail=(x.cliente&&x.cliente.email)||'',m=hrMsg(x,url);
+ const w=lcWin('hrW','📲 Enviar para firmar','<p class="hint" style="margin:0 0 10px">El cliente abre el enlace, revisa sus datos, firma con el dedo y pulsa «Enviar». La firma llega sola a este presupuesto. El enlace vale 30 días.</p>'+
+ '<div style="display:flex;flex-direction:column;gap:8px">'+(tel?'<a class="btn" style="background:#25d366;border-color:#25d366;color:#073b1e;font-weight:700;text-decoration:none;justify-content:center" target="_blank" rel="noopener" href="https://wa.me/'+tel+'?text='+encodeURIComponent(m)+'">💬 Enviar por WhatsApp</a>':'<p class="hint">El cliente no tiene teléfono en la ficha.</p>')+
+ (mail?'<a class="btn" style="text-decoration:none;justify-content:center" href="mailto:'+esc(mail)+'?subject='+encodeURIComponent('Hoja de aceptación de tu presupuesto · Ecomax Energía')+'&body='+encodeURIComponent(m)+'">✉️ Enviar por correo ('+esc(mail)+')</a>':'<p class="hint">El cliente no tiene correo en la ficha.</p>')+
+ '<button type="button" class="btn" data-hr="copiar" data-url="'+esc(url)+'">🔗 Copiar el enlace</button></div>');w.style.width='min(420px,calc(100vw - 16px))';}
+let HR_BUSY=false;
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-hr]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(b.dataset.hr==='copiar'){try{await navigator.clipboard.writeText(b.dataset.url);toast('Enlace copiado.');}catch(er){prompt('Copia el enlace:',b.dataset.url);}return;}
+ const x=sel!=null?E.find(z=>z.id===sel):null;if(!x||!x.pres||!x.pres.fid||HR_BUSY)return;HR_BUSY=true;b.disabled=true;
+ try{const t=await hrCrea(x);hrVentana(x,hrUrl(t));try{renderDetail();}catch(er){}}
+ catch(er){console.error(er);const m=String(er&&(er.message||er.code)||er);toast(/eq_firma_crear|function|PGRST202|schema cache/i.test(m)?'Falta activar la firma a distancia en el servidor (avisa a nando).':'No se ha podido crear el enlace: '+m);b.disabled=false;}
+ finally{HR_BUSY=false;}},true);
+/* Recoger las firmas hechas a distancia y ponerlas en el presupuesto */
+let HR_T=0,HR_ON=false;
+async function hrRecoge(){if(HR_ON||!me||!PEOPLE[me]||Date.now()-HR_T<60000)return;const rol=PEOPLE[me].role;if(!['oficina','direccion','fininst','comercial','captcom'].includes(rol))return;HR_T=Date.now();HR_ON=true;
+ try{const {data,error}=await SB.rpc('eq_firma_pend');if(error||!Array.isArray(data))return;
+  for(const r of data){const x=E.find(z=>z.id===r.exp_id);if(!x||!x.pres||!x.pres.fid)continue;if(rol==='comercial'&&x.comercial!==me)continue;
+   const f=r.firmante||{},prev=x.acep||null;x.acep={w:Date.parse(r.firmado_at)||Date.now(),who:null,remoto:true,firma:r.firma,dni:f.dni||'',cups:f.cups||'',lugar:f.lugar||'',nombre:f.nombre||''};
+   try{await loadLib();const L=window.PDFLib,blob=await FS.get(x.pres.fid);if(!blob)throw new Error('pdf');const doc=await L.PDFDocument.load(await blob.arrayBuffer(),{ignoreEncryption:true});
+    let idx=haIncl(x)&&x.pres.haPag<doc.getPageCount()?x.pres.haPag:null;if(idx!=null)doc.removePage(idx);const pag=await haPagina(doc,x,null,null,idx);
+    const out=new Blob([await doc.save()],{type:'application/pdf'}),fid='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);await FS.put(fid,out);
+    const vie=(x.files||[]).find(q=>q.fid===x.pres.fid),n=vie&&vie.n?vie.n.replace(/(\s*·\s*firmado)?\.pdf$/i,'')+' · firmado.pdf':'Presupuesto '+(x.pres.taclia||'')+' · firmado.pdf';
+    if(!Array.isArray(x.files))x.files=[];x.files=x.files.filter(q=>q.cat!=='Presupuesto');x.files.push({fid,n,t:'application/pdf',sz:out.size,w:now(),who:me,cat:'Presupuesto'});
+    x.pres.fid=fid;x.pres.pdf=n;x.pres.haPag=pag;x.pres.haFid=fid;x.pres.pages=doc.getPageCount();delete x.pres.haNo;x.acep.fid=fid;
+    if(prev&&prev.firma)(x.acepAnt=x.acepAnt||[]).push(Object.assign({},prev,{firma:undefined}));
+    log(x,'✍️ Hoja de aceptación firmada por el cliente a distancia (enlace)',[f.nombre,f.dni?'DNI '+f.dni:'',f.lugar?'en '+f.lugar:''].filter(Boolean).join(' · '));save();
+    await SB.rpc('eq_firma_aplicada',{p_token:r.token});toast('✍️ '+((x.cliente&&x.cliente.nombre)||'Un cliente')+' ha firmado la hoja de aceptación.');try{if(sel===x.id)renderDetail();}catch(er){}}
+   catch(er){console.error('firma remota',er);x.acep=prev;}}}
+ catch(e){}finally{HR_ON=false;}}
+setInterval(hrRecoge,120000);setTimeout(hrRecoge,8000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(hrRecoge,1500);});
 </script>
 
 </body>
