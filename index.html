@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-t10M7CeVNzre15FEwwCzUhof+BvPrAzfeMtbccyCxYo='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-8aagt3jyyITcBKHT4gVJ/SEWmNiawyLqC74N0EXq6wk='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2626,6 +2626,59 @@ document.addEventListener('click',e=>{
     let h=_abCg.apply(this,arguments);
     try{if(typeof h==='string'&&x&&x.carg&&!cgFvReal(x)&&!x.aero&&cgM(x.carg.k))h=h.replace(/Aerotermia: no hay tarifa cargada\. Pon tú el precio\./,'Cargador de coche ('+esc(cgM(x.carg.k).lbl)+'): pon tú el precio.');}catch(e){}
     return h;
+  };
+}
+
+/* Cargador solo: hoja de aceptación sin «presupuesto solar» ni IBI (plantilla fichas/hoja-aceptacion-cargador.pdf y su .jpg) y «Propuesta» con el cargador elegido */
+let HA_CG=false;
+{
+  const _asCg=asset;
+  asset=function(p,...r){if(HA_CG&&p==='fichas/hoja-aceptacion.pdf')p='fichas/hoja-aceptacion-cargador.pdf';return _asCg.call(this,p,...r);};
+}
+{
+  const _hpCg=haPagina;
+  haPagina=async function(doc,x,...r){
+    const k=HA_CG;HA_CG=cgSolo(x);
+    try{return await _hpCg.call(this,doc,x,...r);}finally{HA_CG=k;}
+  };
+}
+{
+  const _hhCg=haHojaHtml;
+  haHojaHtml=function(x){
+    const h=_hhCg.apply(this,arguments);
+    try{if(cgSolo(x))return h.replace('<div class="ha-hoja">','<div class="ha-hoja" style="background-image:url(fichas/img/hoja-aceptacion-cargador.jpg)">');}catch(e){}
+    return h;
+  };
+}
+{
+  const _opCg=openProp;
+  openProp=function(x){
+    const r=_opCg.apply(this,arguments);
+    try{
+      const m=cgDe(x);
+      const M=$id('modalSlot');
+      if(!m||!M)return r;
+      const doc=M.querySelector('article.doc');if(!doc)return r;
+      const eq=doc.querySelector('.doc-eq');
+      const sp=doc.querySelector('table.doc-spec');
+      const card=e=>'<div><b>'+esc(e.t)+'</b>'+esc(e.s||'')+'<br>'+esc(e.d||'')+'</div>';
+      if(cgFvReal(x)){
+        const c=eq&&[...eq.children].find(d=>/cargador/i.test(d.querySelector('b')?.textContent||''));
+        if(c)c.outerHTML=card({t:'1 cargador coche',s:m.s,d:m.d});
+        const row=sp&&[...sp.rows].find(tr=>/^Cargador/i.test(tr.cells[0]?.textContent||''));
+        if(row)row.cells[1].textContent=m.spec;
+      }else{
+        if(eq)eq.innerHTML=presEquipos(x).map(card).join('');
+        if(sp)sp.innerHTML=presSpec(x).map(z=>'<tr><td>'+esc(z[0])+'</td><td>'+esc(z[1])+'</td></tr>').join('');
+        const tt=doc.querySelector('.doc-top .tt span');
+        if(tt)tt.textContent=x.aero?'Instalación de aerotermia y cargador de coche':'Punto de recarga para coche eléctrico';
+        if(cgSolo(x)){
+          const lg=[...doc.querySelectorAll('.doc-sec h5')].find(h=>/^Legalizaciones/.test(h.textContent));
+          if(lg){lg.textContent='Incluido en el precio';const d=lg.nextElementSibling;if(d)d.textContent='Instalación según la ITC-BT-52, boletín eléctrico (CIE) y configuración del cargador y de la app.';}
+        }
+      }
+    }catch(e){}
+    return r;
   };
 }
 </script>
