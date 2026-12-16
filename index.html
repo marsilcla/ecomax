@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-4OeSGHqJvwNMOiUAiO+iJjNXhOoVAMV3bpLi7127wZM='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-t10M7CeVNzre15FEwwCzUhof+BvPrAzfeMtbccyCxYo='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2347,6 +2347,287 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  const ed=edRead(x);if(!Array.isArray(ed.equipos))ed.equipos=[];
  if(b.dataset.er==='rec'){const F=erFaltan(x,ed);F.forEach(f=>{if(ed.equipos.length<6)ed.equipos.push(Object.assign({},f,{conFicha:!!f.ficha}));});window.__edUndo=null;window.__edUndoLbl='';window.__ed=ed;edRefresh(x);toast('Equipos recuperados'+(F.some(f=>f.ficha)?' con su ficha técnica':'')+'. Pulsa «Guardar y volver a generar».');}
  else{ed.equipos.push({t:'NUEVO EQUIPO',s:'',d:'',img:null,ficha:null,conFicha:false});window.__ed=ed;edRefresh(x);setTimeout(()=>{const L=document.querySelectorAll('#modalSlot [data-eq][data-k="t"]');if(L.length){const i=L[L.length-1];i.focus();i.select();}},0);}},true);
+
+
+/* ---- Cargadores de coche: modelos Beny y V2C con ficha técnica; presupuesto solo de cargador, «Aerotermia + cargador» y cargador como extra en los presupuestos normales (bloque cg*). Sin precio fijo: el precio lo pone oficina ---- */
+const CG_M=[
+ {v:'Sí, 8,5 kW',ficha:'carg',s:'Uhome 8,5 kW',d:'Modo 3',img:'fichas/img/cargador.jpg',spec:'Uhome 8,5 kW (Modo 3)',lbl:'Uhome 8,5 kW',extra:[]},
+ {v:'Beny 7,4 kW',ficha:'cargBeny',s:'Beny BCP-A2N-P 7,4 kW',d:'Con balanceo dinámico (DLB Box)',img:'fichas/img/cargador-beny.jpg',spec:'Beny BCP-A2N-P 7,4 kW monofásico, manguera Tipo 2 de 5 m (Modo 3)',lbl:'Beny BCP-A2N-P 7,4 kW (con DLB Box)',extra:[['Balanceo dinámico de potencia','DLB Box incluido'],['Control del cargador','App (Wi-Fi y Bluetooth) y tarjetas RFID']]},
+ {v:'V2C Trydan 7,4 kW',ficha:'cargV2C',s:'V2C Trydan 7,4 kW',d:'Apto para placas solares',img:'fichas/img/cargador-v2c.jpg',spec:'V2C Trydan TRY32-1-S 7,4 kW monofásico, base Tipo 2 (Modo 3)',lbl:'V2C Trydan 7,4 kW',extra:[['Carga con excedentes solares','Sí, con pantalla y app (Wi-Fi y Bluetooth)']]}
+];
+FICHAS.cargBeny=['fichas/cargador-beny.pdf','cargador Beny BCP-A2N-P'];
+FICHAS.cargV2C=['fichas/cargador-v2c.pdf','cargador V2C Trydan'];
+FICHA_IMG.push('fichas/img/cargador-beny.jpg','fichas/img/cargador-v2c.jpg');
+function cgM(v){
+  v=String(v||'');
+  if(!v||v==='No')return null;
+  const t=pmManV(v);
+  if(t)return {man:true,v,s:t,d:'',img:'fichas/img/cargador.jpg',ficha:null,spec:t,lbl:t,extra:[]};
+  return CG_M.find(m=>m.v===v)||(/^s[ií]/i.test(v)?CG_M[0]:null);
+}
+/* fv «de verdad» (placas, inversor o batería) */
+function cgFvReal(x){const f=x&&x.fv;return !!(f&&f.panelFicha!=='cgSolo'&&(+f.placas>0||+f.invN>0||+f.batN>0));}
+/* modelo de cargador del expediente: el del fv manda; si no hay fv, x.carg */
+function cgDe(x){
+  if(!x)return null;
+  if(x.fv&&x.fv.panelFicha!=='cgSolo')return cgM(x.fv.cargador);
+  return x.carg?cgM(x.carg.k):null;
+}
+function cgSolo(x){return !!(x&&x.carg&&!cgFvReal(x)&&!x.aero&&cgM(x.carg.k));}
+/* El formulario guarda «solo cargador» / «aerotermia + cargador» con un fv provisional (panelFicha 'cgSolo'): se pasa a x.carg */
+function cgNorm(x){
+  try{
+    if(!x)return;
+    if(x.fv&&x.fv.panelFicha==='cgSolo'){
+      const k=x.fv.cargador;
+      delete x.fv;
+      if(cgM(k))x.carg={k,solo:!x.aero};else delete x.carg;
+      x.tipos=[...(x.aero?['aero']:[]),'carg'];
+      const m=cgM(k);
+      const pre=(String(x.interes||'').match(/^Opción \d+ · /)||[''])[0];
+      x.interes=pre+[m?'Cargador de coche '+m.s:'Cargador de coche',...(x.aero?['Aerotermia '+x.aero.m2+' m²']:[])].join(' + ');
+    }else if(x.carg&&cgFvReal(x)){
+      delete x.carg;
+      if(Array.isArray(x.tipos))x.tipos=x.tipos.filter(t=>t!=='carg');
+    }else if(x.carg){
+      x.carg.solo=!x.aero;
+    }
+  }catch(e){}
+}
+{
+  const _gpCg=genPresupuesto;
+  genPresupuesto=async function(x,...r){cgNorm(x);return _gpCg.call(this,x,...r);};
+}
+{
+  const _svCg=save;
+  save=function(){try{for(const x of E){if(x&&x.fv&&x.fv.panelFicha==='cgSolo')cgNorm(x);}}catch(e){}return _svCg.apply(this,arguments);};
+}
+{
+  const _peCg=presEquipos;
+  presEquipos=function(x,...r){
+    let L=_peCg.call(this,x,...r);
+    try{
+      const m=cgDe(x);
+      if(m&&!m.man){
+        let it=L.find(e=>/^carg/.test(e.ficha||'')||/cargador/i.test(String(e.img||''))||/CARGADOR/i.test(e.t||''));
+        if(!it){it={t:'1 CARGADOR COCHE'};L.push(it);}
+        Object.assign(it,{s:m.s,d:m.d,img:m.img,ficha:m.ficha});
+        delete it.conFicha;
+      }else if(m&&m.man&&!(x.fv&&x.fv.panelFicha!=='cgSolo')){
+        L.push({t:'1 CARGADOR COCHE',s:m.s,d:'',img:'fichas/img/cargador.jpg',ficha:null,conFicha:false});
+      }
+    }catch(e){}
+    return L;
+  };
+}
+{
+  const _psCg=presSpec;
+  presSpec=function(x,...r){
+    let L=_psCg.call(this,x,...r);
+    try{
+      const m=cgDe(x);
+      if(!m)return L;
+      const filas=[['Cargador de coche',m.spec],...m.extra];
+      if(cgFvReal(x)){
+        const k=L.findIndex(z=>/^Cargador/i.test(z[0]||''));
+        if(k>=0)L.splice(k,1,...filas);else L.splice(Math.max(0,L.length-1),0,...filas);
+      }else if(cgSolo(x)){
+        L=[...filas,['Línea eléctrica y cuadro de protecciones','Incluidos'],['Instalación y puesta en marcha','Incluida'],['Configuración del cargador y de la app','Incluida'],['Boletín eléctrico (CIE)','Incluido']];
+      }else{
+        let k=L.findIndex(z=>/^Legalizaci/i.test(z[0]||''));
+        if(k<0)k=L.length;
+        L.splice(k,0,...filas,['Instalación del punto de recarga','Incluida']);
+      }
+    }catch(e){}
+    return L;
+  };
+}
+{
+  const _pdCg=presDefault;
+  presDefault=function(x,...r){
+    const d=_pdCg.call(this,x,...r);
+    try{
+      if(cgSolo(x)){
+        d.sub='PUNTO DE RECARGA PARA COCHE ELÉCTRICO';
+        d.incl=['Instalación según la ITC-BT-52','Boletín eléctrico (CIE)','Configuración del cargador y de la app'];
+        d.prod=false;
+      }else if(x&&x.carg&&x.aero&&!cgFvReal(x)&&cgDe(x)){
+        d.sub='AEROTERMIA Y CARGADOR DE COCHE';
+      }
+    }catch(e){}
+    return d;
+  };
+}
+/* Desplegables: los cargadores Beny y V2C junto al Uhome */
+let CG_PRE=null;
+{
+  const _skCg=pmSelK;
+  pmSelK=function(id,ops,v){
+    try{
+      if(/^(pm|pe)_carg_/.test(id||'')){
+        ops=[['No','Sin cargador'],...CG_M.map(m=>[m.v,m.lbl])];
+        if(CG_PRE&&cgM(CG_PRE)&&!cgM(CG_PRE).man)v=cgM(CG_PRE).v;
+        else if(v&&v!=='No'&&!pmManV(v)&&!CG_M.some(m=>m.v===v))v=CG_M[0].v;
+      }
+      if(/^(pm|pe)_panel_/.test(id||'')){
+        return _skCg.call(this,id,ops,v).replace('</select>','<option hidden value="cgSolo">Sin placas</option></select>');
+      }
+    }catch(e){}
+    return _skCg.call(this,id,ops,v);
+  };
+}
+{
+  const _obCg=pmOptBlock;
+  pmOptBlock=function(o,d){
+    CG_PRE=d&&d.fv&&d.fv.cargador||null;
+    try{return _obCg.apply(this,arguments);}finally{CG_PRE=null;}
+  };
+}
+/* «Tipo de instalación»: Cargador de coche (solo) y Aerotermia + cargador de coche */
+function cgIds(sel){
+  const m=/^(pm|pe)_tipo_(.+)$/.exec(sel.id||'');
+  if(!m)return null;
+  const o=m[2],P=m[1];
+  const g=k=>document.getElementById(P+'_'+k+'_'+o);
+  return {o,P,g,fv:P==='pm'?document.getElementById('pmFV_'+o):g('FV')};
+}
+function cgModo(sel){const op=sel.selectedOptions&&sel.selectedOptions[0];return op&&op.dataset.cg||'';}
+function cgAplica(sel){
+  const I=cgIds(sel);if(!I||!I.fv)return;
+  const modo=cgModo(sel);
+  const carg=I.g('carg');
+  const lab=carg&&carg.closest('label');
+  I.fv.querySelectorAll('.cgHid').forEach(n=>n.classList.remove('cgHid','hide'));
+  const set=(k,v)=>{const e=I.g(k);if(!e)return;if(e.dataset.cgOld==null)e.dataset.cgOld=e.value;e.value=v;};
+  const back=k=>{const e=I.g(k);if(e&&e.dataset.cgOld!=null){e.value=e.dataset.cgOld;delete e.dataset.cgOld;}};
+  let tip=I.fv.querySelector('.cgTip');
+  if(modo){
+    if(lab){
+      let n=lab;
+      while(n&&n!==I.fv){
+        [...n.parentNode.children].forEach(s=>{if(s!==n&&!s.classList.contains('cgTip')){s.classList.add('cgHid','hide');}});
+        n=n.parentNode;
+      }
+    }
+    set('placas',1);set('invN',0);set('batN',0);set('panel','cgSolo');set('extra','no');
+    if(!tip){I.fv.insertAdjacentHTML('afterbegin','<p class="hint cgTip" style="margin:0 0 6px">Elige el modelo del cargador. Se adjunta su ficha técnica al presupuesto. El precio lo pones tú.</p>');}
+  }else{
+    ['placas','invN','batN','panel','extra'].forEach(back);
+    if(tip)tip.remove();
+  }
+}
+function cgTipoPrep(sel){
+  if(sel.dataset.cg)return;
+  sel.dataset.cg='1';
+  sel.insertAdjacentHTML('beforeend','<option value="Placas solares" data-cg="solo">Cargador de coche (solo)</option><option value="Placas solares y aerotermia" data-cg="ae">Aerotermia + cargador de coche</option>');
+  sel.addEventListener('change',()=>setTimeout(()=>cgAplica(sel),0));
+  /* opción nueva desde un expediente que ya es de cargador */
+  try{
+    const I=cgIds(sel);
+    if(I&&I.P==='pe'){
+      const host=document.getElementById('peOpts');
+      const x=I.o==='pp'?null:host&&E.find(z=>String(z.id)===host.dataset.x);
+      const m=x&&!x.fv&&x.carg&&cgM(x.carg.k);
+      if(m){
+        sel.value=x.aero?'Placas solares y aerotermia':'Placas solares';
+        const op=[...sel.options].find(z=>z.dataset.cg===(x.aero?'ae':'solo'));
+        if(op)op.selected=true;
+        sel.dispatchEvent(new Event('change'));
+        const c=I.g('carg');if(c)c.value=m.v;
+      }
+    }
+  }catch(e){}
+}
+new MutationObserver(()=>{
+  document.querySelectorAll('select[id^="pm_tipo_"]:not([data-cg]),select[id^="pe_tipo_"]:not([data-cg])').forEach(cgTipoPrep);
+  const f=document.getElementById('fvCar');
+  if(f&&!f.dataset.cg){
+    f.dataset.cg='1';
+    CG_M.slice(1).forEach(m=>{const o=document.createElement('option');o.value=m.v;o.textContent=m.lbl;f.appendChild(o);});
+  }
+}).observe(document.documentElement,{childList:true,subtree:true});
+/* sin modelo elegido no se puede crear un presupuesto de cargador */
+function cgFalta(root){
+  for(const s of (root||document).querySelectorAll('select[data-cg="1"]')){
+    if(!cgModo(s))continue;
+    const I=cgIds(s);const c=I&&I.g('carg');
+    if(c&&(c.value==='No'||c.value==='__man'))return true;
+  }
+  return false;
+}
+function cgCorta(e,root){
+  if(!cgFalta(root))return false;
+  e.preventDefault();e.stopImmediatePropagation();
+  toast('Elige el modelo del cargador de coche.');
+  return true;
+}
+window.addEventListener('submit',e=>{if(e.target&&e.target.id==='fPresMan')cgCorta(e,e.target);},true);
+window.addEventListener('click',e=>{
+  const t=e.target&&e.target.closest&&e.target.closest('[data-act="genPres"],[data-pp="equipos"]');
+  if(!t)return;
+  if(t.matches('[data-pp="equipos"]'))cgCorta(e,document.querySelector('.ppOpt'));
+  else cgCorta(e,document.getElementById('peOpts'));
+},true);
+/* Detalle del expediente: modelo del cargador cuando no hay ficha de placas */
+{
+  const _rdCg=renderDetail;
+  renderDetail=function(){
+    const r=_rdCg.apply(this,arguments);
+    try{
+      const x=sel!=null?E.find(z=>z.id===sel):null;
+      const d=document.getElementById('detail');
+      const m=x&&!x.fv&&x.carg&&cgM(x.carg.k);
+      if(m&&d&&!d.querySelector('.cgSec')&&mode!=='ficha'){
+        const h='<div class="sec cgSec"><h4>Cargador de coche</h4><dl class="kv"><div><dt>Modelo</dt><dd>'+esc(m.lbl)+'</dd></div><div><dt>Presupuesto</dt><dd>'+(x.aero?'Con aerotermia':'Solo cargador')+'</dd></div></dl></div>';
+        const s=d.querySelector('.sec');
+        if(s)s.insertAdjacentHTML('beforebegin',h);
+      }
+    }catch(e){}
+    return r;
+  };
+}
+/* «Editar presupuesto»: añadir un cargador de coche con su ficha técnica */
+function cgEdPinta(){
+  try{
+    const m=$id('modalSlot');if(!m)return;
+    const er=$id('erBox');
+    if(!er||$id('cgEdBox'))return;
+    er.insertAdjacentHTML('afterend','<div id="cgEdBox" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-6px 0 14px"><select id="cgEdSel">'+CG_M.map(z=>'<option value="'+esc(z.v)+'">'+esc(z.lbl)+'</option>').join('')+'</select><button type="button" class="btn sm" data-cged="1">+ Añadir cargador de coche</button></div>');
+  }catch(e){}
+}
+new MutationObserver(()=>{if($id('erBox')&&!$id('cgEdBox'))cgEdPinta();}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-cged]');
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  const x=sel!=null?E.find(z=>z.id===sel):null;
+  if(!x)return;
+  const m=cgM($id('cgEdSel')&&$id('cgEdSel').value);
+  if(!m)return;
+  const ed=edRead(x);
+  if(!Array.isArray(ed.equipos))ed.equipos=[];
+  if(!Array.isArray(ed.spec))ed.spec=[];
+  ed.equipos=ed.equipos.filter(q=>!(/^carg/.test(q.ficha||'')||/CARGADOR/i.test(q.t||'')));
+  if(ed.equipos.length>=6)return toast('Ya hay 6 equipos: quita uno antes de añadir el cargador.');
+  ed.equipos.push({t:'1 CARGADOR COCHE',s:m.s,d:m.d,img:m.img,ficha:m.ficha,conFicha:true});
+  ed.spec=ed.spec.filter(z=>!/^Cargador/i.test(z[0]||'')&&!CG_M.some(q=>q.extra.some(w=>w[0]===z[0])));
+  let k=ed.spec.findIndex(z=>/^Legalizaci/i.test(z[0]||''));
+  if(k<0)k=ed.spec.length;
+  ed.spec.splice(k,0,['Cargador de coche',m.spec],...m.extra);
+  window.__edUndo=null;window.__edUndoLbl='';
+  window.__ed=ed;
+  edRefresh(x);
+  toast('Cargador añadido con su ficha técnica. Pon el precio y pulsa «Guardar y volver a generar».');
+},true);
+/* Caja «Genera el presupuesto»: en los de cargador, sin el aviso de la tarifa de aerotermia */
+{
+  const _abCg=actionBox;
+  actionBox=function(x){
+    let h=_abCg.apply(this,arguments);
+    try{if(typeof h==='string'&&x&&x.carg&&!cgFvReal(x)&&!x.aero&&cgM(x.carg.k))h=h.replace(/Aerotermia: no hay tarifa cargada\. Pon tú el precio\./,'Cargador de coche ('+esc(cgM(x.carg.k).lbl)+'): pon tú el precio.');}catch(e){}
+    return h;
+  };
+}
 </script>
 
 </body>
