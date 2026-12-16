@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-EKwyPz4OYRNNtVeGpYZoNbkKRPA3itASDDzgs3T+bVs='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-ukX0TUhxdZOrr0i1P+cTiASzkKGB98Q0elAxLeRG+Vg='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2282,7 +2282,7 @@ async function haPagina(doc,x,precio,num,idx){const L=window.PDFLib,tpl=await L.
   const xx=al==='r'?X-w:al==='c'?X-w/2:X;pg.drawText(t,{x:xx,y:H-Y,size:sz,font:fo,color:blanco?L.rgb(1,1,1):L.rgb(0.106,0.165,0.42)});}
  if(D.firma){try{const im=await doc.embedPng(D.firma),r=Math.min(HA_FIRMA.w/im.width,HA_FIRMA.h/im.height),w=im.width*r,h=im.height*r;pg.drawImage(im,{x:HA_FIRMA.x+(HA_FIRMA.w-w)/2,y:H-HA_FIRMA.y-HA_FIRMA.h+(HA_FIRMA.h-h)/2,width:w,height:h});}catch(e){console.error('firma',e);}}
  return idx!=null&&idx<doc.getPageCount()-1?idx:doc.getPageCount()-1;}
-{const _epHa=ecoPortada;ecoPortada=async function(D){const r=await _epHa.apply(this,arguments);try{const C=HA_CTX;if(C&&D&&!D.__ha){D.__ha=1;const sv=D.save;D.save=async function(){try{C.pag=await haPagina(D,C.x,C.precio,C.num);}catch(e){console.error('hoja aceptación',e);}D.save=sv;return sv.apply(D,arguments);};}}catch(e){}return r;};}
+{const _epHa=ecoPortada;ecoPortada=async function(D){const r=await _epHa.apply(this,arguments);try{const C=HA_CTX;if(C&&D&&!D.__ha&&!(C.x&&C.x.pres&&C.x.pres.haNo)){D.__ha=1;const sv=D.save;D.save=async function(){try{C.pag=await haPagina(D,C.x,C.precio,C.num);}catch(e){console.error('hoja aceptación',e);}D.save=sv;return sv.apply(D,arguments);};}}catch(e){}return r;};}
 {const _gpHa=genPresupuesto;genPresupuesto=async function(x,precio,num){const C={x,precio,num,pag:null};HA_CTX=C;let r;try{r=await _gpHa.apply(this,arguments);}finally{if(HA_CTX===C)HA_CTX=null;}
  try{if(C.pag!=null&&x&&x.pres){x.pres.haPag=C.pag;x.pres.haFid=x.pres.fid;}}catch(e){}return r;};}
 /* Caja en el expediente */
@@ -2725,6 +2725,24 @@ function bcCss(){if(document.getElementById('bcCss'))return;const s=document.cre
   const v=lb.value;setTimeout(()=>{render();const n=document.getElementById('lBusca');if(n){if(!n.value)n.value=v;n.focus();try{n.setSelectionRange(n.value.length,n.value.length);}catch(_){}}},0);}});}
  const T=new Map(E.map(x=>[x.id,x]));document.querySelectorAll('section.list-col .item[data-id]').forEach(el=>{const x=T.get(+el.dataset.id);if(!x||el.querySelector('.bcQ'))return;
   const f=bcFechaTxt(x);el.insertAdjacentHTML('beforeend','<span class="bcQ">Pedido por <b>'+esc(bcNom(bcQuien(x)))+'</b>'+(f?' · '+esc(f):'')+'</span>');});}}catch(e){}return r;};}
+/* Añadir o quitar la hoja de aceptación de un presupuesto ya creado (x.pres.haNo = sin hoja) */
+function haIncl(x){const p=x&&x.pres;return !!(p&&!p.haNo&&p.haPag!=null&&p.haFid===p.fid);}
+{const _bhOld=haBoxHtml;haBoxHtml=function(x){const inc=haIncl(x);if(inc)return _bhOld(x).replace(/<\/div><\/div>$/,'<button type="button" class="btn ghost" data-ha2="quitar" style="color:#b42318">➖ Quitar la hoja del PDF</button></div></div>');
+ return '<div id="haBox" style="background:#f7f9fc;border-color:var(--line,#dde3ea)"><h3>✍️ Hoja de aceptación</h3><p class="hint" style="margin:0 0 8px">Este presupuesto no lleva la hoja de aceptación firmable.'+(x.acep&&x.acep.firma?' Ya hay una firma guardada: al añadirla, saldrá firmada.':'')+'</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-ha2="poner">➕ Añadir la hoja de aceptación al PDF</button>'+(x.pres&&x.pres.fid?'<button type="button" class="btn ghost" data-ha="pdf">📄 Ver presupuesto en PDF</button>':'')+'</div></div>';};}
+async function haCambia(x,poner){await loadLib();const L=window.PDFLib;const blob=await FS.get(x.pres.fid);if(!blob)throw new Error('No se ha podido descargar el presupuesto');
+ const doc=await L.PDFDocument.load(await blob.arrayBuffer(),{ignoreEncryption:true});let pag=null;
+ if(haIncl(x)&&x.pres.haPag<doc.getPageCount())doc.removePage(x.pres.haPag);
+ if(poner)pag=await haPagina(doc,x,null,null,null);
+ const out=new Blob([await doc.save()],{type:'application/pdf'}),fid='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);await FS.put(fid,out);
+ const vie=(x.files||[]).find(f=>f.fid===x.pres.fid),n=(vie&&vie.n)||x.pres.pdf||('Presupuesto '+(x.pres.taclia||'')+'.pdf');
+ if(!Array.isArray(x.files))x.files=[];x.files=x.files.filter(f=>f.cat!=='Presupuesto');x.files.push({fid,n,t:'application/pdf',sz:out.size,w:now(),who:me,cat:'Presupuesto'});
+ x.pres.fid=fid;x.pres.pdf=n;x.pres.pages=doc.getPageCount();if(poner){x.pres.haPag=pag;x.pres.haFid=fid;delete x.pres.haNo;}else{x.pres.haNo=true;x.pres.haPag=null;x.pres.haFid=null;}
+ log(x,poner?'Hoja de aceptación añadida al presupuesto':'Hoja de aceptación quitada del presupuesto');save();}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-ha2]');if(!b)return;e.preventDefault();e.stopPropagation();const x=sel!=null?E.find(z=>z.id===sel):null;if(!x||!x.pres||!x.pres.fid)return;
+ const poner=b.dataset.ha2==='poner';if(!poner&&x.acep&&x.acep.firma&&!confirm('La hoja está firmada. ¿Quitarla del PDF? La firma queda guardada y vuelve a salir si la añades otra vez.'))return;
+ b.disabled=true;toast(poner?'Añadiendo la hoja al presupuesto…':'Quitando la hoja del presupuesto…');
+ try{await haCambia(x,poner);toast(poner?'✔ Hoja de aceptación añadida al final del PDF.':'✔ Hoja de aceptación quitada del PDF.');}catch(er){console.error(er);toast('No se ha podido cambiar: '+(er&&er.message||er));}
+ try{renderDetail();}catch(er){}},true);
 </script>
 
 </body>
