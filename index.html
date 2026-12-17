@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-uEYSiM9DMi23foB2sTnDUBL7NuG2rhnV5uwlqBjAQtI='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-KnaKm0xmqkLfAFvIU+o9rOnvRHm69g9di4gaCoPeMqE='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2896,6 +2896,57 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
   const a=x.acep;if(a&&a.firma){['nombreF','dni','cups','lugar'].forEach(k=>{const n=k==='nombreF'?'nombre':k;const s=o[k]!=null?o[k]:null;if(s!=null&&s!==a[n])a[n]=s;});}
   const ant=JSON.parse(antes),cam=[...HX_CAMPOS.map(q=>[q[0],q[1]]),...Object.keys(HX_TX).map(k=>[k,HX_TX[k].l])].filter(([k])=>String(ant[k]??'')!==String(o[k]??'')).map(q=>q[1]);
   log(x,'✍️ Hoja de aceptación editada',cam.join(', '));save();}catch(er){console.error('hoja editable',er);}},true);
+/* Página de amortización: va justo después de la página de producción estimada (bloque am*). Usa los mismos datos que esa página (kWh por kWp, % autoconsumo, precio de la luz y de los excedentes) y el precio del presupuesto */
+const AM_SUBE=0.02,AM_DEG=0.004,AM_ANOS=25;
+let AM_B=null;
+{const _bpAm=buildPresPDF;buildPresPDF=function(x,...r){AM_B={x,precio:r[0],ed:r[5]};return _bpAm.call(this,x,...r);};}
+function amNum(v){if(v==null||v==='')return 0;if(typeof v==='number')return v;const n=Number(String(v).replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:0;}
+function amEur(n,d){return (Math.round(n*(d?100:1))/(d?100:1)).toLocaleString('es-ES',{minimumFractionDigits:d||0,maximumFractionDigits:d||0,useGrouping:true}).replace(/^(-?)(\d)(\d{3})(?=$|,)/,'$1$2.$3')+' €';}
+function amCalc(x,ed,precio){try{if(!x||!x.fv||!(+x.fv.placas>0))return null;if(ed&&ed.prod===false)return null;
+ const P=amNum(precio)||amNum(x.pres&&x.pres.prop);if(!(P>0))return null;
+ let n=+x.fv.placas,w=+x.fv.potPlaca||0;try{const p=ecoEdPanel(ed);if(p){n=p.n||n;w=p.w||w;}}catch(e){}if(!(n>0&&w>0))return null;
+ const kwp=n*w/1000,kk=+(ed&&ed.kwhKwp)||1450,au=(ed&&ed.auto!=null&&ed.auto!==''?+ed.auto:70)/100,pl=+(ed&&ed.pLuz)||0.18,pe=ed&&ed.pExc!=null&&ed.pExc!==''?+ed.pExc:0.06;
+ const kwh=Math.round(kwp*kk/10)*10,a1=Math.round(kwh*(au*pl+(1-au)*pe)/50)*50;if(!(a1>0))return null;
+ const Y=[];let cum=0,pay=null;for(let i=1;i<=AM_ANOS;i++){const a=a1*Math.pow(1-AM_DEG,i-1)*Math.pow(1+AM_SUBE,i-1);const ant=cum;cum+=a;if(pay==null&&cum>=P)pay=i-1+(P-ant)/a;Y.push({i,a,cum,bal:cum-P});}
+ return {P,kwp,kwh,a1,Y,pay,total:cum,neto:cum-P,au,pl,pe,kk};}catch(e){console.error('amortización',e);return null;}}
+function amPlazo(p){if(p==null)return 'Más de '+AM_ANOS+' años';let y=Math.floor(p),m=Math.round((p-y)*12);if(m===12){y++;m=0;}return (y?y+(y===1?' año':' años'):'')+(y&&m?' y ':'')+(m?m+(m===1?' mes':' meses'):'')||'Menos de 1 mes';}
+async function amPagina(D,x,C){const L=window.PDFLib,ult=D.getPageCount()-1;const [pg]=await D.copyPages(D,[ult]);D.insertPage(ult+1,pg);const W=pg.getWidth(),H=pg.getHeight();
+ const f=await D.embedFont(L.StandardFonts.Helvetica),fb=await D.embedFont(L.StandardFonts.HelveticaBold);
+ const NAVY=L.rgb(0.11,0.161,0.42),VERDE=L.rgb(0.416,0.675,0.149),VCLARO=L.rgb(0.941,0.961,0.922),GRIS=L.rgb(0.36,0.4,0.47),TINTA=L.rgb(0.13,0.15,0.2),ROJO=L.rgb(0.85,0.33,0.24),BL=L.rgb(1,1,1);
+ const rect=(x0,y0,w,h,color)=>pg.drawRectangle({x:x0,y:H-y0-h,width:w,height:h,color});
+ const rr=(x0,y0,w,h,r,color)=>pg.drawSvgPath('M'+r+',0 H'+(w-r)+' Q'+w+',0 '+w+','+r+' V'+(h-r)+' Q'+w+','+h+' '+(w-r)+','+h+' H'+r+' Q0,'+h+' 0,'+(h-r)+' V'+r+' Q0,0 '+r+',0 Z',{x:x0,y:H-y0,color});
+ const ancho=(t,sz,b)=>{const fo=b?fb:f;let a=0;for(const ch of String(t))a+=fo.widthOfTextAtSize(ch,sz);return a;};
+ const tx=(t,x0,y0,sz,o)=>{o=o||{};t=String(t).replace(/[^\x20-\x7E\xA0-\xFF€·–—‘’“”…]/g,'');let s=sz;if(o.max)while(s>7&&ancho(t,s,o.b)>o.max)s-=0.5;const w=ancho(t,s,o.b);const xx=o.al==='c'?x0-w/2:o.al==='r'?x0-w:x0;pg.drawText(t,{x:xx,y:H-y0,size:s,font:o.b?fb:f,color:o.c||TINTA});};
+ /* se tapa el contenido de la página de producción y se deja la cabecera y el pie (logo y datos de la empresa) */
+ rect(0,168,W,1452-168,BL);
+ rr(48,180,928,120,22,NAVY);tx('AMORTIZACIÓN DE TU INSTALACIÓN',76,238,36,{b:1,c:BL,max:600});tx('CUÁNDO RECUPERAS LO QUE INVIERTES',76,276,20,{c:L.rgb(0.8,0.84,0.95)});
+ const c=x.cliente||{};tx(c.nombre||'',948,232,20,{b:1,c:BL,al:'r',max:300});tx(c.pueblo||'',948,264,16,{c:L.rgb(0.8,0.84,0.95),al:'r',max:300});
+ const K=[[amEur(C.P),'inversión (IVA incluido)',NAVY],[amEur(C.a1),'ahorro el primer año',NAVY],[amPlazo(C.pay),'para recuperar la inversión',VERDE]];
+ K.forEach((k,i)=>{const x0=48+i*(298+17);rr(x0,330,298,140,18,VCLARO);tx(k[0],x0+149,402,34,{b:1,c:k[2],al:'c',max:270});tx(k[1],x0+149,442,17,{c:GRIS,al:'c',max:270});});
+ /* gráfico: balance acumulado (ahorro acumulado menos la inversión) */
+ tx('BALANCE ACUMULADO AÑO A AÑO (€)',48,534,24,{b:1,c:NAVY});
+ const gx=110,gw=850,gt=570,gh=330,mn=Math.min(-C.P,...C.Y.map(y=>y.bal)),mx=Math.max(0,...C.Y.map(y=>y.bal)),rng=(mx-mn)||1,yv=v=>gt+(mx-v)/rng*gh,y0=yv(0);
+ const paso=(()=>{const r=rng/5,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p;})();
+ for(let v=Math.ceil(mn/paso)*paso;v<=mx+1e-6;v+=paso){const yy=yv(v);pg.drawLine({start:{x:gx,y:H-yy},end:{x:gx+gw,y:H-yy},thickness:v===0?1.6:0.6,color:v===0?L.rgb(0.45,0.5,0.58):L.rgb(0.87,0.89,0.93)});tx(Math.round(v).toLocaleString('es-ES').replace(/^(-?)(\d)(\d{3})$/,'$1$2.$3'),gx-10,yy+5,13,{c:GRIS,al:'r'});}
+ const bw=gw/AM_ANOS;C.Y.forEach(y=>{const xx=gx+(y.i-1)*bw+bw*0.15,w=bw*0.7,top=Math.min(yv(y.bal),y0),h=Math.max(1,Math.abs(yv(y.bal)-y0));rect(xx,top,w,h,y.bal>=0?VERDE:ROJO);
+  if(y.i===1||y.i%5===0)tx(String(y.i),xx+w/2,gt+gh+24,13,{c:GRIS,al:'c'});});
+ tx('Años',gx+gw,gt+gh+46,13,{c:GRIS,al:'r'});
+ if(C.pay!=null){const px=gx+C.pay*bw;pg.drawLine({start:{x:px,y:H-gt+4},end:{x:px,y:H-(gt+gh)},thickness:1.4,color:NAVY,dashArray:[6,5]});const lb='Recuperada: '+amPlazo(C.pay);const lw=ancho(lb,14,1)+20,lx=Math.min(Math.max(px-lw/2,gx),gx+gw-lw);rr(lx,gt-30,lw,26,13,NAVY);tx(lb,lx+lw/2,gt-12,14,{b:1,c:BL,al:'c'});}
+ /* tabla */
+ const filas=[1,5,10,15,20,25].map(i=>C.Y[i-1]);const tY=990,cols=[[76,'Año','l'],[420,'Ahorro de ese año','r'],[690,'Ahorro acumulado','r'],[948,'Balance','r']];
+ rr(48,tY-34,928,46,12,NAVY);cols.forEach(([cx,t,al])=>tx(t,cx,tY-4,16,{b:1,c:BL,al}));
+ filas.forEach((y,k)=>{const yy=tY+12+k*38;if(k%2===0)rect(48,yy,928,38,VCLARO);const b=yy+26;tx('Año '+y.i,76,b,16,{b:1,c:NAVY});tx(amEur(y.a),420,b,16,{al:'r'});tx(amEur(y.cum),690,b,16,{al:'r'});tx((y.bal>=0?'+':'')+amEur(y.bal),948,b,16,{b:1,al:'r',c:y.bal>=0?L.rgb(0.25,0.5,0.1):ROJO});});
+ /* resumen */
+ const rY=1268;rr(48,rY,560,140,22,NAVY);tx('BENEFICIO EN '+AM_ANOS+' AÑOS',76,rY+42,22,{b:1,c:BL});tx('ahorro total menos la inversión',76,rY+68,15,{c:L.rgb(0.8,0.84,0.95)});
+ rr(76,rY+80,504,48,12,VERDE);tx((C.neto>=0?'+':'')+amEur(C.neto),328,rY+116,32,{b:1,c:BL,al:'c',max:480});
+ rr(628,rY,348,140,22,VCLARO);tx('Ahorro total en '+AM_ANOS+' años',802,rY+40,16,{c:GRIS,al:'c'});tx(amEur(C.total),802,rY+74,26,{b:1,c:NAVY,al:'c',max:320});
+ tx('Rentabilidad el primer año: '+(C.a1/C.P*100).toLocaleString('es-ES',{maximumFractionDigits:1})+' %',802,rY+112,15,{c:GRIS,al:'c',max:320});
+ const nota='Estimación orientativa con los datos de la página anterior ('+C.kwh.toLocaleString('es-ES').replace(/^(\d)(\d{3})$/,'$1.$2')+' kWh al año, '+Math.round(C.au*100)+'\u00a0% de autoconsumo a '+String(C.pl).replace('.',',')+' €/kWh y excedentes a '+String(C.pe).replace('.',',')+' €/kWh), con una subida de la luz del '+Math.round(AM_SUBE*100)+'\u00a0% al año y una pérdida de rendimiento de las placas del '+String(AM_DEG*100).replace('.',',')+'\u00a0% al año. No incluye la bonificación del IBI ni otras ayudas, que mejorarían la amortización.';
+ const ws=nota.split(' ');let lin='',ly=1428;for(const w of ws){const t=lin?lin+' '+w:w;if(ancho(t,12)>928){tx(lin,48,ly,12,{c:GRIS});ly+=15;lin=w;}else lin=t;}if(lin)tx(lin,48,ly,12,{c:GRIS});
+ return ult+1;}
+{const _epAm=ecoPortada;ecoPortada=async function(D){const x=arguments[3];const r=await _epAm.apply(this,arguments);
+ try{const B=AM_B;if(D&&!D.__am&&B&&x&&B.x&&B.x.id===x.id&&D.getPageCount()>=3){const C=amCalc(B.x,B.ed,B.precio);if(C){D.__am=1;await amPagina(D,B.x,C);}}}catch(e){console.error('amortización',e);}
+ return r;};}
 </script>
 
 </body>
