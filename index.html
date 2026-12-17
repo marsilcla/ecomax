@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-QKHNxWgklCePtKODcNDDM6HPVC8rdFz1XAfzAKdNpZ4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-uEYSiM9DMi23foB2sTnDUBL7NuG2rhnV5uwlqBjAQtI='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2797,6 +2797,105 @@ async function hrRecoge(){if(HR_ON||!me||!PEOPLE[me]||Date.now()-HR_T<60000)retu
    catch(er){console.error('firma remota',er);x.acep=prev;}}}
  catch(e){}finally{HR_ON=false;}}
 setInterval(hrRecoge,120000);setTimeout(hrRecoge,8000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(hrRecoge,1500);});
+/* Hoja de aceptación editable por completo desde «Editar presupuesto» (bloque hx*). En x.haEd solo se guarda lo que se cambia; lo demás sigue saliendo automático */
+const HX_CAMPOS=[['cliente','Cliente / Titular','c'],['fecha','Fecha de emisión','c'],['num','Presupuesto nº','c'],['ubic','Ubicación de la instalación','c'],['comercial','Tu comercial','c'],['importe','Importe total (€)','c'],
+ ['nombreF','Nombre y apellidos / Razón social','d'],['dni','DNI / NIE / CIF','d'],['tel','Teléfono de contacto','d'],['email','Correo electrónico','d'],['dir','Dirección de la instalación','d'],['cups','Código CUPS','d'],
+ ['lugar','En (población)','f'],['dia','Día','f'],['mes','Mes','f'],['anyo','Año (202_)','f'],['resp','Comercial / Responsable','f']];
+const HX_TX={
+ sub:{l:'Subtítulo (arriba a la derecha)',f:cg=>cg?'CONFORMIDAD DE PRESUPUESTO DE CARGADOR':'CONFORMIDAD DE PRESUPUESTO SOLAR'},
+ d1:{l:'Declaración · 1.er párrafo',f:()=>'El/la abajo firmante declara haber leído, comprendido y *aceptado íntegramente* el presupuesto arriba referenciado emitido por *Ecomax Energía*, incluyendo los equipos, especificaciones técnicas, importe total y condiciones generales detalladas en el mismo.'},
+ d2:{l:'Declaración · 2.º párrafo',f:()=>'Mediante la firma del presente documento, el cliente *autoriza expresamente a Ecomax Energía* a iniciar la tramitación técnica, administrativa y logística necesaria para la ejecución de la obra, reserva de equipos, legalización ante los organismos competentes y gestión de ayudas o bonificaciones aplicables, conforme a las condiciones acordadas en el presupuesto.'},
+ c1:{l:'Condición 1',f:()=>'*Forma de pago:* Según las condiciones indicadas en el presupuesto (por defecto: 70 % a la aceptación del presupuesto y 30 % al finalizar la instalación).'},
+ c2:{l:'Condición 2',f:cg=>cg?'*Alcance y exclusiones:* Se incluyen la instalación del punto de recarga según la ITC-BT-52 y el boletín eléctrico (CIE), según presupuesto. No se incluyen las tasas municipales del ayuntamiento correspondiente.':'*Alcance y exclusiones:* Se incluyen legalizaciones, certificados (CIE, registros) y gestión de bonificación del IBI según presupuesto. No se incluyen las tasas municipales del ayuntamiento correspondiente.'},
+ c3:{l:'Condición 3',f:()=>'*Documentación necesaria:* El cliente se compromete a facilitar copia del DNI/NIE, última factura eléctrica (donde figura el CUPS) y datos necesarios para la legalización y trámites municipales.'},
+ emp:{l:'Empresa (firma y sello)',f:()=>'Ecomax Energía'}};
+/* zonas de la plantilla (pt desde arriba, 1024 x 1536): tapa = rectángulo que se cubre, bg = color de fondo */
+const HX_Z={sub:{tapa:[430,88,552,27],bg:[1,1,1],x:975,y:108,w:540,sz:18,b:1,al:'r',col:[0.165,0.408,0.659],max:1},
+ d:{tapa:[68,696,888,174],bg:[1,1,1],x:74,y:713,w:876,sz:15,lh:1.53,gap:0.6,bot:864,col:[0.15,0.165,0.18],just:1},
+ c1:{tapa:[95,940,866,42],bg:[0.937,0.961,0.922],x:98,y:955,w:850,sz:14,lh:1.43,max:2,col:[0.15,0.165,0.18]},
+ c2:{tapa:[95,986,866,42],bg:[0.937,0.961,0.922],x:98,y:1001,w:850,sz:14,lh:1.43,max:2,col:[0.15,0.165,0.18]},
+ c3:{tapa:[95,1032,866,42],bg:[0.937,0.961,0.922],x:98,y:1047,w:850,sz:14,lh:1.43,max:2,col:[0.15,0.165,0.18]},
+ emp:{tapa:[621,1316,340,22],bg:[1,1,1],x:625,y:1331,w:330,sz:13,max:1,col:[0.227,0.247,0.275]}};
+{const p=HA_POS.find(q=>q[0]==='comercial'&&q[2]===1353);if(p)p[0]='resp';}
+function hxCg(x){try{return !!cgSolo(x);}catch(e){return false;}}
+function hxTxDef(x,k){return HX_TX[k].f(hxCg(x));}
+/* textos cambiados (solo los que no son el de la plantilla) */
+function hxTxCambiados(x){const o=(x&&x.haEd)||{},r={};Object.keys(HX_TX).forEach(k=>{if(o[k]!=null&&String(o[k]).trim()!==hxTxDef(x,k))r[k]=String(o[k]);});return r;}
+{const _hdHx=haDatos;haDatos=function(x,...r){const D=_hdHx.call(this,x,...r);try{D.resp=D.comercial;const o=x&&x.haEd;if(o)HX_CAMPOS.forEach(([k])=>{if(o[k]!=null)D[k]=String(o[k]);});
+ const a=x&&x.acep;if(a&&a.firma){if(a.nombre)D.nombreF=a.nombre;if(a.dni)D.dni=a.dni;if(a.cups)D.cups=a.cups;if(a.lugar)D.lugar=a.lugar;}
+ if(o)D.fijo=HX_CAMPOS.map(q=>q[0]).filter(k=>o[k]!=null);const t=hxTxCambiados(x);if(Object.keys(t).length){D.tx=t;try{D.txL=hxMaqueta(x,hxMideHtml);}catch(e){}}if(hxCg(x))D.cg=1;}catch(e){}return D;};}
+{const _haHx=haAbre;haAbre=function(x){const r=_haHx.apply(this,arguments);try{const o=x&&x.haEd;if(o&&!(x.acep&&x.acep.firma)&&HA_TMP){[['nombreF','nombreF'],['dni','dni'],['cups','cups'],['lugar','lugar']].forEach(([k,t])=>{if(o[k]!=null)HA_TMP[t]=String(o[k]);});haPinta();}}catch(e){}return r;};}
+/* reparto en líneas: «*texto*» sale en negrita, «\n» salta de línea */
+function hxPartes(s){const out=[];String(s||'').split('\n').forEach((par,pi)=>{const ws=[];let b=false;par.split('*').forEach((trozo,i)=>{if(i>0)b=!b;trozo.split(/\s+/).forEach((w,j,arr)=>{if(!w)return;ws.push({w,b});});});out.push(ws);});return out;}
+function hxLineas(s,ancho,mide){const L=[];hxPartes(s).forEach((ws,pi)=>{let cur=[],w=0;ws.forEach(t=>{const tw=mide(t.w,t.b),sp=cur.length?mide(' ',false):0;if(cur.length&&w+sp+tw>ancho){L.push({ws:cur,w,fin:false,par:pi});cur=[];w=0;}w+=(cur.length?mide(' ',false):0)+tw;cur.push(t);});L.push({ws:cur,w,fin:true,par:pi});});return L;}
+/* coloca cada zona cambiada: devuelve [{zona, sz, lineas:[{y,x,ws:[{w,b,x}]}]}] */
+function hxMaqueta(x,mide){const T=hxTxCambiados(x),out=[];const pon=(z,lin,sz,lh,y0,just)=>lin.map((l,i)=>{const sp=mide(' ',false,sz);let ex=0;if(just&&!l.fin&&l.ws.length>1)ex=(z.w-l.w)/(l.ws.length-1);let xx=z.al==='r'?z.x-l.w:z.x;const ws=l.ws.map(t=>{const r={w:t.w,b:t.b||z.b,x:xx};xx+=mide(t.w,t.b||z.b,sz)+sp+ex;return r;});return {y:y0[i],ws};});
+ if(T.sub!=null){const z=HX_Z.sub;let sz=z.sz,lin;const t=String(T.sub).replace(/\n/g,' ');for(;;){lin=hxLineas('*'+t.replace(/\*/g,'')+'*',99999,(w,b)=>mide(w,true,sz));if(lin[0].w<=z.w||sz<=9)break;sz-=0.5;}out.push({z,sz,ls:pon(z,lin.slice(0,1),sz,0,[z.y],false)});}
+ if(T.emp!=null){const z=HX_Z.emp;let sz=z.sz,lin;const t=String(T.emp).replace(/\n/g,' ');for(;;){lin=hxLineas(t,99999,(w,b)=>mide(w,b,sz));if(lin[0].w<=z.w||sz<=8)break;sz-=0.5;}out.push({z,sz,ls:pon(z,lin.slice(0,1),sz,0,[z.y],false)});}
+ if(T.d1!=null||T.d2!=null){const z=HX_Z.d,t1=T.d1!=null?T.d1:hxTxDef(x,'d1'),t2=T.d2!=null?T.d2:hxTxDef(x,'d2');let sz=z.sz,a,b,ys;
+  for(;;){const lh=sz*z.lh,gp=sz*z.gap;a=hxLineas(t1,z.w,(w,bb)=>mide(w,bb,sz));b=hxLineas(t2,z.w,(w,bb)=>mide(w,bb,sz));ys=[];let y=z.y-(15-sz)*0.85;a.forEach((l,i)=>{if(i&&a[i-1].fin)y+=gp;ys.push(y);y+=lh;});y+=gp;b.forEach((l,i)=>{if(i&&b[i-1].fin)y+=gp;ys.push(y);y+=lh;});if(ys[ys.length-1]<=z.bot||sz<=8)break;sz-=0.5;}
+  out.push({z,sz,ls:pon(z,a.concat(b),sz,0,ys,true)});}
+ if(T.c1!=null||T.c2!=null||T.c3!=null)['c1','c2','c3'].forEach(k=>{const tk=T[k]!=null?T[k]:hxTxDef(x,k),z=HX_Z[k];let sz=z.sz,lin;for(;;){lin=hxLineas(tk,z.w,(w,b)=>mide(w,b,sz));if(lin.length<=z.max||sz<=8)break;sz-=0.5;}
+  const lh=lin.length>z.max?Math.min(sz*z.lh,40/lin.length):sz*z.lh,y0=z.y-(lin.length>z.max?(z.sz-sz)*0.5+4:0);out.push({z,sz,ls:pon(z,lin,sz,lh,lin.map((l,i)=>y0+i*lh),false)});});
+ return out;}
+const HX_LIMPIA=s=>String(s??'').replace(/[^\x20-\x7E\xA0-\xFF€·–—‘’“”…]/g,'').replace(/\s+/g,' ').trim();
+{const _hpHx=haPagina;haPagina=async function(doc,x,...r){const idx=await _hpHx.call(this,doc,x,...r);
+ try{if(Object.keys(hxTxCambiados(x)).length){const L=window.PDFLib,pg=doc.getPage(idx),H=pg.getHeight(),f=await doc.embedFont(L.StandardFonts.Helvetica),fb=await doc.embedFont(L.StandardFonts.HelveticaBold);
+  const mide=(w,b,sz)=>{const fo=b?fb:f;let a=0;for(const ch of (HX_LIMPIA(w)||' '))a+=fo.widthOfTextAtSize(ch,sz);return a;};/* letra a letra: drawText no aplica el kerning que sí mide widthOfTextAtSize */
+  for(const B of hxMaqueta(x,mide)){const z=B.z,[tx,ty,tw,th]=z.tapa;pg.drawRectangle({x:tx,y:H-ty-th,width:tw,height:th,color:L.rgb(...z.bg)});
+   for(const l of B.ls)for(const t of l.ws){const s=HX_LIMPIA(t.w);if(s)pg.drawText(s,{x:t.x,y:H-l.y,size:B.sz,font:t.b?fb:f,color:L.rgb(...z.col)});}}}}catch(e){console.error('hoja aceptación (textos)',e);}
+ return idx;};}
+/* lo mismo en la vista previa en HTML */
+let HX_CV=null;function hxMideHtml(w,b,sz){if(!HX_CV)HX_CV=document.createElement('canvas').getContext('2d');HX_CV.font=(b?'bold ':'')+'100px Helvetica, Arial, sans-serif';return HX_CV.measureText(w).width*sz/100;}
+function hxHtmlTextos(x){try{const B=hxMaqueta(x,hxMideHtml);if(!B.length)return '';const P=v=>(v/10.24)+'%',Q=v=>(v/15.36)+'%',C=c=>'rgb('+c.map(v=>Math.round(v*255)).join(',')+')';
+ return B.map(b=>{const z=b.z,[tx,ty,tw,th]=z.tapa;return '<div style="position:absolute;left:'+P(tx)+';top:'+Q(ty)+';width:'+P(tw)+';height:'+Q(th)+';background:'+C(z.bg)+'"></div>'+
+  b.ls.map(l=>l.ws.map(t=>'<div class="ha-t" style="left:'+P(t.x)+';top:'+Q(l.y-b.sz*0.82)+';font-size:'+(b.sz/10.24*0.98)+'cqw;color:'+C(z.col)+(t.b?';font-weight:700':'')+'">'+esc(t.w)+'</div>').join('')).join('');}).join('');}catch(e){return '';}}
+{const _hhHx=haHojaHtml;haHojaHtml=function(x){const h=_hhHx.apply(this,arguments);try{const t=hxHtmlTextos(x);if(t)return h.replace(/^(<div class="ha-hoja"[^>]*>)/,'$1'+t);}catch(e){}return h;};}
+/* Caja dentro de «Editar presupuesto» */
+let HX_P=null,HX_PV=false;
+function hxAuto(x){const s=x.haEd;try{delete x.haEd;return haDatos(x,null,null);}finally{if(s)x.haEd=s;}}
+function hxValores(x){const o=x.haEd||{},A=hxAuto(x),D=haDatos(x,null,null),v={};HX_CAMPOS.forEach(([k])=>{v[k]=D[k]!=null?String(D[k]):'';});Object.keys(HX_TX).forEach(k=>{v[k]=o[k]!=null?String(o[k]):hxTxDef(x,k);});
+ if(HX_P&&HX_P.id===x.id)Object.assign(v,HX_P.v);return {v,A};}
+function hxCss(){if($id('hxCss'))return;const s=document.createElement('style');s.id='hxCss';s.textContent=
+'#hxBox{border:1px solid #a8dcbc;background:#f4fbf6;border-radius:12px;padding:10px 12px;margin:6px 0 14px}#hxBox>summary{cursor:pointer;font-weight:700;font-size:15px;color:#137a43}#hxBox h6{margin:12px 0 6px;font-size:13px;color:#1b2a6b;text-transform:uppercase;letter-spacing:.03em}'+
+'#hxBox .hx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}#hxBox label{font-size:12.5px;font-weight:600;color:#334;display:flex;flex-direction:column;gap:3px}#hxBox input,#hxBox textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;font-weight:400;padding:7px 8px;border:1px solid #cfd6e0;border-radius:8px;background:#fff;color:#141c2e}#hxBox textarea{min-height:64px;resize:vertical}'+
+'#hxBox .hx-mod{border-color:#e9a51a;background:#fffaf0}#hxBox .hx-bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}#hxBox .hx-pv{margin:10px 0 0;max-width:560px}#hxBox .hx-pv .ha-firma{animation:none;cursor:default}';document.head.appendChild(s);}
+function hxBoxHtml(x){const {v,A}=hxValores(x),fir=!!(x.acep&&x.acep.firma);const mod=k=>(HX_TX[k]?v[k].trim()!==hxTxDef(x,k):String(v[k]).trim()!==String(A[k]==null?'':A[k]).trim());
+ const inp=([k,l])=>'<label>'+esc(l)+'<input data-hx="'+k+'" value="'+esc(v[k])+'"'+(mod(k)?' class="hx-mod"':'')+(['dni','cups'].includes(k)?' autocapitalize="characters"':'')+'></label>';
+ const ta=k=>'<label>'+esc(HX_TX[k].l)+(k==='sub'||k==='emp'?'<input data-hx="'+k+'" value="'+esc(v[k])+'"'+(mod(k)?' class="hx-mod"':'')+'>':'<textarea data-hx="'+k+'"'+(mod(k)?' class="hx-mod"':'')+' rows="3">'+esc(v[k])+'</textarea>')+'</label>';
+ const g=c=>'<div class="hx-g">'+HX_CAMPOS.filter(q=>q[2]===c).map(inp).join('')+'</div>';
+ return '<details id="hxBox"'+(HX_P&&HX_P.open===false?'':' open')+'><summary>✍️ Hoja de aceptación para firmar (editar todos los datos)</summary>'+
+ '<p class="hint" style="margin:6px 0 0;font-size:12.5px">Cambia lo que quieras y pulsa «Guardar y volver a generar». Lo que no toques sigue saliendo solo con los datos del presupuesto. En los textos, lo que pongas entre *asteriscos* sale en negrita.'+(fir?' <b>Ya está firmada:</b> la hoja se rehace con la misma firma.':'')+'</p>'+
+ '<h6>Cabecera</h6>'+g('c')+'<h6>Datos del cliente para la tramitación</h6>'+g('d')+'<p class="hint" style="margin:4px 0 0;font-size:12px">El nombre y el DNI también salen debajo de la firma del cliente.</p>'+
+ '<h6>Lugar, fecha y firma</h6>'+g('f')+'<div class="hx-g" style="margin-top:8px">'+ta('emp')+'</div>'+
+ '<h6>Textos de la hoja</h6><div class="hx-g" style="grid-template-columns:1fr">'+ta('sub')+ta('d1')+ta('d2')+ta('c1')+ta('c2')+ta('c3')+'</div>'+
+ '<div class="hx-bar"><button type="button" class="btn sm" data-hxa="pv">'+(HX_PV?'🙈 Ocultar vista previa':'👁 Ver cómo queda la hoja')+'</button><button type="button" class="btn sm ghost" data-hxa="auto">↺ Volver a los datos automáticos</button></div>'+
+ (HX_PV?'<div class="hx-pv" id="hxPv">'+hxPrevia(x)+'</div>':'')+'</details>';}
+/* expediente provisional con lo que hay escrito, para la vista previa y para guardar */
+function hxLee(x){const {v,A}=hxValores(x),m=$id('modalSlot');if(m)m.querySelectorAll('[data-hx]').forEach(i=>{v[i.dataset.hx]=i.value;});const o={};
+ HX_CAMPOS.forEach(([k])=>{const s=String(v[k]??'').trim();if(s!==String(A[k]==null?'':A[k]).trim())o[k]=s;});
+ Object.keys(HX_TX).forEach(k=>{const s=String(v[k]??'').replace(/[ \t]+/g,' ').trim();if(s!==hxTxDef(x,k))o[k]=s;});return o;}
+function hxPrevia(x){try{haCss();const y=Object.assign({},x,{haEd:hxLee(x)});const a=y.acep;if(a&&a.firma){y.acep=Object.assign({},a);['nombreF','dni','cups','lugar'].forEach(k=>{const n=k==='nombreF'?'nombre':k;if(y.haEd[k]!=null)y.acep[n]=y.haEd[k];});}
+ const t=HA_TMP;HA_TMP=null;try{return haHojaHtml(y).replace('data-ha="firmar"','').replace('✍️ Toca aquí para firmar','Firma del cliente');}finally{HA_TMP=t;}}catch(e){console.error(e);return '';}}
+function hxPuede(x){return !!(x&&!(x.pres&&x.pres.haNo)&&!['descartado','rechazado'].includes(x.stage));}
+function hxPon(){try{const m=$id('modalSlot');const sv=m&&m.querySelector('[data-act="edSave"]');if(!sv){HX_P=null;return;}if($id('hxBox'))return;const x=sel!=null?E.find(z=>z.id===sel):null;if(!hxPuede(x))return;hxCss();haCss();
+ const rs=m.querySelector('[data-act="edReset"]');if(rs)rs.insertAdjacentHTML('afterend',hxBoxHtml(x));else{let ref=sv;while(ref.parentElement&&ref.parentElement!==m&&!ref.parentElement.querySelector('input,textarea,select'))ref=ref.parentElement;ref.insertAdjacentHTML('beforebegin',hxBoxHtml(x));}}catch(e){console.error('hxPon',e);}}
+new MutationObserver(()=>{if($id('modalSlot'))hxPon();}).observe(document.documentElement,{childList:true,subtree:true});
+function hxGuardaP(x){const m=$id('modalSlot');if(!m)return;const v={};m.querySelectorAll('[data-hx]').forEach(i=>{v[i.dataset.hx]=i.value;});const d=$id('hxBox');HX_P={id:x.id,v,open:d?d.open:true};}
+let HX_T=0;document.addEventListener('input',e=>{const i=e.target;if(!i||!i.dataset||!i.dataset.hx)return;const x=sel!=null?E.find(z=>z.id===sel):null;if(!x)return;hxGuardaP(x);
+ clearTimeout(HX_T);HX_T=setTimeout(()=>{const p=$id('hxPv');if(p)p.innerHTML=hxPrevia(x);const o=hxLee(x);document.querySelectorAll('#hxBox [data-hx]').forEach(q=>q.classList.toggle('hx-mod',o[q.dataset.hx]!=null));},250);});
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='hxBox'&&HX_P)HX_P.open=e.target.open;},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hxa]');if(!b)return;e.preventDefault();e.stopPropagation();const x=sel!=null?E.find(z=>z.id===sel):null;if(!x)return;
+ if(b.dataset.hxa==='pv'){hxGuardaP(x);HX_PV=!HX_PV;}
+ else{if(!confirm('¿Volver a poner en la hoja los datos y textos automáticos? Se pierde lo que hayas cambiado en la hoja (se aplica al guardar).'))return;const s=x.haEd;delete x.haEd;HX_P=null;const A=hxValores(x).v;if(s)x.haEd=s;HX_P={id:x.id,v:A,open:true};}
+ const d=$id('hxBox');if(d)d.outerHTML=hxBoxHtml(x);},true);
+/* al guardar: se apunta en x.haEd lo cambiado (y, si ya está firmada, el nombre, DNI, CUPS y lugar también en la firma) */
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="edSave"]');if(!b||!$id('hxBox'))return;const x=sel!=null?E.find(z=>z.id===sel):null;if(!x)return;
+ try{const o=hxLee(x),antes=JSON.stringify(x.haEd||{}),ahora=JSON.stringify(o);HX_P=null;if(antes===ahora)return;
+  if(Object.keys(o).length)x.haEd=o;else delete x.haEd;
+  const a=x.acep;if(a&&a.firma){['nombreF','dni','cups','lugar'].forEach(k=>{const n=k==='nombreF'?'nombre':k;const s=o[k]!=null?o[k]:null;if(s!=null&&s!==a[n])a[n]=s;});}
+  const ant=JSON.parse(antes),cam=[...HX_CAMPOS.map(q=>[q[0],q[1]]),...Object.keys(HX_TX).map(k=>[k,HX_TX[k].l])].filter(([k])=>String(ant[k]??'')!==String(o[k]??'')).map(q=>q[1]);
+  log(x,'✍️ Hoja de aceptación editada',cam.join(', '));save();}catch(er){console.error('hoja editable',er);}},true);
 </script>
 
 </body>

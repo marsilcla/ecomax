@@ -4,16 +4,19 @@ const SB=window.supabase.createClient('https://ygytxcsdrufrwguhaear.supabase.co'
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const POS=[['cliente',76,234,336,17,1],['fecha',460,234,220,17,1],['num',721,234,205,17,1],['ubic',76,290,336,15,1],['comercial',460,290,220,17,1],['importe',878,292,150,19,1,'r'],
  ['nombreF',84,452,404,16],['dni',538,452,404,16],['tel',84,514,404,16],['email',538,514,404,16],['dir',84,577,404,14],['cups',538,577,404,16],
- ['lugar',220,1120,232,15],['dia',509,1120,60,15,0,'c'],['mes',656,1120,180,15,0,'c'],['anyo',808,1120,20,15],['nombreF',140,1331,236,14],['dni',182,1353,194,14],['comercial',744,1353,180,14]];
+ ['lugar',220,1120,232,15],['dia',509,1120,60,15,0,'c'],['mes',656,1120,180,15,0,'c'],['anyo',808,1120,20,15],['nombreF',140,1331,236,14],['dni',182,1353,194,14],['resp',744,1353,180,14]];
 const FZ={x:62,y:1184,w:420,h:96};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tok=(new URLSearchParams(location.search).get('t')||'').trim();
 let D=null,FIRMA='';
 function hoy(){const d=new Date();return {dia:String(d.getDate()),mes:MES[d.getMonth()],anyo:String(d.getFullYear()).slice(-1)};}
-function hojaHtml(){const V=Object.assign({},D,hoy(),{nombreF:$('fNom')?$('fNom').value.trim():D.nombreF,dni:$('fDni')?$('fDni').value.trim().toUpperCase():D.dni,cups:$('fCups')?$('fCups').value.trim().toUpperCase():D.cups,lugar:$('fLug')?$('fLug').value.trim():D.lugar});
+function hojaHtml(){const H=hoy();(D.fijo||[]).forEach(k=>{delete H[k];});const V=Object.assign({resp:D.comercial},D,H,{nombreF:$('fNom')?$('fNom').value.trim():D.nombreF,dni:$('fDni')?$('fDni').value.trim().toUpperCase():D.dni,cups:$('fCups')?$('fCups').value.trim().toUpperCase():D.cups,lugar:$('fLug')?$('fLug').value.trim():D.lugar});
  const t=POS.map(([k,X,Y,mw,sz,bl,al])=>{const v=V[k];if(!v)return '';const left=al==='r'?(X-mw):al==='c'?(X-mw/2):X;
   return '<div class="t'+(bl?' bl':'')+'" style="left:'+(left/10.24)+'%;top:'+((Y-sz*0.82)/15.36)+'%;width:'+(mw/10.24)+'%;font-size:'+(sz/10.24*0.98)+'cqw;text-align:'+(al==='r'?'right':al==='c'?'center':'left')+'">'+esc(v)+'</div>';}).join('');
- return '<div class="hoja">'+t+'<div class="firma'+(FIRMA?' ok':'')+'" id="zona" style="left:'+(FZ.x/10.24)+'%;top:'+(FZ.y/15.36)+'%;width:'+(FZ.w/10.24)+'%;height:'+(FZ.h/15.36)+'%">'+(FIRMA?'<img src="'+FIRMA+'" alt="Firma">':'✍️ Toca aquí para firmar')+'</div></div>';}
+ const P=v=>(v/10.24)+'%',Q=v=>(v/15.36)+'%',C=c=>'rgb('+c.map(v=>Math.round(v*255)).join(',')+')';
+ const tx=(Array.isArray(D.txL)?D.txL:[]).map(b=>{const z=b.z||{},r=z.tapa||[0,0,0,0];return '<div style="position:absolute;left:'+P(r[0])+';top:'+Q(r[1])+';width:'+P(r[2])+';height:'+Q(r[3])+';background:'+C(z.bg||[1,1,1])+'"></div>'+
+  (b.ls||[]).map(l=>(l.ws||[]).map(w=>'<div class="t" style="left:'+P(w.x)+';top:'+Q(l.y-b.sz*0.82)+';font-size:'+(b.sz/10.24*0.98)+'cqw;color:'+C(z.col||[0,0,0])+(w.b?';font-weight:700':'')+'">'+esc(w.w)+'</div>').join('')).join('');}).join('');
+ return '<div class="hoja"'+(D.cg?' style="background-image:url(fichas/img/hoja-aceptacion-cargador.jpg)"':'')+'>'+tx+t+'<div class="firma'+(FIRMA?' ok':'')+'" id="zona" style="left:'+(FZ.x/10.24)+'%;top:'+(FZ.y/15.36)+'%;width:'+(FZ.w/10.24)+'%;height:'+(FZ.h/15.36)+'%">'+(FIRMA?'<img src="'+FIRMA+'" alt="Firma">':'✍️ Toca aquí para firmar')+'</div></div>';}
 function cab(sub){return '<div class="top"><img src="icons/icon-192.png?v=2" alt="Ecomax"><div><h1>Hoja de aceptación del presupuesto</h1><p>'+esc(sub||'Ecomax Energía')+'</p></div></div>';}
 function msg(icon,tit,txt){$('app').innerHTML=cab()+'<div class="card ok-msg"><div class="big">'+icon+'</div><h2>'+esc(tit)+'</h2><p class="hint">'+txt+'</p><p class="hint">Si tienes dudas, llámanos al <a href="tel:+34654094963">654 094 963</a>.</p></div>';}
 function pinta(){$('app').innerHTML=cab((D.cliente?D.cliente+' · ':'')+'Presupuesto nº '+(D.num||''))+
