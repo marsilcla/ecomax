@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-KnaKm0xmqkLfAFvIU+o9rOnvRHm69g9di4gaCoPeMqE='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-Fu3hgVL43TDXwUp170p5DLJDIyAqlxzYvy8YvNY9cQ0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2947,6 +2947,19 @@ async function amPagina(D,x,C){const L=window.PDFLib,ult=D.getPageCount()-1;cons
 {const _epAm=ecoPortada;ecoPortada=async function(D){const x=arguments[3];const r=await _epAm.apply(this,arguments);
  try{const B=AM_B;if(D&&!D.__am&&B&&x&&B.x&&B.x.id===x.id&&D.getPageCount()>=3){const C=amCalc(B.x,B.ed,B.precio);if(C){D.__am=1;await amPagina(D,B.x,C);}}}catch(e){console.error('amortización',e);}
  return r;};}
+/* Grúa y estructura Solarbloc: tarjeta con imagen en «EQUIPOS INCLUIDOS EN LA INSTALACIÓN» del PDF (bloque gsb*), según el desplegable de «Editar presupuesto» (x.gruaSB) o fv.grua/fv.solarBloc */
+const GSB_IMG={sb:'fichas/img/solarbloc.jpg',grua:'fichas/img/grua.jpg'},GSB_URL={};
+FICHA_IMG.push(GSB_IMG.sb,GSB_IMG.grua);
+function gsbCarga(){Object.values(GSB_IMG).forEach(p=>{if(GSB_URL[p])return;Promise.resolve().then(()=>asset(p,'url')).then(u=>{if(u)GSB_URL[p]=u;}).catch(()=>{});});}
+gsbCarga();
+function gsbVal(x){try{if(!x)return 'no';if(x.gruaSB)return x.gruaSB;if(x.manual&&x.fv)return egsVal(x);return 'no';}catch(e){return 'no';}}
+{const _bpGsb=buildPresPDF;buildPresPDF=function(x,...r){try{const ed=r[5];if(ed&&Array.isArray(ed.equipos)){const v=gsbVal(x),mios=Object.values(GSB_IMG);
+ const eq=ed.equipos.filter(e=>!(e&&mios.includes(e.img)));const A=[];
+ if(v==='ambos'||v==='sb')A.push({img:GSB_IMG.sb,t:'ESTRUCTURA',s:'Solarbloc',d:'Soporte de hormigón',ficha:null});
+ if(v==='ambos'||v==='grua')A.push({img:GSB_IMG.grua,t:'GRÚA',s:'Camión grúa',d:'Para la instalación',ficha:null});
+ if(A.length||eq.length!==ed.equipos.length){r[5]=Object.assign({},ed,{equipos:eq.concat(A)});
+  if(A.length){if(!r[3]||typeof r[3]!=='object')r[3]={};A.forEach(c=>{if(!r[3][c.img]&&GSB_URL[c.img])r[3][c.img]=GSB_URL[c.img];});if(A.some(c=>!r[3][c.img]))gsbCarga();}}}}catch(e){console.error('grúa/Solarbloc',e);}
+ return _bpGsb.call(this,x,...r);};}
 </script>
 
 </body>
