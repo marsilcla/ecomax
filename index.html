@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-VS4GSYVXlXiJNpjxIqiA5E8eeOcZAZnDzrbv1kvmmyE='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-OwrRvXs4kh/HjO/FGkejVuIphYrnHUnHxNXY248zbgs='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3336,6 +3336,107 @@ window.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;co
 /* Añadir/quitar la hoja o firmarla rehace la hoja con haPagina: los textos de aire se mantienen porque van en x.haEd */
 {const _rdAA=renderDetail;renderDetail=function(){const r=_rdAA.apply(this,arguments);try{const x=sel!=null?E.find(z=>z.id===sel):null,d=$id('detail');if(x&&x.aire&&d){const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(/Aerotermia:/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Aerotermia: precio según presupuesto de Taclia\.?/,'Aire acondicionado: precio según el presupuesto.').replace(/Aerotermia: no hay tarifa cargada\. Pon tú el precio\.?/,'Aire acondicionado: precio según el presupuesto.');}}catch(e){}return r;};}
 /* ==== AA-FIN ==== */
+/* ==== CX-INI ==== Calculadora CaixaBank (oficina y dirección): las hojas del Excel «CAIXABANK PC calculadora 2026 CON CALEFACCION» pasadas a la app. Coeficientes copiados tal cual del Excel; fórmulas iguales que sus celdas. */
+const CX_P=[
+ {id:'jdy',n:'Estándar Empresas',c:'JDY',tin:0.0495,min:300,max:150000,t:'std',quien:'Solo empresas',plazos:'De 25 a 84 meses (hasta 120 meses solo para fotovoltaica y aerotermia)',
+  f:[[36,0.02994845338054405],[48,0.023006650951893744],[60,0.018848335015515635],[72,0.016081749970083357],[84,0.014110426813434598],[96,0.012636129037601645,1],[108,0.011493167930168182,1],[120,0.01058212869746235,1]]},
+ {id:'je9',n:'Gratuita Empresas',c:'JE9',min:150,max:150000,t:'grat',quien:'Solo empresas',plazos:'De 3 a 24 meses',
+  f:[[3,0.02],[6,0.035],[12,0.0375],[15,0.0525],[18,0.065],[24,0.07]]},
+ {id:'je0',n:'Estándar Fotovoltaica Particulares',c:'JE0',tin:0.0625,min:3000,max:30000,t:'std',quien:'Solo particulares y fotovoltaica/aerotermia',plazos:'De 25 a 120 meses',
+  f:[[36,0.03053534151665484],[48,0.023599819866437284],[60,0.01944926168413664],[72,0.01669115399811296],[84,0.0147286997354563],[96,0.01326349536327769],[108,0.01212975678085829],[120,0.011228009686669012]]},
+ {id:'je6',n:'Estándar Particulares',c:'JE6',tin:0.0675,min:150,max:30000,t:'std',quien:'Solo particulares',plazos:'De 25 a 72 meses',
+  f:[[36,0.030762921378024173],[48,0.02383042795611572],[60,0.019683460664515273],[72,0.016929214034221388]]},
+ {id:'jeb',n:'Gratuita Particulares',c:'JEB',min:150,max:30000,t:'grat',quien:'Solo particulares · comisión de apertura financiada',plazos:'De 3 a 24 meses',
+  f:[[3,0.02],[6,0.035],[12,0.0375],[15,0.0525],[18,0.065],[24,0.07]]},
+ {id:'qfe',n:'Campaña Calefacción',c:'QFE',min:150,max:30000,t:'grat',quien:'Gratuita · comisión de apertura financiada',plazos:'12 y 24 meses',marcas:'Kosner, Warmhaus, Sime, De Dietrich, Greenheiss',
+  f:[[12,0],[24,0.035]]},
+ {id:'s8y',n:'Campaña Baño',c:'S8Y',min:2500,max:30000,t:'grat',quien:'Gratuita · comisión de apertura financiada',plazos:'12 y 24 meses',aviso:'Importe mínimo 2.500 €',
+  f:[[12,0],[24,0.03]]},
+ {id:'fija',n:'Cuota fija',c:'JOJ · JOG · JOI',tin:0.0725,min:150,max:5000,t:'fija',quien:'Cuotas fijas al mes',plazos:'De 6 a 60 meses',
+  f:[['JOJ',50,250,2400,2000],['JOG',70,400,3200,2700],['JOI',90,450,4500,4500]]}
+];
+/* Funciones financieras de Excel (type 0) */
+function cxNPER(r,pmt,pv){return Math.log(pmt/(pmt+r*pv))/Math.log(1+r);} /* Excel NPER(r;pmt;pv) con fv=0 */
+function cxFV(r,n,pmt,pv){const q=Math.pow(1+r,n);return -(pv*q+pmt*(q-1)/r);}
+function cxRound(v,d){const m=Math.pow(10,d);return Math.round((v+Number.EPSILON*Math.sign(v))*m)/m;}
+/* Devuelve las filas calculadas de un producto para un importe */
+function cxCalc(p,imp,prot){imp=Number(imp)||0;
+ if(p.t==='std')return p.f.map(([m,k,soloFv])=>({m,ap:0,apE:0,coef:k,cuota:imp*k,total:imp*k*m,soloFv:!!soloFv}));
+ if(p.t==='grat')return p.f.map(([m,pc])=>{const apE=imp*pc;const cuota=pc?(imp+apE)/m:imp/m;return {m,ap:pc,apE,cuota,total:cuota*m};});
+ /* Cuota fija: hoja «CUOTA FIJA» (filas 14-16). Seguro = ROUND(0,4%·importe;2) con protección. */
+ const seg=prot?0.004:0,segE=cxRound(seg*imp,2),r=p.tin/12;
+ return p.f.map(([cod,cf,mn,mxNo,mxSi],i)=>{
+  const neto=cf-segE,nper=cxNPER(r,neto,-imp);const n=isFinite(nper)&&nper>0?Math.ceil(nper-1e-12):NaN;
+  /* La fila JOI del Excel usa el seguro sin redondear (B8*C28) para la cuota final */
+  const netoFin=cod==='JOI'?cf-imp*seg:neto;
+  const fin=isFinite(n)?cxFV(r,n,netoFin,-imp)+cf:NaN;
+  const mx=prot?mxSi:mxNo;
+  return {cod,m:n,cuota:cf,fin,segE,min:mn,max:mx,fuera:imp<mn||imp>mx,total:isFinite(n)?cf*(n-1)+fin:NaN};});}
+Object.assign(VIEWT,{'cxb':'Calculadora CaixaBank'});
+const CX_ROLES=['oficina','direccion'];
+const CX={p:(function(){try{return localStorage.getItem('eqCxP')||'jdy';}catch(e){return 'jdy';}})(),imp:(function(){try{return Number(localStorage.getItem('eqCxImp'))||10000;}catch(e){return 10000;}})(),prot:false};
+{const _miX=menuItems;menuItems=function(){const r=_miX.apply(this,arguments);try{if(CX_ROLES.includes(role())&&!r.some(x=>x[0]==='cxb'))r.push(['cxb','Calculadora CaixaBank','Cuotas de financiación',0]);}catch(e){}return r;};}
+{const _rX=render;render=function(a){if(me&&view==='cxb'){renderTop();return renderCxb();}return _rX.apply(this,arguments);};}
+function cxEur(n,d){if(!isFinite(n))return '—';return Number(n).toLocaleString('es-ES',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d,useGrouping:'always'})+' €';}
+function cxPct(n){return (n*100).toLocaleString('es-ES',{maximumFractionDigits:2})+' %';}
+function cxCss(){if($id('cxCss'))return;const st=document.createElement('style');st.id='cxCss';st.textContent=
+ '.cx-top{display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:16px;align-items:end;margin-bottom:14px}@media(max-width:700px){.cx-top{grid-template-columns:1fr}}'+
+ '.cx-imp label{display:flex;flex-direction:column;gap:4px;font-weight:600}.cx-imp input{font-size:24px;font-weight:700;padding:10px 12px;width:100%;box-sizing:border-box}'+
+ '.cx-pills{display:flex;flex-wrap:wrap;gap:6px}.cx-pill{border:1px solid var(--line);background:var(--panel,#fff);color:inherit;font:inherit;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13px;line-height:1.2;text-align:left}.cx-pill small{display:block;opacity:.65;font-size:11px}.cx-pill.on{background:var(--accent);border-color:var(--accent);color:#fff}'+
+ '.cx-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel,#fff)}.cx-card h2{margin:0 0 4px;font-size:20px}.cx-cond{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.cx-cond span{background:rgba(127,127,127,.12);border-radius:8px;padding:4px 9px;font-size:13px}'+
+ '.cx-warn{background:#fff4e5;color:#8a4b00;border:1px solid #f5c27a;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}[data-theme=dark] .cx-warn{background:#3a2a10;color:#ffd08a;border-color:#7a5a20}'+
+ '.cx-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.cx-t th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;opacity:.7;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}.cx-t th:first-child,.cx-t td:first-child{text-align:left}'+
+ '.cx-t td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}.cx-t td.cx-q{font-size:18px;font-weight:700;color:var(--accent)}.cx-t tr.cx-off td{opacity:.45}.cx-t .cx-tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px;background:rgba(127,127,127,.15)}'+
+ '.cx-prot{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-weight:600}.cx-nota{font-size:12px;opacity:.75;margin-top:12px;line-height:1.45}'+
+ '@media(max-width:600px){.cx-t .cx-hm{display:none}.cx-t td{padding:9px 5px}.cx-t td.cx-q{font-size:16px}}';
+ document.head.appendChild(st);}
+function renderCxb(){cxCss();
+ if(!CX_ROLES.includes(role())){$id('main').innerHTML='<section class="panel page"><p>No tienes acceso a la Calculadora CaixaBank.</p></section>';return;}
+ $id('main').innerHTML='<section class="panel page" style="max-width:1000px;margin:0 auto">'+
+  '<div class="cx-top"><div class="cx-imp"><label>Importe a financiar<input type="text" inputmode="decimal" id="cxImp" value="'+esc(String(CX.imp).replace('.',','))+'" autocomplete="off"></label></div>'+
+  '<div class="cx-pills" id="cxPills">'+CX_P.map(p=>'<button type="button" class="cx-pill'+(p.id===CX.p?' on':'')+'" data-cxp="'+p.id+'">'+esc(p.n)+'<small>'+esc(p.c)+'</small></button>').join('')+'</div></div>'+
+  '<div id="cxRes"></div></section>';
+ const i=$id('cxImp');i.addEventListener('input',()=>{const v=cxNum(i.value);CX.imp=v;try{localStorage.setItem('eqCxImp',String(v));}catch(e){}cxPinta();});
+ i.addEventListener('blur',()=>{if(CX.imp)i.value=CX.imp.toLocaleString('es-ES',{maximumFractionDigits:2,useGrouping:'always'});});
+ i.addEventListener('focus',()=>{i.value=CX.imp?String(CX.imp).replace('.',','):'';i.select();});
+ i.dispatchEvent(new Event('blur'));
+ $id('cxPills').addEventListener('click',e=>{const b=e.target.closest('[data-cxp]');if(!b)return;CX.p=b.dataset.cxp;try{localStorage.setItem('eqCxP',CX.p);}catch(er){}
+  document.querySelectorAll('#cxPills .cx-pill').forEach(x=>x.classList.toggle('on',x===b));cxPinta();});
+ cxPinta();}
+/* «12.345,67» o «12345.67» → número */
+function cxNum(s){s=String(s||'').replace(/[€\s]/g,'');if(!s)return 0;
+ if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+ const n=Number(s);return isFinite(n)&&n>0?n:0;}
+function cxPinta(){const R0=$id('cxRes');if(!R0)return;const p=CX_P.find(z=>z.id===CX.p)||CX_P[0],imp=CX.imp;
+ const avisos=[];
+ if(!imp)avisos.push('Escribe el importe a financiar.');
+ else if(p.t==='fija'){if(imp>5000)avisos.push('Consulte otras condiciones (más de 5.000 €).');else if(imp<150)avisos.push('Importe mínimo a financiar: 150 €.');}
+ else if(imp<p.min||imp>p.max)avisos.push('Este producto financia entre '+cxEur(p.min,0)+' y '+cxEur(p.max,0)+'.');
+ if(p.aviso&&imp&&imp<p.min&&p.t!=='fija'&&!avisos.length)avisos.push(p.aviso);
+ let h='<div class="cx-card"><h2>'+esc(p.n)+' <span class="hint" style="font-size:14px;font-weight:600">'+esc(p.c)+'</span></h2>'+
+  '<div class="cx-cond">'+(p.tin!=null?'<span>TIN '+cxPct(p.tin)+'</span>':'<span>Sin intereses</span>')+
+  '<span>'+(p.t==='fija'?'Entre 150 € y 5.000 €':'Entre '+cxEur(p.min,0)+' y '+cxEur(p.max,0))+'</span><span>'+esc(p.plazos)+'</span><span>'+esc(p.quien)+'</span>'+
+  (p.marcas?'<span>Marcas: '+esc(p.marcas)+'</span>':'')+(p.aviso?'<span><b>'+esc(p.aviso)+'</b></span>':'')+'</div>'+
+  avisos.map(a=>'<div class="cx-warn">'+esc(a)+'</div>').join('');
+ const R=cxCalc(p,imp,CX.prot);
+ if(p.t==='std'){
+  h+='<table class="cx-t"><thead><tr><th>Plazo</th><th class="cx-hm">Apertura</th><th class="cx-hm">Coeficiente</th><th>Cuota al mes</th><th>Total a pagar</th></tr></thead><tbody>'+
+   R.map(r=>'<tr><td><b>'+r.m+' meses</b>'+(r.soloFv?'<span class="cx-tag">Solo FV y aerotermia</span>':'')+'</td><td class="cx-hm">0 €</td><td class="cx-hm">'+r.coef.toLocaleString('es-ES',{minimumFractionDigits:6,maximumFractionDigits:6})+'</td><td class="cx-q">'+cxEur(r.cuota)+'</td><td>'+cxEur(r.total)+'</td></tr>').join('')+'</tbody></table>';
+ }else if(p.t==='grat'){
+  h+='<table class="cx-t"><thead><tr><th>Plazo</th><th>Apertura</th><th class="cx-hm">Apertura €</th><th>Cuota al mes</th><th>Total a pagar</th></tr></thead><tbody>'+
+   R.map(r=>'<tr><td><b>'+r.m+' meses</b></td><td>'+cxPct(r.ap)+'</td><td class="cx-hm">'+cxEur(r.apE)+'</td><td class="cx-q">'+cxEur(r.cuota)+'</td><td>'+cxEur(r.total)+'</td></tr>').join('')+'</tbody></table>'+
+   '<p class="cx-nota">La comisión de apertura va financiada: cuota = (importe + apertura) ÷ meses.</p>';
+ }else{
+  h+='<label class="cx-prot"><input type="checkbox" id="cxProt"'+(CX.prot?' checked':'')+'> Con protección (seguro de vida, incapacidad y desempleo, 0,4 % del importe)</label>'+
+   (CX.prot&&imp?'<p class="hint" style="margin:-6px 0 10px">Importe del seguro: '+cxEur(cxRound(0.004*imp,2))+'</p>':'')+
+   '<table class="cx-t"><thead><tr><th>Tarifa</th><th>Cuota fija</th><th>Nº de cuotas</th><th>Última cuota</th><th class="cx-hm">Total a pagar</th></tr></thead><tbody>'+
+   R.map(r=>'<tr'+(r.fuera?' class="cx-off"':'')+'><td><b>'+r.cod+'</b><br><small class="hint">'+cxEur(r.min,0)+' a '+cxEur(r.max,0)+'</small></td><td class="cx-q">'+cxEur(r.cuota,0)+'</td><td>'+(isFinite(r.m)?r.m:'—')+'</td><td>'+cxEur(r.fin)+'</td><td class="cx-hm">'+cxEur(r.total)+'</td></tr>').join('')+'</tbody></table>'+
+   '<p class="cx-nota">Estas cuotas incluyen protección de vida, incapacidad y desempleo si se marca la casilla. El importe de la última cuota puede variar según la fecha de la operación, pero nunca será superior a las cuotas fijas. Las tarifas en gris no admiten este importe.</p>';
+ }
+ h+='<p class="cx-nota">Calculadora CaixaBank 2026 (con calefacción). La información reflejada carece de valor contractual.</p></div>';
+ R0.innerHTML=h;
+ const pc=$id('cxProt');if(pc)pc.addEventListener('change',()=>{CX.prot=pc.checked;cxPinta();});}
+/* ==== CX-FIN ==== */
 </script>
 
 </body>
