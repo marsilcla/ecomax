@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-r9FGvyuxMuMauRg//jYYRddjhc/IyWk5UU2h+uRL8ls='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-VS4GSYVXlXiJNpjxIqiA5E8eeOcZAZnDzrbv1kvmmyE='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2996,6 +2996,346 @@ function mkhHtml(M){if(!M)return '';const Z=MKH_Z,P=v=>(v/10.24)+'%',Q=v=>(v/15.
   caja(Z.sello,'#fff')+'<div class="ha-t" style="left:'+P(Z.sello[0])+';top:'+Q(Z.selloY-10.5)+';width:'+P(Z.sello[2])+';text-align:center;font-size:'+cq(12.5)+';font-style:italic;color:#a1a8b5">'+esc(M.sello)+'</div>'+
   caja(Z.pie,'#1c2a6b')+'<div class="ha-t" style="left:0;top:'+Q(Z.pieY-15)+';width:100%;text-align:center;font-size:'+cq(18)+';color:#fff">'+esc(M.pie)+'</div>';}
 {const _mkhH=haHojaHtml;haHojaHtml=function(x){const h=_mkhH.apply(this,arguments);try{const m=mkhM(x);if(m){const D=haDatos(x,null,null);const t=mkhHtml(D.mk);if(t)return h.replace(/^(<div class="ha-hoja"[^>]*>)/,'$1'+t);}}catch(e){}return h;};}
+
+/* ==== AA-INICIO (aire acondicionado) ==== */
+/* Presupuesto de aire acondicionado (bloque aa*): pestaña «❄️ Presupuesto aire» en la Bandeja (oficina/dirección). Formulario editable (cliente, instalación, equipos Kosner de las fichas o a mano, partidas típicas, descuento, IVA, condiciones), PDF propio con el logo de la empresa elegida, fichas técnicas y hoja de aceptación. Datos en x.aire; el PDF va a x.pres como los demás presupuestos */
+Object.assign(VIEWT,{'presAire':'Presupuesto de aire acondicionado'});
+const AA_FICHAS={
+ aireNova:['fichas/aire-split-nova-evo.pdf','Kosner Split Nova Evo serie N'],
+ aireSupra:['fichas/aire-split-supra-iconik.pdf','Kosner Split Supra Iconik'],
+ aireCond:['fichas/aire-conductos-24-71.pdf','Kosner conductos KSTI-24/71 CD Nova Evo'],
+ aireMulti:['fichas/aire-conductos-multi.pdf','Kosner conductos y exteriores multi Nova']};
+const AA_IMG={nova:'fichas/img/aire-split-nova-evo.jpg',supra:'fichas/img/aire-split-supra-iconik.jpg',cond:'fichas/img/split-kosner-conductos-nova-evo.jpg',condi:'fichas/img/aire-conductos-interior.jpg',ext:'fichas/img/aire-multi-exterior.jpg'};
+/* [clave, grupo, tipo (tarjeta), nombre, modelo, frío kW, calor kW, frigorías, SEER, SCOP, ficha, imagen] */
+const AA_CAT=[
+ ['nova09','Split de pared Kosner Nova Evo serie N','SPLIT DE PARED','Kosner Nova Evo 09N','KSTI 09N/25 NOVA EVO',2.64,2.93,2269,'6,9 (A++)','4,0 (A+)','aireNova','nova'],
+ ['nova12','Split de pared Kosner Nova Evo serie N','SPLIT DE PARED','Kosner Nova Evo 12N','KSTI 12N/35 NOVA EVO',3.52,3.81,3026,'7,0 (A++)','4,1 (A+)','aireNova','nova'],
+ ['nova18','Split de pared Kosner Nova Evo serie N','SPLIT DE PARED','Kosner Nova Evo 18N','KSTI 18N/50 NOVA EVO',5.27,5.57,4539,'7,0 (A++)','4,0 (A+)','aireNova','nova'],
+ ['nova24','Split de pared Kosner Nova Evo serie N','SPLIT DE PARED','Kosner Nova Evo 24N','KSTI 24N/71 NOVA EVO',7.09,7.32,6052,'6,5 (A++)','4,0 (A+)','aireNova','nova'],
+ ['supra09','Split de pared Kosner Supra Iconik (blanco o negro)','SPLIT DE PARED','Kosner Supra Iconik 09','KSTI 09/25 SUPRA ICONIK',2.68,3.35,2305,'8,5 (A+++)','4,6 (A++)','aireSupra','supra'],
+ ['supra12','Split de pared Kosner Supra Iconik (blanco o negro)','SPLIT DE PARED','Kosner Supra Iconik 12','KSTI 12/35 SUPRA ICONIK',3.58,3.90,3079,'8,5 (A+++)','4,6 (A++)','aireSupra','supra'],
+ ['supra18','Split de pared Kosner Supra Iconik (blanco o negro)','SPLIT DE PARED','Kosner Supra Iconik 18','KSTI 18/50 SUPRA ICONIK',5.26,5.80,4523,'8,5 (A+++)','4,6 (A++)','aireSupra','supra'],
+ ['supra24','Split de pared Kosner Supra Iconik (blanco o negro)','SPLIT DE PARED','Kosner Supra Iconik 24','KSTI 24/71 SUPRA ICONIK',7.03,7.12,6046,'8,5 (A+++)','4,7 (A++)','aireSupra','supra'],
+ ['cond24','Conductos Kosner Nova Evo (1x1)','CONDUCTOS','Kosner conductos Nova Evo 24','KSTI-24/71 CD NOVA EVO wifi',7.1,8.0,6105,'6,6 (A++)','4,2 (A+)','aireCond','cond'],
+ ['condm09','Unidad interior de conductos para multi (Nova Evo)','CONDUCTOS MULTI','Kosner conductos multi 09','KSTI 09/35 CD/M NOVA EVO',2.64,2.929,2270,'','','aireMulti','condi'],
+ ['condm12','Unidad interior de conductos para multi (Nova Evo)','CONDUCTOS MULTI','Kosner conductos multi 12','KSTI 12/35 CD/M NOVA EVO',3.499,3.799,3009,'','','aireMulti','condi'],
+ ['condm18','Unidad interior de conductos para multi (Nova Evo)','CONDUCTOS MULTI','Kosner conductos multi 18','KSTI 18/50 CD/M NOVA EVO',5.299,5.999,4557,'','','aireMulti','condi'],
+ ['condm24','Unidad interior de conductos para multi (Nova Evo)','CONDUCTOS MULTI','Kosner conductos multi 24','KSTI 24/71 CD/M NOVA EVO',7.1,8.0,6105,'','','aireMulti','condi'],
+ ['ext2x1','Unidad exterior multisplit Kosner Nova','UNIDAD EXTERIOR','Kosner exterior multi 2x1','KSTI-M2 18/50N',5.275,5.568,4537,'6,0 (A+)','3,8 (A)','aireMulti','ext'],
+ ['ext3x1','Unidad exterior multisplit Kosner Nova','UNIDAD EXTERIOR','Kosner exterior multi 3x1','KSTI-M3 27/79N',7.913,8.206,6805,'6,1 (A++)','4,0 (A+)','aireMulti','ext'],
+ ['ext4x1a','Unidad exterior multisplit Kosner Nova','UNIDAD EXTERIOR','Kosner exterior multi 4x1','KSTI-M4 28/80N',9.0,9.2,7055,'6,1 (A++)','4,6 (A+)','aireMulti','ext'],
+ ['ext4x1b','Unidad exterior multisplit Kosner Nova','UNIDAD EXTERIOR','Kosner exterior multi 4x1','KSTI-M4 36/100N',10.5,10.8,9071,'6,2 (A++)','3,8 (A+)','aireMulti','ext'],
+ ['ext5x1','Unidad exterior multisplit Kosner Nova','UNIDAD EXTERIOR','Kosner exterior multi 5x1','KSTI-M5 42/125N',12.3,12.3,10583,'6,1 (A++)','3,5 (A+)','aireMulti','ext']];
+const AA_TIPOS=['Split de pared (1x1)','Multisplit (una exterior y varias interiores)','Conductos (1x1)','Conductos multi','Otro'];
+const AA_UBIC=['','Fachada','Terraza','Balcón','Cubierta / tejado','Patio','Galería / lavadero','Suelo (bancada)','Otro'];
+/* partidas típicas: [concepto, cantidad, unidad, marcada] (precio 0 = «Incluido») */
+const AA_PART_BASE=[
+ ['Instalación y puesta en marcha (mano de obra)',1,'ud',1],
+ ['Línea frigorífica de cobre aislada (hasta 3 m por equipo)',1,'ud',1],
+ ['Metro adicional de línea frigorífica',0,'m',0],
+ ['Manguera eléctrica de interconexión',1,'ud',1],
+ ['Desagüe de condensados',1,'ud',1],
+ ['Bomba de condensados',1,'ud',0],
+ ['Soporte para la unidad exterior con antivibratorios',1,'ud',1],
+ ['Canaleta decorativa para ocultar la línea',0,'m',0],
+ ['Línea eléctrica independiente desde el cuadro con protección',1,'ud',0],
+ ['Vacío, prueba de estanqueidad y carga de gas R-32',1,'ud',1],
+ ['Desmontaje y retirada del equipo antiguo (con recuperación del gas)',1,'ud',0],
+ ['Pasamuros y pequeñas ayudas de albañilería',1,'ud',0],
+ ['Andamio, plataforma o medios de elevación',1,'ud',0],
+ ['Certificado de la instalación',1,'ud',1]];
+const AA_PART_COND=[
+ ['Plenum de impulsión con rejilla lineal',1,'ud',1],
+ ['Conducto de fibra (Climaver) para la distribución del aire',0,'m²',1],
+ ['Rejillas de impulsión',0,'ud',1],
+ ['Rejilla de retorno',1,'ud',1],
+ ['Termostato de pared con wifi (KJR-120XT, de serie)',1,'ud',1],
+ ['Apertura y cierre de falso techo de pladur',1,'ud',0],
+ ['Registro de mantenimiento en el falso techo',1,'ud',0]];
+const AA_DEF={
+ incluye:'Equipos nuevos con garantía del fabricante\nInstalación y puesta en marcha por técnicos habilitados\nPrueba de estanqueidad, vacío y carga de gas\nExplicación del uso y configuración del wifi\nRetirada de embalajes y limpieza de la zona de trabajo',
+ noIncluye:'Obras de albañilería, pintura o ayudas de obra no indicadas\nLínea eléctrica nueva si no figura en el presupuesto\nTasas y licencias municipales\nAndamios o medios de elevación especiales si no figuran en el presupuesto',
+ pago:'70 % a la aceptación del presupuesto y 30 % al finalizar la instalación.',
+ plazo:'De 1 a 2 semanas desde la aceptación del presupuesto, según disponibilidad de los equipos.',
+ garantia:'Equipos Kosner: 5 años de garantía total (piezas, mano de obra y desplazamiento) según las condiciones del fabricante. Instalación: 3 años.'};
+function aaPuede(){try{return ['oficina','direccion'].includes(role());}catch(e){return false;}}
+function aaN(v){const n=Number(String(v==null?'':v).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:0;}
+function aaR2(n){return Math.round((Number(n)||0)*100)/100;}
+function aaEur(n){return (Number(n)||0).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'})+' €';}
+function aaKw(n){return (Number(n)||0).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:2});}
+function aaCat(k){return AA_CAT.find(c=>c[0]===k)||null;}
+function aaHoy(){const d=new Date(),z=n=>('0'+n).slice(-2);return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
+function aaFechaTxt(s){const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return String(s||'');const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];return (+m[3])+' de '+M[+m[2]-1]+' de '+m[1];}
+/* cálculo: líneas (equipos + partidas marcadas), descuento, base, IVA y total */
+function aaCalc(a){const ci=a.conIva==='si',iva=aaN(a.iva)||0;let sub=0;
+ (a.equipos||[]).forEach(e=>{sub+=aaN(e.n)*aaN(e.precio);});
+ (a.partidas||[]).forEach(p=>{if(p.on)sub+=aaN(p.n)*aaN(p.precio);});
+ sub=aaR2(sub);const dto=aaR2(a.dtoTipo==='%'?sub*aaN(a.dto)/100:aaN(a.dto));const neto=aaR2(sub-dto);
+ let base,total;if(ci){total=neto;base=aaR2(total/(1+iva/100));}else{base=neto;total=aaR2(base*(1+iva/100));}
+ return {sub,dto,neto,base,ivaImp:aaR2(total-base),total,iva,ci};}
+/* importe sin IVA de una línea (para el PDF) */
+function aaSinIva(a,v){const c=aaCalc(a);return c.ci?v/(1+c.iva/100):v;}
+
+/* Botón en la Bandeja */
+function aaBtn(){try{if(!me||view!=='exp'||!aaPuede())return;const t=document.querySelector('section.list-col .tabs');if(!t||t.querySelector('.aaBtn'))return;
+ t.insertAdjacentHTML('beforeend','<button type="button" class="aaBtn" aria-pressed="false" style="color:#1c6fb8;font-weight:700">❄️ Presupuesto aire</button>');
+ t.querySelector('.aaBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.AA_EDIT=null;window.AA_PRE=null;view='presAire';sel=null;mode='view';render();window.scrollTo({top:0});});}catch(e){}}
+{const _rgAA=renderGrid;renderGrid=function(){const r=_rgAA.apply(this,arguments);aaBtn();return r;};}
+{const _rAA=render;render=function(a){if(me&&view==='presAire'){renderTop();return renderPresAire();}const r=_rAA.apply(this,arguments);aaBtn();return r;};}
+document.addEventListener('click',()=>setTimeout(aaBtn,0));
+function aaCss(){if($id('aaCss'))return;const s=document.createElement('style');s.id='aaCss';s.textContent=
+ '#fAire h3{margin:22px 0 8px}#fAire .aa-l{display:grid;gap:8px;align-items:end;border:1px solid var(--line,#dde3ea);border-radius:10px;padding:8px 10px;margin:0 0 8px;background:var(--card,#fff)}'+
+ '#fAire .aa-eq{grid-template-columns:2.2fr 1.6fr 1.2fr .6fr 1fr auto}#fAire .aa-pa{grid-template-columns:auto 3fr .7fr .7fr 1fr auto}#fAire .aa-l label{margin:0;font-size:12.5px}'+
+ '#fAire .aa-l input,#fAire .aa-l select{width:100%}#fAire .aa-x{border:0;background:none;color:#b42318;font-size:20px;cursor:pointer;padding:4px 6px}#fAire .aa-off{opacity:.55}'+
+ '#fAire .aa-info{grid-column:1/-1;font-size:12.5px;color:var(--muted,#667085);margin:-2px 0 0}#fAire .aa-ck{width:20px;height:20px;margin:0 0 8px}'+
+ '#aaTot{position:sticky;bottom:0;z-index:5;background:#1c296b;color:#fff;border-radius:12px;padding:10px 14px;margin:16px 0 8px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}#aaTot b{font-size:18px}'+
+ '#fAire textarea{min-height:84px}#fAire .aa-rec{font-size:13px;color:#1c6fb8;margin:4px 0 0}'+
+ '@media (max-width:760px){#fAire .aa-eq{grid-template-columns:1fr 1fr}#fAire .aa-eq>label:first-child{grid-column:1/-1}#fAire .aa-pa{grid-template-columns:auto 1fr 1fr}#fAire .aa-pa>label.aa-c{grid-column:2/-1}}';
+ document.head.appendChild(s);}
+function aaSel(id,ops,v,cls){return '<select'+(id?' id="'+id+'"':'')+(cls?' class="'+cls+'"':'')+'>'+ops.map(o=>{const k=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return '<option value="'+esc(k)+'"'+(String(k)===String(v)?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select>';}
+function aaEqOps(){const g={};AA_CAT.forEach(c=>{(g[c[1]]=g[c[1]]||[]).push(c);});return '<option value="man">✎ Otro equipo (escribir a mano)</option>'+Object.entries(g).map(([t,L])=>'<optgroup label="'+esc(t)+'">'+L.map(c=>'<option value="'+c[0]+'">'+esc(c[4])+' · '+aaKw(c[5])+' kW frío</option>').join('')+'</optgroup>').join('');}
+function aaCompoOps(){try{const L=(CO&&CO.rows)||[];if(!L.length)return '';return '<option value="">+ Añadir un componente del catálogo…</option>'+L.map(r=>{const d=r.data||{},p=aaN(d.precio);return '<option value="'+r.id+'">'+esc(d.nombre||'')+(p>0?' · '+aaEur(p)+' sin IVA':'')+'</option>';}).join('');}catch(e){return '';}}
+function aaEqHtml(e){e=e||{};const k=e.k||'man';return '<div class="aa-l aa-eq" data-k="'+esc(k)+'">'+
+ '<label class="fl">Equipo<select class="aa-eqk">'+aaEqOps().replace('value="'+esc(k)+'"','value="'+esc(k)+'" selected')+'</select></label>'+
+ '<label class="fl">Nombre en el presupuesto<input type="text" class="aa-nom" value="'+esc(e.nombre||'')+'" placeholder="Ej.: Split Daikin 3,5 kW"></label>'+
+ '<label class="fl">Estancia<input type="text" class="aa-est" value="'+esc(e.estancia||'')+'" placeholder="Ej.: Salón"></label>'+
+ '<label class="fl">Cant.<input type="number" inputmode="numeric" min="0" step="1" class="aa-n" value="'+esc(e.n!=null?e.n:1)+'"></label>'+
+ '<label class="fl">Precio unidad<input type="number" inputmode="decimal" min="0" step="0.01" class="aa-p" value="'+esc(e.precio!=null&&e.precio!==''?e.precio:'')+'" placeholder="0,00"></label>'+
+ '<button type="button" class="aa-x" title="Quitar">✕</button>'+
+ '<label class="fl" style="grid-column:1/-1">Detalle (modelo, potencia, color…)<input type="text" class="aa-det" value="'+esc(e.det||'')+'"></label>'+
+ '<p class="aa-info"></p></div>';}
+function aaPaHtml(p){p=p||{};return '<div class="aa-l aa-pa'+(p.on?'':' aa-off')+'">'+
+ '<input type="checkbox" class="aa-ck"'+(p.on?' checked':'')+' title="Incluir en el presupuesto">'+
+ '<label class="fl aa-c">Concepto<input type="text" class="aa-pc" value="'+esc(p.c||'')+'"></label>'+
+ '<label class="fl">Cant.<input type="number" inputmode="decimal" min="0" step="0.5" class="aa-pn" value="'+esc(p.n!=null?p.n:1)+'"></label>'+
+ '<label class="fl">Unidad<input type="text" class="aa-pu" value="'+esc(p.ud||'ud')+'"></label>'+
+ '<label class="fl">Precio unidad<input type="number" inputmode="decimal" min="0" step="0.01" class="aa-pp" value="'+esc(p.precio!=null&&p.precio!==''?p.precio:'')+'" placeholder="Incluido"></label>'+
+ '<button type="button" class="aa-x" title="Quitar">✕</button></div>';}
+function aaPartDef(tipo){const L=AA_PART_BASE.slice();if(/^Conductos/.test(tipo||''))L.push(...AA_PART_COND);return L.map(q=>({c:q[0],n:q[1],ud:q[2],on:!!q[3],precio:''}));}
+/* lee el formulario */
+function aaLee(){const v=id=>($id(id)?.value||'').trim();
+ const equipos=[...document.querySelectorAll('#aaEqL .aa-eq')].map(d=>({k:d.querySelector('.aa-eqk').value,nombre:d.querySelector('.aa-nom').value.trim(),estancia:d.querySelector('.aa-est').value.trim(),n:aaN(d.querySelector('.aa-n').value),precio:d.querySelector('.aa-p').value===''?'':aaN(d.querySelector('.aa-p').value),det:d.querySelector('.aa-det').value.trim()}));
+ const partidas=[...document.querySelectorAll('#aaPaL .aa-pa')].map(d=>({on:d.querySelector('.aa-ck').checked,c:d.querySelector('.aa-pc').value.trim(),n:aaN(d.querySelector('.aa-pn').value),ud:d.querySelector('.aa-pu').value.trim()||'ud',precio:d.querySelector('.aa-pp').value===''?'':aaN(d.querySelector('.aa-pp').value)})).filter(p=>p.c);
+ return {tipo:v('aa_tipo'),m2:v('aa_m2'),estancias:v('aa_estancias'),ubic:v('aa_ubic'),dist:v('aa_dist'),fecha:v('aa_fecha')||aaHoy(),validez:v('aa_validez')||'30',
+  conIva:v('aa_coniva')||'no',iva:v('aa_iva')||'21',dto:v('aa_dto'),dtoTipo:v('aa_dtoT')||'€',ver:v('aa_ver')||'lineas',
+  equipos,partidas,incluye:$id('aa_inc')?.value||'',noIncluye:$id('aa_noinc')?.value||'',pago:v('aa_pago'),plazo:v('aa_plazo'),garantia:v('aa_gar'),obs:$id('aa_obs')?.value||'',partTocadas:!!window.AA_PT};}
+function aaTotPinta(){try{const a=aaLee(),c=aaCalc(a),b=$id('aaTot');if(!b)return;
+ b.innerHTML='<span>Subtotal: '+aaEur(c.sub)+(c.ci?' (IVA incl.)':'')+'</span>'+(c.dto?'<span>Descuento: −'+aaEur(c.dto)+'</span>':'')+'<span>Base imponible: '+aaEur(c.base)+'</span><span>IVA '+c.iva+' %: '+aaEur(c.ivaImp)+'</span><span>Total: <b>'+aaEur(c.total)+'</b></span>';}catch(e){}}
+function aaRec(){try{const m=aaN($id('aa_m2')?.value),o=$id('aaRec');if(!o)return;if(!(m>0)){o.textContent='';return;}
+ const f=Math.round(m*100/50)*50,k=f/860;let pot=0;document.querySelectorAll('#aaEqL .aa-eq').forEach(d=>{const c=aaCat(d.querySelector('.aa-eqk').value);if(c&&c[2]!=='CONDUCTOS MULTI')pot+=c[5]*aaN(d.querySelector('.aa-n').value);});
+ o.textContent='Orientativo: para '+m+' m² se suelen necesitar unas '+f.toLocaleString('es-ES')+' frigorías (≈ '+aaKw(k)+' kW de frío).'+(pot?' Los equipos elegidos suman '+aaKw(pot)+' kW de frío.':'');}catch(e){}}
+function aaEqInfo(d){const c=aaCat(d.querySelector('.aa-eqk').value),i=d.querySelector('.aa-info');i.textContent=c?('Frío '+aaKw(c[5])+' kW · Calor '+aaKw(c[6])+' kW · '+c[7].toLocaleString('es-ES')+' frigorías'+(c[8]?' · SEER '+c[8]:'')+(c[9]?' · SCOP '+c[9]:'')+' · lleva su ficha técnica'):'Equipo escrito a mano: sale en el presupuesto sin ficha técnica.';}
+function aaEqBind(d){const s=d.querySelector('.aa-eqk');aaEqInfo(d);
+ s.addEventListener('change',()=>{const c=aaCat(s.value);if(c){d.querySelector('.aa-nom').value=c[3];d.querySelector('.aa-det').value=c[4]+' · '+aaKw(c[5])+' kW frío / '+aaKw(c[6])+' kW calor'+(c[10]==='aireSupra'?' · color blanco':'');}aaEqInfo(d);aaRec();aaTotPinta();});
+ d.querySelector('.aa-x').addEventListener('click',()=>{d.remove();aaRec();aaTotPinta();});}
+function aaPaBind(d){const ck=d.querySelector('.aa-ck');ck.addEventListener('change',()=>{d.classList.toggle('aa-off',!ck.checked);window.AA_PT=1;aaTotPinta();});
+ d.querySelector('.aa-x').addEventListener('click',()=>{d.remove();window.AA_PT=1;aaTotPinta();});d.addEventListener('input',()=>{window.AA_PT=1;});}
+function aaPaPon(L){const c=$id('aaPaL');if(!c)return;c.innerHTML=L.map(aaPaHtml).join('');c.querySelectorAll('.aa-pa').forEach(aaPaBind);aaTotPinta();}
+
+function renderPresAire(){aaCss();
+ if(!aaPuede()){$id('main').innerHTML='<section class="panel page"><p>Solo oficina y dirección pueden crear presupuestos de aire acondicionado.</p></section>';return;}
+ window.AA_NX=null;const xe=window.AA_EDIT!=null?E.find(z=>z.id===window.AA_EDIT):null,pre=window.AA_PRE||null;window.AA_PT=xe?1:0;
+ const a=Object.assign({tipo:AA_TIPOS[0],fecha:aaHoy(),validez:'30',conIva:'no',iva:'21',dtoTipo:'€',dto:'',ver:'lineas',incluye:AA_DEF.incluye,noIncluye:AA_DEF.noIncluye,pago:AA_DEF.pago,plazo:AA_DEF.plazo,garantia:AA_DEF.garantia,obs:'',m2:'',estancias:'',ubic:'',dist:''},(xe&&xe.aire)||{});
+ if(!xe)a.equipos=[{k:'nova12',nombre:'Kosner Nova Evo 12N',estancia:'',n:1,precio:'',det:'KSTI 12N/35 NOVA EVO · 3,52 kW frío / 3,81 kW calor'}];
+ if(!xe)a.partidas=aaPartDef(a.tipo);
+ const c=(xe&&xe.cliente)||(pre&&pre.cliente)||{},val=k=>' value="'+esc(c[k]||'')+'"',comSel=(xe&&xe.comercial)||(pre&&pre.comercial)||'';
+ const coms=Object.entries(PEOPLE).filter(([k,v])=>['comercial','captcom'].includes(v.role)).map(([k,v])=>'<option value="'+esc(k)+'"'+(comSel===k?' selected':'')+'>'+esc(v.name)+'</option>').join('');
+ const no=xe&&xe.pres?(xe.pres.taclia||xe.pres.genNo||''):'';
+ $id('main').innerHTML='<section class="panel page" style="max-width:860px;margin:0 auto"><div class="page-h"><div><button type="button" class="btn ghost" id="aaVolver">← Volver'+(xe?' al expediente':' a la Bandeja')+'</button>'+
+ '<h2 style="margin:12px 0 4px">❄️ '+(xe?'Editar presupuesto de aire acondicionado':'Nuevo presupuesto de aire acondicionado')+'</h2><p style="margin:0">Rellena o cambia lo que quieras: todos los campos son editables. La app monta el PDF con el logo de la empresa elegida, las fichas técnicas de los equipos Kosner y la hoja de aceptación para firmar, y lo guarda '+(xe?'en este expediente (se sustituye el PDF anterior).':'como un expediente nuevo en la Bandeja.')+'</p></div></div>'+
+ '<form class="f" id="fAire" novalidate>'+
+ '<h3>Logo</h3>'+mkSelHtml(xe?xe.id:'new',(xe&&xe.marca)||'ecomax').replace('id="ecoMarcaSel"','id="aaMarca"')+
+ '<h3>Cliente</h3>'+
+ '<label class="fl">Nombre del cliente *<input type="text" id="aa_nom" autocomplete="off"'+val('nombre')+'></label>'+
+ '<div class="row"><label class="fl">DNI / NIF<input type="text" id="aa_dni"'+val('dni')+'></label><label class="fl">Teléfono<input type="tel" id="aa_tel"'+val('tel')+'></label><label class="fl">Email<input type="email" id="aa_mail" autocapitalize="none"'+val('email')+'></label></div>'+
+ '<div class="row"><label class="fl">Dirección<input type="text" id="aa_calle"'+val('calle')+'></label><label class="fl">Código postal<input type="text" id="aa_cp" inputmode="numeric"'+val('cp')+'></label><label class="fl">Población *<input type="text" id="aa_pob"'+val('pueblo')+'></label></div>'+
+ '<div class="row"><label class="fl">Comarca<input type="text" id="aa_com"'+val('comarca')+'></label><label class="fl">Comercial<select id="aa_comercial"><option value="">Sin comercial (lo lleva oficina)</option>'+coms+'</select></label></div>'+
+ '<h3>Datos del presupuesto</h3>'+
+ '<div class="row"><label class="fl">Nº de presupuesto<input type="text" id="aa_no" autocomplete="off" value="'+esc(no)+'" placeholder="Automático"></label><label class="fl">Fecha<input type="date" id="aa_fecha" value="'+esc(a.fecha)+'"></label><label class="fl">Validez (días)<input type="number" id="aa_validez" min="1" step="1" value="'+esc(a.validez)+'"></label></div>'+
+ '<h3>La instalación</h3>'+
+ '<div class="row"><label class="fl">Tipo de instalación'+aaSel('aa_tipo',AA_TIPOS,a.tipo)+'</label><label class="fl">Superficie a climatizar (m²)<input type="number" id="aa_m2" min="0" step="1" value="'+esc(a.m2)+'"></label></div>'+
+ '<p class="aa-rec" id="aaRec"></p>'+
+ '<div class="row"><label class="fl">Estancias<input type="text" id="aa_estancias" value="'+esc(a.estancias)+'" placeholder="Ej.: salón y dormitorio principal"></label><label class="fl">Unidad exterior en'+aaSel('aa_ubic',(AA_UBIC.includes(a.ubic)?AA_UBIC:[...AA_UBIC,a.ubic]).map(o=>o===''?['','Sin indicar']:o),a.ubic)+'</label><label class="fl">Distancia entre unidades (m)<input type="number" id="aa_dist" min="0" step="0.5" value="'+esc(a.dist)+'"></label></div>'+
+ '<h3>Equipos</h3><p class="hint" style="margin:0 0 8px">Elige un equipo Kosner de las fichas técnicas (se rellena solo) o «Otro equipo» para escribirlo a mano. El precio es por unidad.</p>'+
+ '<div id="aaEqL">'+(a.equipos||[]).map(aaEqHtml).join('')+'</div>'+
+ '<button type="button" class="btn ghost" id="aaEqMas" style="width:100%;border-style:dashed">+ Añadir equipo</button>'+
+ '<h3>Instalación y materiales</h3><p class="hint" style="margin:0 0 8px">Marca lo que entra en el presupuesto. Si dejas el precio vacío, sale como «Incluido». Puedes cambiar los textos, quitar líneas o añadir las tuyas.</p>'+
+ '<div id="aaPaL"></div>'+
+ '<div class="row"><button type="button" class="btn ghost" id="aaPaMas" style="flex:1;border-style:dashed">+ Añadir línea</button><select id="aaCompo" style="flex:2"></select></div>'+
+ '<button type="button" class="btn ghost sm" id="aaPaReset" style="margin-top:8px">↺ Volver a las partidas típicas del tipo de instalación</button>'+
+ '<h3>Precio</h3>'+
+ '<div class="row"><label class="fl">Los precios que escribo son'+aaSel('aa_coniva',[['no','Sin IVA (se suma el IVA al final)'],['si','Con el IVA incluido']],a.conIva)+'</label><label class="fl">IVA'+aaSel('aa_iva',[['21','21 %'],['10','10 %'],['0','Sin IVA']],a.iva)+'</label></div>'+
+ '<div class="row"><label class="fl">Descuento<input type="number" id="aa_dto" min="0" step="0.01" value="'+esc(a.dto)+'" placeholder="0"></label><label class="fl">En'+aaSel('aa_dtoT',[['€','€'],['%','%']],a.dtoTipo)+'</label><label class="fl">En el PDF mostrar'+aaSel('aa_ver',[['lineas','El precio de cada línea'],['total','Solo el precio total']],a.ver)+'</label></div>'+
+ '<h3>Condiciones</h3>'+
+ '<div class="row"><label class="fl">Incluido en el precio (una línea por punto)<textarea id="aa_inc">'+esc(a.incluye)+'</textarea></label><label class="fl">No incluido (una línea por punto)<textarea id="aa_noinc">'+esc(a.noIncluye)+'</textarea></label></div>'+
+ '<label class="fl">Forma de pago<input type="text" id="aa_pago" value="'+esc(a.pago)+'"></label>'+
+ '<label class="fl">Plazo de instalación<input type="text" id="aa_plazo" value="'+esc(a.plazo)+'"></label>'+
+ '<label class="fl">Garantía<input type="text" id="aa_gar" value="'+esc(a.garantia)+'"></label>'+
+ '<label class="fl">Observaciones para el cliente (opcional)<textarea id="aa_obs" placeholder="Ej.: la unidad exterior va en la terraza del ático">'+esc(a.obs)+'</textarea></label>'+
+ '<div id="aaTot"></div>'+
+ '<span class="err hide" id="aaErr"></span><button class="btn sun big" type="button" id="aaGo" style="margin-top:8px;width:100%">'+(xe?'Guardar y volver a generar el PDF':'Crear y generar presupuesto')+'</button>'+
+ '<p class="hint">Después lo verás en la Bandeja, con «Ver presupuesto», «Editar presupuesto», la hoja de aceptación y «Pasar a Gonzalo».</p></form></section>';
+ aaPaPon(xe?(a.partidas||[]):a.partidas);
+ document.querySelectorAll('#aaEqL .aa-eq').forEach(aaEqBind);
+ if(!no)try{pnSiguiente().then(s=>{const i=$id('aa_no');if(s&&i&&!i.value)i.placeholder='Automático (el siguiente es '+s+')';});}catch(e){}
+ const cf=()=>{const s=$id('aaCompo');if(!s)return;const h=aaCompoOps();s.innerHTML=h||'<option value="">(Catálogo de componentes vacío)</option>';s.disabled=!h;};cf();
+ try{if(!CO.cargado&&!CO.cargando)coCargar().then(cf).catch(()=>{});}catch(e){}
+ $id('aaCompo').addEventListener('change',e=>{const r=((CO&&CO.rows)||[]).find(z=>String(z.id)===e.target.value);e.target.value='';if(!r)return;const d=r.data||{},ci=$id('aa_coniva').value==='si',iva=aaN($id('aa_iva').value);
+  const p=aaN(d.precio);$id('aaPaL').insertAdjacentHTML('beforeend',aaPaHtml({on:true,c:d.nombre||'',n:1,ud:d.ud||'ud',precio:p>0?aaR2(ci?p*(1+iva/100):p):''}));aaPaBind($id('aaPaL').lastElementChild);window.AA_PT=1;aaTotPinta();});
+ $id('aaEqMas').addEventListener('click',()=>{$id('aaEqL').insertAdjacentHTML('beforeend',aaEqHtml({k:'man',n:1}));const d=$id('aaEqL').lastElementChild;aaEqBind(d);d.querySelector('.aa-eqk').focus();});
+ $id('aaPaMas').addEventListener('click',()=>{$id('aaPaL').insertAdjacentHTML('beforeend',aaPaHtml({on:true,c:'',n:1,ud:'ud'}));const d=$id('aaPaL').lastElementChild;aaPaBind(d);d.querySelector('.aa-pc').focus();window.AA_PT=1;});
+ $id('aaPaReset').addEventListener('click',()=>{if(!confirm('¿Cambiar las partidas por las típicas de «'+$id('aa_tipo').value+'»? Se pierden los cambios hechos en esta sección.'))return;aaPaPon(aaPartDef($id('aa_tipo').value));window.AA_PT=0;});
+ $id('aa_tipo').addEventListener('change',()=>{if(!window.AA_PT)aaPaPon(aaPartDef($id('aa_tipo').value));});
+ $id('fAire').addEventListener('input',()=>{aaTotPinta();aaRec();});$id('fAire').addEventListener('change',()=>{aaTotPinta();aaRec();});aaTotPinta();aaRec();
+ $id('aaVolver').addEventListener('click',()=>{view='exp';sel=xe?xe.id:null;mode='view';window.AA_EDIT=null;render();});
+ $id('fAire').addEventListener('submit',ev=>{ev.preventDefault();});$id('aaGo').addEventListener('click',ev=>{ev.preventDefault();if(!$id('aaGo').disabled)aaGuarda(xe);});}
+
+async function aaGuarda(xe){xe=xe||(window.AA_NX!=null&&E.find(z=>z.id===window.AA_NX))||null;const v=k=>($id('aa_'+k)?.value||'').trim(),err=t=>{const e=$id('aaErr');e.textContent=t;e.classList.remove('hide');e.scrollIntoView({block:'center',behavior:'smooth'});};
+ $id('aaErr').classList.add('hide');
+ if(!v('nom')||!v('pob'))return err('Pon el nombre del cliente y la población.');
+ const a=aaLee();if(!a.equipos.length&&!a.partidas.some(p=>p.on))return err('Añade al menos un equipo o una línea.');
+ if(a.equipos.some(e=>!e.nombre))return err('Hay un equipo sin nombre: escríbelo o quita esa línea.');
+ if(a.equipos.some(e=>!(e.n>0)))return err('Hay un equipo con cantidad 0: pon la cantidad o quita esa línea.');
+ if(a.partidas.some(p=>p.on&&!(p.n>0)&&aaN(p.precio)>0))return err('Hay una línea marcada con precio y cantidad 0: pon la cantidad (por ejemplo los metros) o desmárcala.');
+ const c=aaCalc(a);if(!(c.total>0))return err('El total es 0: pon el precio de los equipos o de la instalación.');
+ if(c.dto>c.sub)return err('El descuento es mayor que el subtotal.');
+ let no=v('no');const otro=no&&E.find(z=>z!==xe&&z.pres&&(z.pres.taclia===no||z.pres.genNo===no));
+ if(otro)return err('El nº de presupuesto '+no+' ya lo tiene otro expediente (#'+otro.id+'). Déjalo vacío para que salga el siguiente automático.');
+ const b=$id('aaGo'),t0=b.textContent;b.disabled=true;
+ try{if(!no){b.textContent='Asignando nº…';try{no=await pnNuevo();}catch(e){b.disabled=false;b.textContent=t0;return err('No se ha podido sacar el nº automático ('+(e&&e.message||e)+'). Escríbelo a mano.');}$id('aa_no').value=no;}
+  let x=xe;const cli={nombre:v('nom'),dni:v('dni'),tel:v('tel'),email:v('mail'),calle:v('calle'),cp:v('cp'),pueblo:v('pob'),comarca:v('com')};
+  if(!x){let id;try{id=nextId('exp');}catch(e){b.disabled=false;b.textContent=t0;return;}
+   window.AA_NX=id;x={'id':id,'capt':null,'stage':'preparacion','origen':'Presupuesto aire acondicionado (oficina)','manual':true,'comercial':v('comercial')||null,'tipos':['aire'],'cliente':cli,'pres':{},'seg':[],'fotos':[],'docs':[],'files':[],'log':[]};
+   log(x,'Presupuesto de aire acondicionado creado a mano por oficina');E.push(x);}
+  else{const ant=x.cliente||{};x.cliente=Object.assign({},ant,cli);x.comercial=v('comercial')||null;}
+  x.marca=$id('aaMarca')?$id('aaMarca').value:'ecomax';delete a.partTocadas;x.aire=a;
+  const ne=a.equipos.reduce((s,e)=>s+e.n,0);x.interes='Aire acondicionado · '+(ne?ne+(ne===1?' equipo':' equipos')+' · ':'')+a.tipo.replace(/\s*\(.*\)$/,'');
+  x.pres=Object.assign(x.pres||{},{prop:c.total});
+  b.textContent='Generando el PDF…';const r=await aaGenera(x,no);
+  log(x,(xe?'Presupuesto de aire acondicionado '+no+' modificado y vuelto a generar':'Presupuesto de aire acondicionado '+no+' generado por la app')+' ('+aaEur(c.total)+', '+r.pages+' páginas)',a.obs||'');save();
+  toast(xe?'✔ Presupuesto actualizado.':'✔ Presupuesto creado. Revísalo antes de pasarlo a Gonzalo.'+(r.falta.length?' Falta la ficha de: '+r.falta.join(', ')+'.':''));
+  window.AA_EDIT=null;view='exp';sel=x.id;mode='view';render(true);window.scrollTo({top:0});try{verArchivo(x,r.fid);}catch(e){}}
+ catch(e){console.error('aire',e);b.disabled=false;b.textContent=t0;err('No se ha podido generar el PDF: '+(e&&e.message||e)+'. Inténtalo otra vez.');try{save();}catch(_){}}}
+
+/* PDF */
+async function aaImg(src){try{const u=await asset(src,'url');return u||'';}catch(e){return '';}}
+async function aaLogo(x){try{if(x.marca&&x.marca!=='ecomax'){if(x.marca==='clocat'){try{await Promise.race([mkcCarga(),new Promise(ok=>setTimeout(ok,4000))]);}catch(e){}}const m=mkGet(x.marca);return m.logo||(m.id==='clocat'?MKC.logo:'')||'';}}catch(e){}
+ const s=document.querySelector('header.top .logo img')?.src||document.querySelector('.login-logo')?.src||'';return s.startsWith('data:image')?s:'';}
+async function aaGenera(x,no){await Promise.all([loadPDF(),loadLib()]);const a=x.aire,c=aaCalc(a),mk=mkGet(x.marca||'ecomax'),{jsPDF}=window.jspdf;
+ const W=1024,H=1536,M=50,AZ=[28,41,107],VE=[105,171,38],VC=[223,237,209],GR=[102,112,133],TX=[30,36,48];
+ const D=new jsPDF({unit:'pt',format:[W,H],compress:true});const logo=await aaLogo(x);
+ const imgs={};for(const e of a.equipos){const k=aaCat(e.k);if(k&&!imgs[k[11]])imgs[k[11]]=await aaImg(AA_IMG[k[11]]);}
+ const cli=x.cliente||{},pueblo=[cli.cp,cli.pueblo].filter(Boolean).join(' '),ubic=[cli.calle,pueblo].filter(Boolean).join(', ')||cli.pueblo||'';
+ const com=(x.comercial&&PEOPLE[x.comercial]&&PEOPLE[x.comercial].name)||'';
+ const col=(k,t)=>{D[k==='f'?'setFillColor':k==='d'?'setDrawColor':'setTextColor'](...t);};
+ const font=(st,sz)=>{D.setFont('helvetica',st);D.setFontSize(sz);};
+ const txt=(s,X,Y,o)=>D.text(Array.isArray(s)?s.map(String):String(s==null?'':s),X,Y,o||{});
+ const fitImg=(u,X,Y,w,h)=>{if(!u)return;try{const p=D.getImageProperties(u),k=Math.min(w/p.width,h/p.height),iw=p.width*k,ih=p.height*k;D.addImage(u,u.indexOf('image/png')>0?'PNG':'JPEG',X+(w-iw)/2,Y+(h-ih)/2,iw,ih);}catch(e){}};
+ const pie=()=>{col('f',AZ);D.rect(0,H-90,W,90,'F');col('t',[255,255,255]);font('normal',17);txt(mkPie(mk),W/2,H-50,{align:'center'});font('italic',13);col('t',[190,200,230]);txt('Energía que construye futuro',W/2,H-26,{align:'center'});};
+ let pag=1;const BOT=H-110;
+ const cab2=()=>{fitImg(logo,M,30,190,80);col('t',AZ);font('bold',24);txt('PRESUPUESTO '+no,W-M,62,{align:'right'});font('normal',15);col('t',GR);txt((cli.nombre||'')+' · Climatización',W-M,86,{align:'right'});col('d',[220,225,235]);D.setLineWidth(1);D.line(M,122,W-M,122);};
+ const nueva=()=>{D.addPage([W,H]);pag++;cab2();pie();return 145;};
+ let y=0;const need=h=>{if(y+h>BOT)y=nueva();};
+ const barra=(t,X,Y,w,cl)=>{col('f',cl||VE);D.roundedRect(X,Y,w,40,8,8,'F');col('t',[255,255,255]);font('bold',18);txt(t,X+w/2,Y+26,{align:'center'});};
+ /* cabecera */
+ fitImg(logo,M,28,270,130);col('t',AZ);font('bold',58);txt('PRESUPUESTO',W-M,92,{align:'right'});col('t',VE);font('bold',22);txt('CLIMATIZACIÓN · AIRE ACONDICIONADO',W-M,124,{align:'right'});font('italic',19);txt('Tu energía, nuestro compromiso',W-M,160,{align:'right'});
+ col('f',AZ);D.roundedRect(M,190,W-2*M,150,14,14,'F');col('t',[190,200,230]);font('normal',15);txt('Presupuesto para',M+28,226);
+ col('t',[255,255,255]);font('bold',30);const nl=D.splitTextToSize(cli.nombre||'',330);txt(nl.slice(0,2),M+28,264);
+ const cel=(l,v,X,Y,w)=>{col('t',[190,200,230]);font('normal',14);txt(l,X,Y);col('t',[255,255,255]);font('bold',17);txt(D.splitTextToSize(String(v||'—'),w).slice(0,2),X,Y+22);};
+ cel('Fecha',aaFechaTxt(a.fecha),440,226,230);cel('Presupuesto nº',no,700,226,240);cel('Ubicación',ubic,440,286,240);cel(com?'Tu comercial':'Teléfono',com||cli.tel||'',700,286,240);
+ pie();y=364;
+ /* equipos */
+ const EQ=a.equipos.filter(e=>e.n>0);
+ if(EQ.length){barra('EQUIPOS INCLUIDOS EN LA INSTALACIÓN',M,y,W-2*M);y+=58;const cw=(W-2*M-2*24)/3,ch=300;
+  EQ.forEach((e,i)=>{if(i%3===0){if(i)y+=ch+20;need(ch);}const k=aaCat(e.k),nr=Math.min(3,EQ.length-i+(i%3)),X=M+(3-nr)*(cw+24)/2+(i%3)*(cw+24);
+   col('d',[225,230,238]);D.setLineWidth(1.2);col('f',[255,255,255]);D.roundedRect(X,y,cw,ch,12,12,'FD');col('f',[244,247,251]);D.roundedRect(X+10,y+10,cw-20,140,10,10,'F');
+   if(k&&imgs[k[11]])fitImg(imgs[k[11]],X+16,y+14,cw-32,132);else{const cx=X+cw/2,cy=y+80;col('d',[170,190,215]);D.setLineWidth(4);for(let q=0;q<3;q++){const an=q*Math.PI/3,dx=Math.cos(an)*38,dy=Math.sin(an)*38;D.line(cx-dx,cy-dy,cx+dx,cy+dy);}}
+   col('t',AZ);font('bold',17);txt(D.splitTextToSize(e.n+' × '+(k?k[2]:'EQUIPO'),cw-20)[0],X+cw/2,y+178,{align:'center'});
+   col('t',VE);font('bold',16);const nm=D.splitTextToSize(e.nombre,cw-20).slice(0,2);txt(nm,X+cw/2,y+202,{align:'center'});
+   const det=[];if(k){det.push('Frío '+aaKw(k[5])+' kW · Calor '+aaKw(k[6])+' kW');if(k[8])det.push('SEER '+k[8]+(k[9]?' · SCOP '+k[9]:''));}else if(e.det)det.push(e.det);
+   if(e.estancia)det.push(e.estancia);col('t',GR);font('normal',13);let yy=y+(nm.length>1?246:228);det.forEach(t=>{D.splitTextToSize(t,cw-24).slice(0,2).forEach(l=>{if(yy<y+ch-10){txt(l,X+cw/2,yy,{align:'center'});yy+=17;}});});});
+  y+=ch+26;}
+ /* detalle */
+ need(120);barra('DETALLE DEL PRESUPUESTO',M,y,W-2*M,AZ);y+=56;
+ const lineas=[];EQ.forEach(e=>{const k=aaCat(e.k);lineas.push({c:e.nombre+(e.estancia?' ('+e.estancia+')':''),s:e.det||(k?k[4]+' · '+aaKw(k[5])+' kW frío / '+aaKw(k[6])+' kW calor':''),n:e.n,ud:'ud',p:e.precio===''?0:aaN(e.precio)});});
+ a.partidas.filter(p=>p.on).forEach(p=>lineas.push({c:p.c,s:'',n:p.n,ud:p.ud,p:p.precio===''?0:aaN(p.precio)}));
+ const sp=a.ver!=='total',X1=M+12,Xc=sp?640:860,Xp=780,Xi=W-M-12,cwid=(sp?Xc-70:Xc-60)-X1;
+ col('t',GR);font('bold',13);txt('CONCEPTO',X1,y);txt('CANT.',Xc,y,{align:'right'});if(sp){txt('PRECIO'+(c.ci?'':' (sin IVA)'),Xp,y,{align:'right'});txt('IMPORTE',Xi,y,{align:'right'});}else txt('',Xi,y);
+ y+=10;col('d',[210,216,226]);D.setLineWidth(1);D.line(M,y,W-M,y);y+=24;
+ const nfmt=n=>(Number(n)||0).toLocaleString('es-ES',{maximumFractionDigits:2});
+ lineas.forEach((l,i)=>{font('bold',15);const cl=D.splitTextToSize(l.c,cwid);font('normal',12.5);const sl=l.s?D.splitTextToSize(l.s,cwid):[];const h=cl.length*19+sl.length*16+12;need(h+4);
+  if(i%2===1){col('f',[247,249,252]);D.rect(M,y-17,W-2*M,h,'F');}
+  col('t',TX);font('bold',15);txt(cl,X1,y);let yy=y+cl.length*19;if(sl.length){col('t',GR);font('normal',12.5);txt(sl,X1,yy-3);yy+=sl.length*16;}
+  col('t',TX);font('normal',15);txt(nfmt(l.n)+' '+l.ud,Xc,y,{align:'right'});
+  const imp=aaR2(l.n*l.p);if(sp){if(l.p>0){txt(aaEur(aaSinIva(a,l.p)),Xp,y,{align:'right'});font('bold',15);txt(aaEur(aaSinIva(a,imp)),Xi,y,{align:'right'});}else{col('t',VE);font('bold',15);txt('Incluido',Xi,y,{align:'right'});}}
+  else if(!(l.p>0)){col('t',VE);font('bold',14);txt('Incluido',Xi,y,{align:'right'});}
+  y+=h;});
+ col('d',[210,216,226]);D.line(M,y-8,W-M,y-8);y+=14;
+ /* totales */
+ const filas=[];if(sp||c.dto){filas.push(['Subtotal'+(c.ci?' (sin IVA)':''),aaEur(aaSinIva(a,c.sub))]);if(c.dto)filas.push(['Descuento'+(a.dtoTipo==='%'?' ('+nfmt(a.dto)+' %)':''),'- '+aaEur(aaSinIva(a,c.dto))]);}
+ filas.push(['Base imponible',aaEur(c.base)]);filas.push(['IVA '+c.iva+' %',aaEur(c.ivaImp)]);
+ const th=filas.length*26+96;need(Math.max(th,[a.tipo,a.m2,a.estancias,a.ubic,a.dist].filter(Boolean).length*40+60));const TX0=560,TW=W-M-TX0;col('t',TX);font('normal',16);let ty=y+6;filas.forEach(f=>{txt(f[0],TX0+16,ty);txt(f[1],W-M-16,ty,{align:'right'});ty+=26;});
+ col('f',[255,255,255]);col('d',VE);D.setLineWidth(3);D.roundedRect(TX0,ty-8,TW,74,12,12,'FD');col('t',AZ);font('bold',18);txt('TOTAL',TX0+20,ty+36);font('bold',36);txt(aaEur(c.total),W-M-20,ty+40,{align:'right'});col('t',GR);font('normal',12);txt('IVA incluido',W-M-20,ty+58,{align:'right'});
+ /* datos de la instalación (a la izquierda de los totales) */
+ const di=[['Tipo de instalación',a.tipo],['Superficie a climatizar',a.m2?a.m2+' m²':''],['Estancias',a.estancias],['Unidad exterior en',a.ubic],['Distancia entre unidades',a.dist?a.dist+' m':'']].filter(z=>z[1]);
+ if(di.length){col('f',[244,247,251]);D.roundedRect(M,y-14,480,Math.max(th-10,di.length*40+50),12,12,'F');col('t',AZ);font('bold',16);txt('DATOS DE LA INSTALACIÓN',M+18,y+12);let dy=y+40;
+  di.forEach(z=>{col('t',GR);font('normal',12.5);txt(z[0],M+18,dy);col('t',TX);font('bold',14.5);txt(D.splitTextToSize(String(z[1]),440)[0],M+18,dy+17);dy+=40;});
+  y=Math.max(y+th,y+di.length*40+50)+20;}else y+=th+20;
+ /* incluye / no incluye */
+ const L1=String(a.incluye||'').split('\n').map(s=>s.trim()).filter(Boolean),L2=String(a.noIncluye||'').split('\n').map(s=>s.trim()).filter(Boolean);
+ if(L1.length||L2.length){const cw2=(W-2*M-24)/2;font('normal',14);const hl=L=>L.reduce((s,t)=>s+D.splitTextToSize(t,cw2-56).length*18+6,0);const hh=Math.max(hl(L1),hl(L2))+64;need(hh);
+  const caja=(L,X,tit,bg,ic)=>{if(!L.length)return;col('f',bg);D.roundedRect(X,y,cw2,hh,12,12,'F');col('t',AZ);font('bold',16);txt(tit,X+18,y+30);let yy=y+58;
+   L.forEach(t=>{const ls=D.splitTextToSize(t,cw2-56);if(ic==='ok'){col('d',VE);D.setLineWidth(2.4);D.line(X+20,yy-5,X+25,yy);D.line(X+25,yy,X+34,yy-11);}else{col('d',[180,35,24]);D.setLineWidth(2.2);D.line(X+21,yy-11,X+32,yy);D.line(X+32,yy-11,X+21,yy);}
+    col('t',TX);font('normal',14);txt(ls,X+44,yy);yy+=ls.length*18+6;});};
+  caja(L1,M,'INCLUIDO EN EL PRECIO',[240,247,233],'ok');caja(L2,M+cw2+24,'NO INCLUIDO',[250,242,241],'no');y+=hh+20;}
+ /* condiciones */
+ const vd=aaN(a.validez)||30;const co=[['Forma de pago',a.pago],['Plazo de instalación',a.plazo],['Garantía',a.garantia],['Validez del presupuesto',vd+' días desde la fecha del presupuesto.'],['Observaciones',String(a.obs||'').trim()]].filter(z=>String(z[1]||'').trim());
+ if(co.length){need(60);col('t',AZ);font('bold',18);txt('CONDICIONES',M,y+6);y+=24;col('d',[210,216,226]);D.setLineWidth(1);D.line(M,y,W-M,y);y+=24;
+  co.forEach(z=>{font('normal',14);const ls=D.splitTextToSize(String(z[1]),W-2*M-220);const h=ls.length*19+10;need(h);col('t',AZ);font('bold',14);txt(z[0],M,y);col('t',TX);font('normal',14);txt(ls,M+220,y);y+=h;});}
+ need(30);col('t',GR);font('italic',12.5);txt('Las fichas técnicas de los equipos se adjuntan al final de este documento'+(x.pres&&x.pres.haNo?'.':', junto con la hoja de aceptación.'),M,y+8);
+ /* numeración de páginas propias */
+ const np=D.getNumberOfPages();if(np>1)for(let i=1;i<=np;i++){D.setPage(i);col('t',[190,200,230]);font('normal',11);txt(i+' / '+np,W-M,H-12,{align:'right'});}
+ /* unir con fichas y hoja de aceptación */
+ const L=window.PDFLib,doc=await L.PDFDocument.load(D.output('arraybuffer'));const falta=[];
+ const fichas=[...new Set(EQ.map(e=>{const k=aaCat(e.k);return k&&k[10];}).filter(Boolean))];
+ for(const f of fichas){try{const src=await L.PDFDocument.load(await asset(AA_FICHAS[f][0],'bytes'),{ignoreEncryption:true});(await doc.copyPages(src,src.getPageIndices())).forEach(p=>doc.addPage(p));}catch(e){falta.push(AA_FICHAS[f][1]);}}
+ x.haEd=Object.assign({},x.haEd||{},aaHaTx(x));
+ let haPag=null;if(!(x.pres&&x.pres.haNo)){try{haPag=await haPagina(doc,x,c.total,no,null);}catch(e){console.error('hoja aire',e);}}
+ const out=new Blob([await doc.save()],{type:'application/pdf'}),fid='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);await FS.put(fid,out);
+ const n=('Presupuesto '+no+' - '+(cli.nombre||'')+' - aire acondicionado'+(x.acep&&x.acep.firma&&haPag!=null?' · firmado':'')+'.pdf').replace(/[\\/:*?"<>|]/g,'');
+ if(!Array.isArray(x.files))x.files=[];x.files=x.files.filter(f=>f.cat!=='Presupuesto');x.files.push({fid,n,t:'application/pdf',sz:out.size,w:now(),who:me,cat:'Presupuesto'});
+ const pages=doc.getPageCount();x.pres=Object.assign(x.pres||{},{prop:c.total,taclia:no,fid,pdf:n,gen:true,genP:c.total,genNo:no,genObs:a.obs||'',pages,falta});
+ if(haPag!=null){x.pres.haPag=haPag;x.pres.haFid=fid;}else{x.pres.haPag=null;x.pres.haFid=null;}
+ return {fid,pages,falta};}
+/* textos de la hoja de aceptación para aire */
+function aaHaTx(x){const a=x.aire||{};return {sub:'CONFORMIDAD DE PRESUPUESTO DE CLIMATIZACIÓN',
+ c1:'*Forma de pago:* '+(String(a.pago||'').trim()||AA_DEF.pago),
+ c3:'*Documentación necesaria:* El cliente se compromete a facilitar copia del DNI/NIE y los datos necesarios para la instalación y el certificado.',
+ c2:'*Alcance y exclusiones:* Se incluyen el suministro, la instalación y la puesta en marcha de los equipos de aire acondicionado y el certificado de la instalación, según presupuesto. No se incluyen las tasas municipales del ayuntamiento correspondiente.'};}
+
+/* En el expediente: caja propia en lugar de la del presupuesto solar */
+function aaBoxHtml(x){const p=x.pres||{},a=x.aire||{};return '<div class="aaBox"><h3>❄️ Presupuesto de aire acondicionado</h3>'+
+ (p.gen&&p.fid?'<div class="genok"><b>Presupuesto generado</b> · '+esc(p.taclia||p.genNo||'')+' · '+esc(aaEur(p.prop||0))+' · '+esc(String(p.pages||''))+' páginas<br><span class="hint">'+esc(a.tipo||'')+' · '+esc(String((a.equipos||[]).reduce((s,e)=>s+(e.n||0),0)))+' equipo(s). Revísalo; si algo no está bien, pulsa «Editar presupuesto», cambia lo que quieras y se vuelve a generar.</span></div>':'<p class="hint">Todavía no hay PDF. Pulsa «Editar presupuesto» para revisarlo y generarlo.</p>')+
+ '<div style="display:none"><input type="text" id="tacliaNo" value="'+esc(p.taclia||p.genNo||'')+'"><input type="number" id="precioProp" value="'+esc(String(p.genP||p.prop||''))+'"><textarea id="obsPres">'+esc(p.genObs||'')+'</textarea><span class="err hide" id="errOf"></span></div>'+'<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+(p.fid?'<button type="button" class="btn" data-aa="ver">📄 Ver el presupuesto</button>':'')+(aaPuede()?'<button type="button" class="btn" data-aa="editar">✏️ Editar presupuesto</button>':'')+'</div></div>';}
+{const _abAA=actionBox;actionBox=function(x){let h=_abAA.apply(this,arguments);try{if(x&&x.aire){const t=document.createElement('div');t.innerHTML=h;
+  t.querySelectorAll('.pmOtra').forEach(b=>b.remove());
+  const g=t.querySelector('[data-act="genPres"]'),ac=g&&g.closest('.action');
+  if(ac){const sub=ac.querySelector('.row [data-act="subir"]'),det=ac.querySelector('details');
+   const nuevo=document.createElement('div');nuevo.className='action';nuevo.innerHTML=aaBoxHtml(x);
+   if(sub){const r=document.createElement('div');r.className='row';r.style.marginTop='10px';r.appendChild(sub);nuevo.appendChild(r);}if(det)nuevo.appendChild(det);ac.replaceWith(nuevo);}
+  else if(aaPuede()&&!t.querySelector('[data-aa]')){t.insertAdjacentHTML('beforeend','<div class="action" style="margin-top:10px">'+aaBoxHtml(x)+'</div>');}
+  if(aaPuede()&&x.stage==='preparacion')t.insertAdjacentHTML('beforeend','<button type="button" class="btn ghost" data-aa="otro" style="width:100%;margin:8px 0 4px;border-style:dashed">+ Otro presupuesto de aire para este cliente</button>');
+  h=t.innerHTML;}}catch(e){console.error('aire actionBox',e);}return h;};}
+function aaAbrir(x,nuevo){window.AA_EDIT=nuevo?null:x.id;window.AA_PRE=nuevo?{cliente:x.cliente,comercial:x.comercial}:null;view='presAire';sel=null;mode='view';render();window.scrollTo({top:0});}
+window.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('[data-aa],[data-act="propuesta"],[data-act="editPres"]');if(!b)return;
+ const x=sel!=null?E.find(z=>z.id===sel):null;if(!x||!x.aire)return;const k=b.dataset.aa||b.dataset.act;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(k==='ver'||k==='propuesta'){if(x.pres&&x.pres.fid)try{verArchivo(x,x.pres.fid);}catch(er){toast('No se ha podido abrir el PDF.');}else toast('Todavía no hay PDF.');return;}
+ if(k==='editar'||k==='editPres'){if(!aaPuede()){toast('Solo oficina y dirección pueden editar el presupuesto.');return;}aaAbrir(x,false);return;}
+ if(k==='otro'){aaAbrir(x,true);return;}},true);
+/* Añadir/quitar la hoja o firmarla rehace la hoja con haPagina: los textos de aire se mantienen porque van en x.haEd */
+{const _rdAA=renderDetail;renderDetail=function(){const r=_rdAA.apply(this,arguments);try{const x=sel!=null?E.find(z=>z.id===sel):null,d=$id('detail');if(x&&x.aire&&d){const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(/Aerotermia:/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Aerotermia: precio según presupuesto de Taclia\.?/,'Aire acondicionado: precio según el presupuesto.').replace(/Aerotermia: no hay tarifa cargada\. Pon tú el precio\.?/,'Aire acondicionado: precio según el presupuesto.');}}catch(e){}return r;};}
+/* ==== AA-FIN ==== */
 </script>
 
 </body>
