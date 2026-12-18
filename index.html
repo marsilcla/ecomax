@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-LALg/s7sgVtXg+oeF1B4m+t9lVvK10HdMlhc0gTN12M='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-r9FGvyuxMuMauRg//jYYRddjhc/IyWk5UU2h+uRL8ls='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2969,6 +2969,33 @@ mkcCarga();
 {const _mkcL=mkList;mkList=function(){const L=_mkcL();const i=L.findIndex(m=>m&&m.id==='clocat');if(i>=0){if(!L[i].logo&&MKC.logo)L[i]=Object.assign({},L[i],{logo:MKC.logo});return L;}L.splice(1,0,MKC);return L;};}
 {const _mkcW=mkWinHtml;mkWinHtml=function(){return _mkcW.apply(this,arguments).replace('<button type="button" class="btn sm ghost" data-mk="del" data-id="clocat">Eliminar</button>','');};}
 {const _mkcG=genPresupuesto;genPresupuesto=async function(...a){try{await Promise.race([mkcCarga(),new Promise(ok=>setTimeout(ok,4000))]);}catch(e){}return _mkcG.apply(this,a);};}
+/* Hoja de aceptación con la empresa elegida (bloque mkh*): logo arriba, nombre en la declaración, «Empresa», «Firma autorizada y sello de…» y pie; en el PDF, en la vista previa y en la firma a distancia. Con Ecomax no cambia nada */
+function mkhM(x){try{if(!x||!x.marca||x.marca==='ecomax')return null;const m=mkGet(x.marca);return m&&m.id!=='ecomax'?m:null;}catch(e){return null;}}
+const MKH_EMP='Ecomax Energía',MKH_AZUL=[28/255,42/255,107/255];
+const MKH_Z={logo:[36,28,300,146],logoIn:[46,36,262,128],sello:[596,1278,312,20],selloY:1292.5,selloX:752,pie:[60,1461,904,32],pieY:1484,ancho:1024};
+{const _mkhD=hxTxDef;hxTxDef=function(x,k){const t=_mkhD.apply(this,arguments);const m=mkhM(x);return m?String(t).split(MKH_EMP+'*,').join(m.nombre+',*').split(MKH_EMP).join(m.nombre):t;};}
+hxTxCambiados=function(x){const o=(x&&x.haEd)||{},r={};Object.keys(HX_TX).forEach(k=>{const def=hxTxDef(x,k),tpl=HX_TX[k].f(hxCg(x));const v=(o[k]!=null&&String(o[k]).trim()!==def)?String(o[k]):def;if(v!==tpl)r[k]=v;});return r;};
+function mkhSello(m){return 'Firma autorizada y sello de '+m.nombre;}
+/* datos para la vista previa y la firma a distancia */
+{const _mkhHd=haDatos;haDatos=function(x,...r){const D=_mkhHd.call(this,x,...r);try{const m=mkhM(x);if(m){const lg=m.logo||(m.id==='clocat'?MKC.logo:'');D.mk={nombre:m.nombre,logo:lg||'',pie:mkPie(m),tel:m.tel||'',sello:mkhSello(m)};}}catch(e){}return D;};}
+/* PDF */
+{const _mkhP=haPagina;haPagina=async function(doc,x,...r){const idx=await _mkhP.call(this,doc,x,...r);
+ try{const m0=mkhM(x);if(m0){if(m0.id==='clocat'&&!m0.logo)await mkcCarga();const m=mkhM(x),lg=m.logo||(m.id==='clocat'?MKC.logo:'');const L=window.PDFLib,pg=doc.getPage(idx),H=pg.getHeight(),Z=MKH_Z,blanco=L.rgb(1,1,1);
+  const f=await doc.embedFont(L.StandardFonts.Helvetica),fb=await doc.embedFont(L.StandardFonts.HelveticaBold),fi=await doc.embedFont(L.StandardFonts.HelveticaOblique);
+  const R=(z,c)=>pg.drawRectangle({x:z[0],y:H-z[1]-z[3],width:z[2],height:z[3],color:c});
+  const ajusta=(t,fo,sz,mw)=>{while(sz>7&&fo.widthOfTextAtSize(t,sz)>mw)sz-=0.5;return sz;};
+  R(Z.logo,blanco);const [lx,ly,lw,lh]=Z.logoIn;let puesto=false;
+  if(lg){try{const im=/^data:image\/png/i.test(lg)?await doc.embedPng(lg):await doc.embedJpg(lg);const k=Math.min(lw/im.width,lh/im.height),w=im.width*k,h=im.height*k;pg.drawImage(im,{x:lx,y:H-ly-lh+(lh-h)/2,width:w,height:h});puesto=true;}catch(e){console.error('logo hoja',e);}}
+  if(!puesto){const t=HX_LIMPIA(m.nombre),sz=ajusta(t,fb,28,lw);pg.drawText(t,{x:lx,y:H-ly-lh/2-sz*0.35,size:sz,font:fb,color:L.rgb(...MKH_AZUL)});}
+  R(Z.sello,blanco);{const t=HX_LIMPIA(mkhSello(m)),sz=ajusta(t,fi,12.5,Z.sello[2]-6);pg.drawText(t,{x:Z.selloX-fi.widthOfTextAtSize(t,sz)/2,y:H-Z.selloY,size:sz,font:fi,color:L.rgb(0.63,0.66,0.71)});}
+  R(Z.pie,L.rgb(...MKH_AZUL));{const t=HX_LIMPIA(mkPie(m)),sz=ajusta(t,f,18,Z.pie[2]-10);pg.drawText(t,{x:Z.ancho/2-f.widthOfTextAtSize(t,sz)/2,y:H-Z.pieY,size:sz,font:f,color:blanco});}}}
+ catch(e){console.error('hoja aceptación (empresa)',e);}return idx;};}
+/* vista previa en HTML */
+function mkhHtml(M){if(!M)return '';const Z=MKH_Z,P=v=>(v/10.24)+'%',Q=v=>(v/15.36)+'%',cq=v=>(v/10.24*0.98)+'cqw',caja=(z,bg)=>'<div style="position:absolute;left:'+P(z[0])+';top:'+Q(z[1])+';width:'+P(z[2])+';height:'+Q(z[3])+';background:'+bg+'"></div>';const [lx,ly,lw,lh]=Z.logoIn;
+ return caja(Z.logo,'#fff')+'<div style="position:absolute;left:'+P(lx)+';top:'+Q(ly)+';width:'+P(lw)+';height:'+Q(lh)+';display:flex;align-items:center">'+(M.logo?'<img src="'+M.logo+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain">':'<b style="font:700 '+cq(26)+' Helvetica,Arial,sans-serif;color:#1c2a6b">'+esc(M.nombre)+'</b>')+'</div>'+
+  caja(Z.sello,'#fff')+'<div class="ha-t" style="left:'+P(Z.sello[0])+';top:'+Q(Z.selloY-10.5)+';width:'+P(Z.sello[2])+';text-align:center;font-size:'+cq(12.5)+';font-style:italic;color:#a1a8b5">'+esc(M.sello)+'</div>'+
+  caja(Z.pie,'#1c2a6b')+'<div class="ha-t" style="left:0;top:'+Q(Z.pieY-15)+';width:100%;text-align:center;font-size:'+cq(18)+';color:#fff">'+esc(M.pie)+'</div>';}
+{const _mkhH=haHojaHtml;haHojaHtml=function(x){const h=_mkhH.apply(this,arguments);try{const m=mkhM(x);if(m){const D=haDatos(x,null,null);const t=mkhHtml(D.mk);if(t)return h.replace(/^(<div class="ha-hoja"[^>]*>)/,'$1'+t);}}catch(e){}return h;};}
 </script>
 
 </body>
