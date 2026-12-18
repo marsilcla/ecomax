@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-Fu3hgVL43TDXwUp170p5DLJDIyAqlxzYvy8YvNY9cQ0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-LALg/s7sgVtXg+oeF1B4m+t9lVvK10HdMlhc0gTN12M='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2960,6 +2960,15 @@ function gsbVal(x){try{if(!x)return 'no';if(x.gruaSB)return x.gruaSB;if(x.manual
  if(A.length||eq.length!==ed.equipos.length){r[5]=Object.assign({},ed,{equipos:eq.concat(A)});
   if(A.length){if(!r[3]||typeof r[3]!=='object')r[3]={};A.forEach(c=>{if(!r[3][c.img]&&GSB_URL[c.img])r[3][c.img]=GSB_URL[c.img];});if(A.some(c=>!r[3][c.img]))gsbCarga();}}}}catch(e){console.error('grúa/Solarbloc',e);}
  return _bpGsb.call(this,x,...r);};}
+/* Clocat Energy: empresa fija en «Logo y empresa del presupuesto» (bloque mkc*), logo en fichas/img/logo-clocat.png. Si oficina la edita en «Empresas y logos», manda la copia de RULES.MARCAS (sin logo propio usa este) */
+const MKC={id:'clocat',nombre:'Clocat Energy',tel:'',email:'',web:'',logo:''},MKC_IMG='fichas/img/logo-clocat.png';
+FICHA_IMG.push(MKC_IMG);
+let MKC_P=null;
+function mkcCarga(){if(MKC.logo)return Promise.resolve(MKC.logo);if(!MKC_P)MKC_P=Promise.resolve().then(()=>asset(MKC_IMG,'url')).then(u=>{if(u)MKC.logo=u;else MKC_P=null;return MKC.logo;}).catch(()=>{MKC_P=null;return '';});return MKC_P;}
+mkcCarga();
+{const _mkcL=mkList;mkList=function(){const L=_mkcL();const i=L.findIndex(m=>m&&m.id==='clocat');if(i>=0){if(!L[i].logo&&MKC.logo)L[i]=Object.assign({},L[i],{logo:MKC.logo});return L;}L.splice(1,0,MKC);return L;};}
+{const _mkcW=mkWinHtml;mkWinHtml=function(){return _mkcW.apply(this,arguments).replace('<button type="button" class="btn sm ghost" data-mk="del" data-id="clocat">Eliminar</button>','');};}
+{const _mkcG=genPresupuesto;genPresupuesto=async function(...a){try{await Promise.race([mkcCarga(),new Promise(ok=>setTimeout(ok,4000))]);}catch(e){}return _mkcG.apply(this,a);};}
 </script>
 
 </body>
