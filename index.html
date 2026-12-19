@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-OwrRvXs4kh/HjO/FGkejVuIphYrnHUnHxNXY248zbgs='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-qDiYIjl/ltrranW2qxOojeZ5PqXmagT9Ot/bujo4+3s='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3437,6 +3437,40 @@ function cxPinta(){const R0=$id('cxRes');if(!R0)return;const p=CX_P.find(z=>z.id
  R0.innerHTML=h;
  const pc=$id('cxProt');if(pc)pc.addEventListener('change',()=>{CX.prot=pc.checked;cxPinta();});}
 /* ==== CX-FIN ==== */
+/* ==== TX-INICIO (tasas del ayuntamiento no incluidas y observaciones guardadas) ==== */
+const TX_TASAS='No se incluyen las tasas del ayuntamiento correspondiente.';
+{const _pdTx=presDefault;presDefault=function(x,...r){const d=_pdTx.call(this,x,...r);try{if(d&&Array.isArray(d.incl)&&!(typeof cgSolo==='function'&&cgSolo(x))&&!d.incl.some(z=>/tasas/i.test(z||'')))d.incl.push(TX_TASAS);}catch(e){}return d;};}
+/* En el PDF, una línea de «Incluido en el precio» (o un valor de las especificaciones) que empieza por «No se incluye(n)/No incluido» lleva una ✗ roja en lugar del ✓ verde.
+   El ✓ son dos líneas (cx,y-6)→(cx+5,y-1)→(cx+14,y-12) y luego viene el texto en cx+24 (o cx+278 para el valor de la especificación): se retienen y se decide al ver el texto. */
+const TX_NO=/^\s*no\s+(se\s+)?inclu(id|y)/i;
+{const _bpTx=buildPresPDF;buildPresPDF=function(x,...r){const J=window.jspdf;if(!J||!J.jsPDF)return _bpTx.call(this,x,...r);const O=J.jsPDF;
+ const W=function(...a){const d=new O(...a),t=d.text,ln=d.line;let hold=[],est=null;
+  const gc=()=>{try{return[d.getDrawColor(),d.getLineWidth()];}catch(e){return null;}};
+  const suelta=()=>{const h=hold;hold=[];if(!h.length)return;const ahora=gc();try{if(est&&ahora){d.setDrawColor(est[0]);d.setLineWidth(est[1]);}h.forEach(q=>ln.apply(d,q));}finally{if(est&&ahora){d.setDrawColor(ahora[0]);d.setLineWidth(ahora[1]);}}};
+  const cruz=()=>{const cx=hold[0][0],cy=hold[0][1]+6;hold=[];const ahora=gc();d.setDrawColor(200,40,40);d.setLineWidth(3);ln.call(d,cx+1,cy-12,cx+12,cy-1);ln.call(d,cx+12,cy-12,cx+1,cy-1);if(ahora){d.setDrawColor(ahora[0]);d.setLineWidth(ahora[1]);}};
+  d.line=function(...q){const[x1,y1,x2,y2]=q;
+   if(hold.length===2)suelta();
+   if(hold.length===0&&Math.abs(x2-x1-5)<0.01&&Math.abs(y2-y1-5)<0.01){est=gc();hold.push(q);return this;}
+   if(hold.length===1&&Math.abs(x1-hold[0][2])<0.01&&Math.abs(y1-hold[0][3])<0.01&&Math.abs(x2-x1-9)<0.01&&Math.abs(y2-y1+11)<0.01){hold.push(q);return this;}
+   suelta();return ln.apply(this,q);};
+  d.text=function(s,px,py,...q){try{if(hold.length===2){const cx=hold[0][0],cy=hold[0][1]+6,s0=Array.isArray(s)?s[0]:s,no=typeof s0==='string'&&TX_NO.test(s0);
+    const enY=typeof py==='number'&&Math.abs(py-cy)<0.5,a24=enY&&Math.abs(px-cx-24)<0.5,a278=enY&&Math.abs(px-cx-278)<0.5;
+    if((a24||a278)&&no)cruz();else if(!a24)suelta();}else if(hold.length)suelta();}catch(e){}
+   return t.call(this,s,px,py,...q);};
+  const out=d.output;d.output=function(...q){try{suelta();}catch(e){}return out.apply(this,q);};
+  return d;};
+ window.jspdf=Object.assign({},J,{jsPDF:W});try{return _bpTx.call(this,x,...r);}finally{window.jspdf=J;}};}
+/* Observaciones guardadas: desplegable bajo cada «Observaciones para el cliente» del presupuesto */
+const TX_OBS=[['cable30','30 metros de cable (inversor → cuadro)','En el precio entran hasta 30 metros de cable desde el inversor hasta el cuadro eléctrico (ida y vuelta).']];
+function txEsObs(t){return t&&t.tagName==='TEXTAREA'&&(t.id==='edObs'||t.id==='obsPres'||/^pm_obs_\d+$/.test(t.id)||/^pe_obs_\d+$/.test(t.id));}
+function txPon(){try{document.querySelectorAll('textarea').forEach(t=>{if(!txEsObs(t))return;const nx=t.nextElementSibling;if(nx&&nx.classList&&nx.classList.contains('txObsSel'))return;
+ const s=document.createElement('select');s.className='txObsSel';s.dataset.for=t.id;s.setAttribute('aria-label','Añadir una observación guardada');s.style.cssText='margin-top:6px;width:100%';
+ s.innerHTML='<option value="">➕ Añadir observación guardada…</option>'+TX_OBS.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+'</option>').join('');
+ t.insertAdjacentElement('afterend',s);});}catch(e){}}
+document.addEventListener('change',e=>{const s=e.target;if(!s||!s.classList||!s.classList.contains('txObsSel'))return;const o=TX_OBS.find(z=>z[0]===s.value);const t=document.getElementById(s.dataset.for);s.value='';if(!o||!t)return;
+ const v=t.value||'';if(v.indexOf(o[2])<0){t.value=v.trim()?v.replace(/\s+$/,'')+(/[.!?]$/.test(v.trim())?' ':'. ')+o[2]:o[2];t.dispatchEvent(new Event('input',{bubbles:true}));}t.focus();});
+new MutationObserver(()=>txPon()).observe(document.body,{childList:true,subtree:true});
+/* ==== TX-FIN ==== */
 </script>
 
 </body>
