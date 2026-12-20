@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-qDiYIjl/ltrranW2qxOojeZ5PqXmagT9Ot/bujo4+3s='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-R47AaMwhFsGcgQI1MuzkYD/prf7UsjHDht7Exh8asIE='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3471,6 +3471,129 @@ document.addEventListener('change',e=>{const s=e.target;if(!s||!s.classList||!s.
  const v=t.value||'';if(v.indexOf(o[2])<0){t.value=v.trim()?v.replace(/\s+$/,'')+(/[.!?]$/.test(v.trim())?' ':'. ')+o[2]:o[2];t.dispatchEvent(new Event('input',{bubbles:true}));}t.focus();});
 new MutationObserver(()=>txPon()).observe(document.body,{childList:true,subtree:true});
 /* ==== TX-FIN ==== */
+/* ==== PT-INICIO (tablas de precios editables: con batería y sin batería) ==== */
+/* Datos en RULES.PTAB (ajustes). Sustituyen a la tabla TARIFA: el precio sugerido (tarifaDe), la vista «Tarifas y ofertas» y el autorrelleno del precio salen de aquí. */
+const PT_DEF={tri:2000,sup16:1000,
+ notas:'Si es tejado plano, añadir Solarbloc.\nSi lleva batería de 16 kWh en lugar de 5 kWh: +1.000 €.\nSin batería: precios con IVA del 10 % incluido (6 placas = 5.063 € + IVA).',
+ bat:[{pl:6,inv:'5',bat:5,pvp:7800},{pl:8,inv:'5',bat:5,pvp:8200},{pl:10,inv:'5/6',bat:5,pvp:8800},{pl:12,inv:'6',bat:5,pvp:9500},{pl:12,inv:'6',bat:16,pvp:10500},{pl:14,inv:'8',bat:16,pvp:12105},{pl:16,inv:'8',bat:16,pvp:13250},{pl:18,inv:'10',bat:16,pvp:14350},{pl:20,inv:'10',bat:16,pvp:15480}],
+ sin:[{pl:6,inv:'6',pvp:5569},{pl:8,inv:'6',pvp:5932},{pl:10,inv:'6',pvp:6650},{pl:12,inv:'6',pvp:null},{pl:14,inv:'8',pvp:null},{pl:16,inv:'8',pvp:null},{pl:18,inv:'10',pvp:null},{pl:20,inv:'10',pvp:null}]};
+const PT_G={bat:'Con batería · legalización y certificados incluidos',sin:'Sin batería · legalización y certificados incluidos'};
+function ptData(){try{const d=RULES&&RULES.PTAB;if(d&&Array.isArray(d.bat)&&Array.isArray(d.sin))return d;}catch(e){}return JSON.parse(JSON.stringify(PT_DEF));}
+function ptPuede(){try{return ['oficina','direccion'].includes(role())||(typeof saEs==='function'&&saEs());}catch(e){return false;}}
+function ptNum(v){if(v==null)return null;const s=String(v).trim().replace(/\s|€/g,'');if(!s)return null;const n=Number(/,/.test(s)?s.replace(/\./g,'').replace(',','.'):(/^\d{1,3}(\.\d{3})+$/.test(s)?s.replace(/\./g,''):s));return isFinite(n)?n:null;}
+function ptInvs(r){return String(r.inv==null?'':r.inv).split(/[\/y,-]+/).map(z=>ptNum(z)).filter(n=>n>0);}
+let PT_SIG='';
+function ptSync(){try{const d=ptData(),sig=JSON.stringify(d);if(sig===PT_SIG)return d;PT_SIG=sig;TARIFA.length=0;
+ ['sin','bat'].forEach(g=>d[g].forEach(r=>{if(+r.pl>0&&+r.pvp>0)TARIFA.push({g:PT_G[g],pl:+r.pl,inv:String(r.inv||''),bat:g==='bat'?(+r.bat||0):0,pvp:+r.pvp,tri:+r.tri>0?+r.tri:null});}));return d;}catch(e){return ptData();}}
+/* Busca en las tablas: exacto = mismas placas, batería (kWh totales) e inversor */
+function ptMatch(fv){if(!fv)return null;const d=ptSync(),pl=+fv.placas||0;if(!(pl>0))return null;
+ const kwh=Math.round((+fv.batN||0)*(+fv.batKWh||0)*10)/10,ikw=+fv.invKW||0,g=kwh>0?'bat':'sin',L=d[g].filter(r=>+r.pl===pl&&(g==='sin'||Math.abs((+r.bat||0)-kwh)<0.05));
+ const okInv=r=>!ikw||!ptInvs(r).length||ptInvs(r).some(n=>Math.abs(n-ikw)<0.05);
+ const conP=L.filter(r=>+r.pvp>0),ex=conP.find(okInv);
+ if(ex)return {g,r:ex,precio:+ex.pvp,exacto:true,kwh};
+ if(conP.length)return {g,r:conP[0],precio:+conP[0].pvp,exacto:false,inv:true,kwh};
+ if(L.length)return {g,r:L[0],precio:null,exacto:false,falta:true,kwh};
+ /* Regla escrita a mano: batería de 16 kWh en lugar de 5 kWh = +1.000 € */
+ if(g==='bat'&&Math.abs(kwh-16)<0.05&&+d.sup16>0){const r5=d.bat.find(r=>+r.pl===pl&&Math.abs((+r.bat||0)-5)<0.05&&+r.pvp>0&&okInv(r))||d.bat.find(r=>+r.pl===pl&&Math.abs((+r.bat||0)-5)<0.05&&+r.pvp>0);
+  if(r5)return {g,r:r5,precio:+r5.pvp+(+d.sup16),exacto:false,regla:true,kwh};}
+ return {g,r:null,precio:null,exacto:false,kwh};}
+function ptPrecio(m,fv){if(!m||!(m.precio>0))return null;if(fv&&fv.instalacion==='Trifásica'){if(+m.r.tri>0&&!m.regla)return +m.r.tri;return m.precio+(+ptData().tri||0);}return m.precio;}
+function ptLabel(r,g,kwh){return r.pl+' PL + INV HIB '+(r.inv||'?')+' kW'+(g==='bat'?' + BAT '+(kwh||r.bat)+' kWh':'');}
+/* El precio sugerido de siempre (oficina, dirección, pestaña Presupuesto) ahora sale de las tablas nuevas */
+tarifaDe=function(x){const fv=x&&x.fv;if(!fv)return null;const m=ptMatch(fv),kwh=(+fv.batN||0)*(+fv.batKWh||0);
+ if(!m||!(m.precio>0))return {miss:true,txt:fv.placas+' placas'+(kwh?' + '+kwh+' kWh de batería':'')+(m&&m.falta?' (falta el precio en la tabla)':'')};
+ const tri=fv.instalacion==='Trifásica';return {r:m.r,precio:ptPrecio(m,fv),tri,label:ptLabel(m.r,m.g,m.kwh)+(m.regla?' (+'+eur(+ptData().sup16)+' por batería de 16 kWh)':'')+(m.inv?' (en la tabla el inversor es de '+m.r.inv+' kW)':'')};};
+/* Coincidencia total: sin aerotermia, cargador, grúa ni Solarbloc, y todo igual que una fila */
+function ptTotal(fv,o){if(!fv||(o&&o.aero))return null;const m=ptMatch(fv);if(!m||!m.exacto||!(m.precio>0))return null;
+ if((fv.cargador&&fv.cargador!=='No')||fv.grua==='Sí'||fv.solarBloc==='Sí'||(o&&o.extra))return null;return ptPrecio(m,fv);}
+/* Fuentes de datos para cada recuadro de precio */
+function ptLeeForm(P,o){const g=k=>document.getElementById(P+k+'_'+o),v=k=>(g(k)?.value||'').trim(),n=k=>ptNum(v(k))||0;if(!g('placas'))return null;
+ const t=v('tipo');if(t==='Aerotermia')return {sinFv:true};const ex=v('extra'),car=v('carg');
+ return {fv:{placas:n('placas'),invN:n('invN'),invKW:n('invKW'),batN:n('batN'),batKWh:n('batKWh'),instalacion:v('inst'),cargador:car&&car!=='No'?car:'No',grua:['ambos','grua'].includes(ex)?'Sí':'No',solarBloc:['ambos','sb'].includes(ex)?'Sí':'No'},aero:t&&t!=='Placas solares',extra:!!ex&&ex.indexOf('man:')===0};}
+function ptFuente(inp){const id=inp.id||'';let m=id.match(/^(pm|pe)_precio_(.+)$/);if(m)return ptLeeForm(m[1]+'_',m[2]);
+ if(id==='precioProp'){const x=E.find(z=>String(z.id)===String(sel));if(!x||x.aire)return null;return {fv:x.fv,aero:!!x.aero,extra:false};}return null;}
+function ptBarHtml(f,inp){const b='<button type="button" class="btn sm ghost" data-pt="ver" style="flex:0 0 auto">📋 Tablas de precios</button>';
+ if(!f)return {h:b+'<span class="hint">Consulta las tablas.</span>'};if(f.sinFv)return {h:b+'<span class="hint">Aerotermia: no está en las tablas.</span>'};
+ const fv=f.fv,m=ptMatch(fv);if(!m)return {h:b+'<span class="hint">Pon el nº de placas para buscar en las tablas.</span>'};
+ const tot=ptTotal(fv,f),p=ptPrecio(m,fv),cur=inp?ptNum(inp.value):null,lab=m.r?esc(ptLabel(m.r,m.g,m.kwh)):'';
+ const poner=(p>0&&inp&&cur!==p)?'<button type="button" class="btn sm" data-pt="poner" data-v="'+p+'" style="flex:0 0 auto">Poner '+eur(p)+'</button>':'';
+ let t;
+ if(tot)t='<span class="ptOk">✓ Coincide con la tabla: '+lab+(fv.instalacion==='Trifásica'?' · trifásica':'')+' → <b>'+eur(tot)+'</b></span>';
+ else if(p>0){const pq=[];if(m.regla)pq.push('regla de +'+eur(+ptData().sup16)+' por batería de 16 kWh');if(m.inv)pq.push('en la tabla el inversor es de '+esc(m.r.inv)+' kW');if(f.aero)pq.push('lleva también aerotermia');if(fv.cargador&&fv.cargador!=='No')pq.push('lleva cargador');if(fv.grua==='Sí')pq.push('lleva grúa');if(fv.solarBloc==='Sí')pq.push('lleva Solarbloc');if(f.extra)pq.push('lleva un extra a mano');
+  const ext=pq.length-(m.regla?1:0)-(m.inv?1:0)>0;t='<span class="hint">Orientativo: '+lab+' → <b>'+eur(p)+'</b>'+(pq.length?' ('+pq.join(', ')+(ext?'; súmalo tú':'')+')':'')+'</span>';}
+ else if(m.falta)t='<span class="hint">La fila '+lab+' aún no tiene precio en la tabla.</span>';
+ else t='<span class="hint">Sin coincidencia en las tablas ('+(+fv.placas)+' placas'+(m.kwh?' + '+m.kwh+' kWh':' sin batería')+').</span>';
+ return {h:b+t+poner,tot};}
+function ptPon(inp,v){inp.value=String(v);inp.dataset.ptAuto=String(v);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));}
+let PT_BUSY=false;
+function ptBars(){if(PT_BUSY)return;PT_BUSY=true;try{if(document.querySelector('#precioProp,[id^="pm_precio_"],[id^="pe_precio_"],#ppOf,#ppBox'))ptCss();
+ document.querySelectorAll('#precioProp,[id^="pm_precio_"],[id^="pe_precio_"]').forEach(inp=>{
+  if(inp.offsetParent===null)return;
+  const f=ptFuente(inp),l0=inp.closest('label')||inp,lab=l0.parentElement&&l0.parentElement.classList.contains('row')?l0.parentElement:l0;let bar=lab.nextElementSibling;
+  if(!bar||!bar.classList||!bar.classList.contains('ptBar')){bar=document.createElement('div');bar.className='ptBar';bar.dataset.for=inp.id;lab.insertAdjacentElement('afterend',bar);}
+  const r=ptBarHtml(f,inp);
+  /* Autorrelleno: solo si está vacío o si lo puso la tabla; siempre se puede cambiar a mano */
+  const auto=inp.dataset.ptAuto,vacio=!String(inp.value||'').trim();
+  if(r.tot&&(vacio||auto===inp.value)&&inp.value!==String(r.tot)){ptPon(inp,r.tot);r.h=ptBarHtml(f,inp).h;}
+  else if(!r.tot&&auto&&auto===inp.value){inp.value='';delete inp.dataset.ptAuto;inp.dispatchEvent(new Event('input',{bubbles:true}));r.h=ptBarHtml(f,inp).h;}
+  if(bar.dataset.h!==r.h){bar.dataset.h=r.h;bar.innerHTML=r.h;}});
+ /* Oficina eligiendo equipos (lead pedido por captación) y caja «Pedir presupuesto» de captación: solo consulta */
+ const pp=document.querySelector('#ppOf .ppOpt');if(pp){let bar=pp.nextElementSibling;if(!bar||!bar.classList.contains('ptBar')){bar=document.createElement('div');bar.className='ptBar';pp.insertAdjacentElement('afterend',bar);}
+  const r=ptBarHtml(ptLeeForm('pe_','pp'),null);if(bar.dataset.h!==r.h){bar.dataset.h=r.h;bar.innerHTML=r.h;}}
+ const pb=document.querySelector('#ppBox');if(pb&&!pb.querySelector('.ptBar')){const bar=document.createElement('div');bar.className='ptBar';bar.innerHTML='<button type="button" class="btn sm ghost" data-pt="ver" style="flex:0 0 auto">📋 Tablas de precios</button><span class="hint">Para mirar los precios mientras hablas con el cliente.</span>';const r=pb.querySelector(':scope > .row:last-child');r?pb.insertBefore(bar,r):pb.appendChild(bar);}
+}catch(e){}finally{PT_BUSY=false;}}
+function ptCss(){if($id('ptCss'))return;const st=document.createElement('style');st.id='ptCss';st.textContent=
+ '.ptBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px;font-size:13px}.ptBar .hint{margin:0}.ptOk{color:#157a3c;font-weight:600}[data-theme=dark] .ptOk{color:#6fdc98}'+
+ '#ptW{position:fixed;z-index:9999;top:70px;right:16px;width:min(720px,calc(100vw - 20px));max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:var(--panel,#fff);color:inherit;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25)}'+
+ '#ptW .ptH{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}#ptW .ptH b{font-size:16px}#ptW .ptX{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:inherit;padding:2px 6px}'+
+ '#ptW .ptB{overflow:auto;padding:10px 14px 14px}.ptT{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:6px}.ptT th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;opacity:.7;text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}'+
+ '.ptT td{padding:5px 6px;border-bottom:1px solid var(--line)}.ptT td.n{text-align:right}.ptT input{width:100%;min-width:52px;box-sizing:border-box;padding:5px 6px;font:inherit}.ptT tr.ptHit td{background:rgba(46,160,90,.16)}.ptT .ptDel{border:0;background:none;cursor:pointer;font-size:16px;color:#b42318}'+
+ '.ptSec{margin:0 0 16px}.ptSec h3{margin:6px 0 6px;font-size:16px}.ptNotas{white-space:pre-line;background:rgba(127,127,127,.1);border-radius:10px;padding:8px 10px;font-size:13px}.ptFalta{color:#b54708;font-weight:600}';
+ document.head.appendChild(st);}
+function ptTablasHtml(ed,fv,d){d=d||ptData();const hm=fv?ptMatch(fv):null,hr=hm&&hm.r,esHit=(g,r)=>!!hr&&hm.g===g&&+r.pl===+hr.pl&&String(r.inv||'')===String(hr.inv||'')&&(+r.bat||0)===(+hr.bat||0),inp=(g,i,k,v,w)=>'<input data-g="'+g+'" data-i="'+i+'" data-k="'+k+'" inputmode="'+(k==='inv'?'text':'decimal')+'" value="'+esc(v==null?'':(k==='pvp'||k==='tri')&&+v>0?String(v):v)+'"'+(w?' placeholder="'+w+'"':'')+'>';
+ const tabla=(g,tit)=>{const bat=g==='bat';return '<div class="ptSec"><h3>'+tit+'</h3><div style="overflow-x:auto"><table class="ptT"><thead><tr><th>Placas</th><th>Inversor (kW)</th>'+(bat?'<th>Batería (kWh)</th>':'')+'<th style="text-align:right">Precio IVA incl.</th><th style="text-align:right">Trifásica</th>'+(ed?'<th></th>':'')+'</tr></thead><tbody>'+
+  d[g].map((r,i)=>{const h=esHit(g,r)?' class="ptHit"':'';if(ed)return '<tr'+h+'><td>'+inp(g,i,'pl',r.pl)+'</td><td>'+inp(g,i,'inv',r.inv)+'</td>'+(bat?'<td>'+inp(g,i,'bat',r.bat)+'</td>':'')+'<td>'+inp(g,i,'pvp',r.pvp,'Falta')+'</td><td>'+inp(g,i,'tri',r.tri,'+'+(+d.tri||0))+'</td><td><button type="button" class="ptDel" data-pt="del" data-g="'+g+'" data-i="'+i+'" title="Quitar fila">✕</button></td></tr>';
+   return '<tr'+h+'><td>'+esc(r.pl)+'</td><td>'+esc(r.inv||'—')+' kW</td>'+(bat?'<td>'+esc(r.bat)+' kWh</td>':'')+'<td class="n">'+(+r.pvp>0?'<b>'+eur(+r.pvp)+'</b>':'<span class="ptFalta">Falta</span>')+'</td><td class="n">'+(+r.tri>0?eur(+r.tri):(+r.pvp>0?'+'+eur(+d.tri||0):'—'))+'</td></tr>';}).join('')+
+  '</tbody></table></div>'+(ed?'<button type="button" class="btn sm ghost" data-pt="add" data-g="'+g+'">+ Añadir fila</button>':'')+'</div>';};
+ return tabla('bat','Sistemas fotovoltaicos con batería')+tabla('sin','Sistemas fotovoltaicos sin batería (inversor Deye, placas JA Solar)')+
+  (ed?'<div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><label class="fl" style="flex:1 1 200px">Trifásica sin precio propio: suma (€)<input id="ptTri" inputmode="decimal" value="'+esc(d.tri==null?'':d.tri)+'"></label><label class="fl" style="flex:1 1 200px">Batería de 16 kWh en lugar de 5 kWh: suma (€)<input id="ptSup16" inputmode="decimal" value="'+esc(d.sup16==null?'':d.sup16)+'"></label></div>'+
+   '<label class="fl">Notas<textarea id="ptNotas" rows="3">'+esc(d.notas||'')+'</textarea></label><div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sun" data-pt="guardar">Guardar tablas</button><button type="button" class="btn ghost" data-pt="def">Volver a los precios de la hoja</button></div>'
+  :(d.notas?'<div class="ptNotas">'+esc(d.notas)+'</div>':'')+'<p class="hint" style="margin-top:8px">Solo oficina y dirección pueden cambiar las tablas.</p>')+
+  '<p class="hint" style="margin-top:8px">Cuando el nº de placas, el inversor y la batería coinciden con una fila (sin aerotermia, cargador, grúa ni Solarbloc), el precio se pone solo en el presupuesto. Siempre lo puedes cambiar a mano.</p>';}
+/* Lee lo que hay en pantalla (también para añadir o quitar filas sin perder lo escrito) */
+let PT_ED=null;
+function ptLeePantalla(root){const d=JSON.parse(JSON.stringify(PT_ED||ptData()));root.querySelectorAll('input[data-g]').forEach(i=>{const r=d[i.dataset.g]&&d[i.dataset.g][+i.dataset.i];if(!r)return;const k=i.dataset.k,v=i.value.trim();
+ if(k==='inv')r.inv=v.replace(/\s*kW$/i,'');else r[k]=ptNum(v);});
+ const t=root.querySelector('#ptTri'),s=root.querySelector('#ptSup16'),n=root.querySelector('#ptNotas');if(t)d.tri=ptNum(t.value)||0;if(s)d.sup16=ptNum(s.value)||0;if(n)d.notas=n.value;return d;}
+function ptPinta(root,fv){const ed=ptPuede();if(!ed)PT_ED=null;root.innerHTML=ptTablasHtml(ed,fv,ed&&PT_ED?PT_ED:null);}
+let PT_FV=null;
+function ptAbre(fv){ptCss();PT_FV=fv||null;let w=$id('ptW');if(!w){w=document.createElement('div');w.id='ptW';w.setAttribute('role','dialog');w.setAttribute('aria-label','Tablas de precios');
+ w.innerHTML='<div class="ptH"><b>📋 Tablas de precios</b><button type="button" class="ptX" data-pt="cerrar" aria-label="Cerrar">✕</button></div><div class="ptB"></div>';document.body.appendChild(w);ptArrastra(w);}
+ ptPinta(w.querySelector('.ptB'),PT_FV);}
+function ptArrastra(w){const h=w.querySelector('.ptH');let sx,sy,ox,oy,on=false;
+ h.addEventListener('pointerdown',e=>{if(e.target.closest('.ptX'))return;on=true;const r=w.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;h.setPointerCapture(e.pointerId);});
+ h.addEventListener('pointermove',e=>{if(!on)return;const x=Math.max(0,Math.min(window.innerWidth-80,ox+e.clientX-sx)),y=Math.max(0,Math.min(window.innerHeight-50,oy+e.clientY-sy));w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';});
+ h.addEventListener('pointerup',()=>{on=false;});h.addEventListener('pointercancel',()=>{on=false;});}
+function ptRefresca(){PT_SIG='';ptSync();document.querySelectorAll('.ptBar').forEach(b=>delete b.dataset.h);ptBars();const w=$id('ptW');if(w)ptPinta(w.querySelector('.ptB'),PT_FV);const v=$id('ptView');if(v)ptPinta(v,null);}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pt]');if(!b)return;const a=b.dataset.pt;e.preventDefault();e.stopPropagation();
+ const root=b.closest('#ptW .ptB,#ptView');
+ if(a==='cerrar'){$id('ptW')?.remove();PT_ED=null;return;}
+ if(a==='ver'){const bar=b.closest('.ptBar');let fv=null;try{const inp=bar&&bar.dataset.for&&$id(bar.dataset.for);const f=inp?ptFuente(inp):(bar&&bar.previousElementSibling&&bar.previousElementSibling.classList.contains('ppOpt')?ptLeeForm('pe_','pp'):null);fv=f&&f.fv||null;}catch(er){}ptAbre(fv);return;}
+ if(a==='poner'){const inp=$id(b.closest('.ptBar')?.dataset.for||'');if(inp){ptPon(inp,b.dataset.v);inp.focus();ptBars();}return;}
+ if(!root||!ptPuede())return;
+ if(a==='add'||a==='del'){const d=ptLeePantalla(root),g=b.dataset.g;if(a==='add'){const u=d[g][d[g].length-1]||{};d[g].push(g==='bat'?{pl:(+u.pl||0)+2,inv:u.inv||'',bat:u.bat||16,pvp:null}:{pl:(+u.pl||0)+2,inv:u.inv||'',pvp:null});}else d[g].splice(+b.dataset.i,1);PT_ED=d;ptPinta(root,root.id==='ptView'?null:PT_FV);return;}
+ if(a==='def'){if(!confirm('¿Volver a poner los precios de la hoja? Se perderán los cambios que no estén en la hoja.'))return;PT_ED=JSON.parse(JSON.stringify(PT_DEF));ptPinta(root,root.id==='ptView'?null:PT_FV);toast('Precios de la hoja cargados. Pulsa «Guardar tablas» para guardarlos.');return;}
+ if(a==='guardar'){const d=ptLeePantalla(root);const mal=['bat','sin'].flatMap(g=>d[g].filter(r=>!(+r.pl>0)));if(mal.length){toast('Cada fila necesita el nº de placas.');return;}
+  ['bat','sin'].forEach(g=>d[g].sort((x,y)=>(+x.pl-+y.pl)||((+x.bat||0)-(+y.bat||0))));d.w=now();d.who=me;RULES.PTAB=d;PT_ED=null;save();toast('Tablas de precios guardadas.');ptRefresca();return;}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;if(/^(pm|pe)_(placas|invKW|invN|batN|batKWh|tipo|carg|extra|inst)_/.test(t.id))setTimeout(ptBars,0);
+ if(/^(pm_precio_|pe_precio_|precioProp$)/.test(t.id)&&t.dataset.ptAuto&&t.dataset.ptAuto!==t.value){delete t.dataset.ptAuto;}if(/^(pm_precio_|pe_precio_|precioProp$)/.test(t.id))setTimeout(ptBars,0);});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id&&/^(pm|pe)_(tipo|carg|extra|inst|panel|batMarca)_/.test(t.id))setTimeout(ptBars,0);});
+new MutationObserver(()=>{if(!PT_BUSY)ptBars();}).observe(document.body,{childList:true,subtree:true});
+/* «Tarifas y ofertas»: la tabla antigua se cambia por las tablas nuevas (editables para oficina y dirección) */
+{const _rtPT=renderTarifas;renderTarifas=function(){ptSync();const r=_rtPT.apply(this,arguments);try{ptCss();const t=document.querySelector('#main .tblw');if(t){const v=document.createElement('div');v.id='ptView';v.className='panel';v.style.cssText='padding:12px 14px;margin-bottom:14px;border:1px solid var(--line);border-radius:14px';t.replaceWith(v);PT_ED=null;ptPinta(v,null);}}catch(e){}return r;};}
+ptSync();
+/* ==== PT-FIN ==== */
+
 </script>
 
 </body>
