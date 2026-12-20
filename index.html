@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-TsQjjtU4JcZ8VmoRKUTInAofvSbZXFKQRbYyT352PJw='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-LLKkslV5VAeEXhqRZzRMcodtwsbLJQQTvL2tWT5X94g='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3596,8 +3596,8 @@ ptSync();
 
 
 /* TC-INICIO · Botón de Taclia para oficina (Marga) en presupuestos aprobados. Enlace en RULES.TACLIA {url,w,who} */
-const TC_ST=['aprobado','enviado','tramitacion'];
-function tcUrl(){const u=RULES&&RULES.TACLIA&&RULES.TACLIA.url;return /^https:\/\//i.test(u||'')?u:'';}
+const TC_DEF='https://app.taclia.com/admin/contacts';const TC_ST=['aprobado','enviado','tramitacion'];
+function tcUrl(){const u=RULES&&RULES.TACLIA&&RULES.TACLIA.url;return /^https:\/\//i.test(u||'')?u:TC_DEF;}
 function tcPuede(x){return !!x&&role()==='oficina'&&TC_ST.includes(x.stage);}
 function tcCss(){if($id('tcCss'))return;const s=document.createElement('style');s.id='tcCss';s.textContent='#tcBox .tc-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}#tcBox .tc-open{text-decoration:none;background:#1f6feb;color:#fff;border-color:#1f6feb;font-weight:600}#tcBox table{width:100%;border-collapse:collapse;font-size:14px}#tcBox td{border-bottom:1px solid var(--line,#e5e9ef);padding:5px 4px;vertical-align:top}#tcBox td.k{color:var(--muted,#667);white-space:nowrap;width:1%;padding-right:10px}#tcBox td.v{word-break:break-word}#tcBox td.b{width:1%;text-align:right}#tcBox .tc-cp{white-space:nowrap;padding:2px 8px;font-size:12px}#tcBox .tc-url input{width:100%;box-sizing:border-box}';document.head.appendChild(s);}
 function tcDatos(x){const c=x.cliente||{},a=x.acep||{},p=x.pres||{},g=x.pago||{},R=[];
