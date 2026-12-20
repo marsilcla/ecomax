@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-R47AaMwhFsGcgQI1MuzkYD/prf7UsjHDht7Exh8asIE='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-TsQjjtU4JcZ8VmoRKUTInAofvSbZXFKQRbYyT352PJw='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3594,6 +3594,51 @@ new MutationObserver(()=>{if(!PT_BUSY)ptBars();}).observe(document.body,{childLi
 ptSync();
 /* ==== PT-FIN ==== */
 
+
+/* TC-INICIO · Botón de Taclia para oficina (Marga) en presupuestos aprobados. Enlace en RULES.TACLIA {url,w,who} */
+const TC_ST=['aprobado','enviado','tramitacion'];
+function tcUrl(){const u=RULES&&RULES.TACLIA&&RULES.TACLIA.url;return /^https:\/\//i.test(u||'')?u:'';}
+function tcPuede(x){return !!x&&role()==='oficina'&&TC_ST.includes(x.stage);}
+function tcCss(){if($id('tcCss'))return;const s=document.createElement('style');s.id='tcCss';s.textContent='#tcBox .tc-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}#tcBox .tc-open{text-decoration:none;background:#1f6feb;color:#fff;border-color:#1f6feb;font-weight:600}#tcBox table{width:100%;border-collapse:collapse;font-size:14px}#tcBox td{border-bottom:1px solid var(--line,#e5e9ef);padding:5px 4px;vertical-align:top}#tcBox td.k{color:var(--muted,#667);white-space:nowrap;width:1%;padding-right:10px}#tcBox td.v{word-break:break-word}#tcBox td.b{width:1%;text-align:right}#tcBox .tc-cp{white-space:nowrap;padding:2px 8px;font-size:12px}#tcBox .tc-url input{width:100%;box-sizing:border-box}';document.head.appendChild(s);}
+function tcDatos(x){const c=x.cliente||{},a=x.acep||{},p=x.pres||{},g=x.pago||{},R=[];
+ const add=(k,v)=>{v=v==null?'':String(v).trim();if(v)R.push([k,v]);};
+ add('Cliente',a.nombre||c.nombre);add('DNI / NIF',a.dni);add('Teléfono',c.tel);add('Email',c.email);add('Dirección',c.calle);add('Código postal',c.cp);add('Población',a.lugar||c.pueblo);add('Comarca',c.comarca);add('CUPS',a.cups);
+ add('Nº presupuesto',p.taclia);const imp=+p.final||+p.prop||0;if(imp>0)add('Importe (IVA incl.)',eur(imp));
+ if(g.forma)add('Forma de pago',g.forma+(g.plazo?' a '+g.plazo+' meses':''));
+ let eq=[];try{eq=(p.ed&&Array.isArray(p.ed.equipos)&&p.ed.equipos.length)?p.ed.equipos:presEquipos(x);}catch(e){}
+ const eqT=(eq||[]).map(q=>[q.t,q.s,q.d].filter(Boolean).join(' · ')).filter(Boolean).join('\n');add('Equipos',eqT);
+ add('Comercial',x.comercial&&PEOPLE[x.comercial]?PEOPLE[x.comercial].name:'');
+ return R;}
+function tcBoxHtml(x){const u=tcUrl(),R=tcDatos(x),p=x.pres||{},ed=!u||TC_ED;
+ const filas=R.map(([k,v],i)=>'<tr><td class="k">'+esc(k)+'</td><td class="v">'+esc(v).replace(/\n/g,'<br>')+'</td><td class="b"><button type="button" class="btn sm tc-cp" data-tc="cp" data-i="'+i+'">📋 Copiar</button></td></tr>').join('');
+ const hecho=p.tacliaNum?'<p class="hint">✔ Ya pasado a Taclia como <b>'+esc(p.tacliaNum)+'</b>.</p>':'';
+ const marca=(!p.tacliaNum&&!faltaT(x))?'<div class="row" style="margin-top:10px"><label class="fl">Nº que te da Taclia<input type="text" id="tcNum" placeholder="EE-2026-390"></label></div><button type="button" class="btn primary" data-tc="marca">Marcar como pasado a Taclia</button>':'';
+ const urlBox=ed?'<div class="tc-url" style="margin:6px 0 10px"><label class="fl">Enlace de Taclia (ya con la sesión iniciada)<input type="url" id="tcUrlIn" value="'+esc(u)+'" placeholder="https://…"></label><div class="row" style="display:flex;gap:8px"><button type="button" class="btn sm primary" data-tc="url">Guardar enlace</button>'+(u?'<button type="button" class="btn sm" data-tc="urlNo">Cancelar</button>':'')+'</div></div>':'';
+ return '<div class="action" id="tcBox"><h3>🟦 Pasar a Taclia</h3><p>El presupuesto está aprobado. Abre Taclia y copia los datos del cliente con los botones 📋.</p>'
+  +'<div class="tc-top">'+(u?'<a class="btn tc-open" href="'+esc(u)+'" target="_blank" rel="noopener" data-tc="abrir">🔗 Abrir Taclia</a>':'<span class="hint">Falta poner el enlace de Taclia.</span>')
+  +'<button type="button" class="btn sm" data-tc="todo">📋 Copiar todos los datos</button>'+(u&&!TC_ED?'<button type="button" class="btn sm" data-tc="edUrl" title="Cambiar el enlace de Taclia">⚙ Enlace</button>':'')+'</div>'
+  +urlBox+'<table>'+filas+'</table>'+hecho+marca+'</div>';}
+let TC_ED=false;
+function tcPintaBox(){try{const d=$id('detail');if(!d||$id('tcBox'))return;const x=sel!=null?E.find(z=>z.id===sel):null;if(!tcPuede(x))return;tcCss();const h=tcBoxHtml(x);const s=d.querySelector('ol.steps');if(s)s.insertAdjacentHTML('afterend',h);else{const m=d.querySelector('.d-meta');if(m)m.insertAdjacentHTML('afterend',h);}}catch(e){}}
+function tcRepinta(){const b=$id('tcBox');if(b)b.remove();tcPintaBox();}
+{const _rdTc=renderDetail;renderDetail=function(){const r=_rdTc.apply(this,arguments);tcPintaBox();return r;};}
+function tcCopia(t){const ok=()=>toast('Copiado. Pégalo en Taclia con Ctrl+V.');
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(()=>tcCopia2(t,ok));}else tcCopia2(t,ok);}
+function tcCopia2(t,ok){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok();}catch(e){toast('No se ha podido copiar.');}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tc]');if(!b||!$id('tcBox')||!$id('tcBox').contains(b))return;
+ const x=sel!=null?E.find(z=>z.id===sel):null;if(!x)return;const a=b.dataset.tc;
+ if(a==='abrir'){try{if(!(x.pres&&x.pres.tacliaAbierto)){x.pres=x.pres||{};x.pres.tacliaAbierto=Date.now();log(x,'Taclia abierto para pasar el presupuesto');save();}}catch(er){}return;}
+ e.preventDefault();
+ if(a==='cp'){const r=tcDatos(x)[+b.dataset.i];if(r)tcCopia(r[1]);return;}
+ if(a==='todo'){tcCopia(tcDatos(x).map(([k,v])=>k+': '+v).join('\n'));return;}
+ if(a==='edUrl'){TC_ED=true;tcRepinta();return;}
+ if(a==='urlNo'){TC_ED=false;tcRepinta();return;}
+ if(a==='url'){const v=($id('tcUrlIn')?.value||'').trim();if(!/^https:\/\/\S+$/i.test(v)){toast('Pega el enlace completo de Taclia (empieza por https://).');return;}
+  RULES.TACLIA={url:v,w:now(),who:me};save();TC_ED=false;toast('Enlace de Taclia guardado.');tcRepinta();return;}
+ if(a==='marca'){const n=($id('tcNum')?.value||'').trim();if(!n){toast('Pon el número que te da Taclia.');return;}
+  x.pres=x.pres||{};x.pres.tacliaNum=n;log(x,'Pasado a Taclia como '+n);save();toast('Pasado a Taclia.');render();return;}
+},true);
+/* TC-FIN */
 </script>
 
 </body>
