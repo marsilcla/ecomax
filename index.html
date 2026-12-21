@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-A51NB8W3LXMe1ODdBtfuXkzYCBtnrihUzpJJqoBtnLo='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-R5BaR0PKTFFj+U8cpvwEN/BPmZnlrgfhzB0cpGM3Qqk='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3775,6 +3775,48 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
  try{if(view!=='exp'&&sel===id){view='exp';render(true);}}catch(_){}
 },true);
 /* CF-FIN */
+/* NA-INICIO: visita sin acuerdo. Botón «🚫 Sin acuerdo» junto a «Abrir cliente / Abrir lead» en la agenda, con motivo (desplegable) y más información a mano. Se guarda en x.visita.sinAc {mot,nota,t,who,f,h}; deja de contar si cambian el día o la hora de la visita. */
+const NA_MOT=['Sin acuerdo','No es posible la instalación','Cliente ausente','Se lo quiere pensar','Precio o financiación','Ya tiene otra empresa u oferta','Otro motivo'];
+function naCss(){if($id('naCss'))return;const s=document.createElement('style');s.id='naCss';s.textContent=
+ '.na-btn{border:1px solid #e0a3a3!important;color:#b42318!important;background:#fff!important;white-space:nowrap}.na-btn.on{background:#fdecea!important;font-weight:700}'+
+ '.lc-dia-v.na{border-color:#e0a3a3;background:#fff6f6}.na-row{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center}.na-row .cfecha{align-self:auto}'+
+ '#naDet{margin:10px 0;border:1px solid #e0a3a3;background:#fff6f6;border-radius:12px;padding:10px 12px}#naDet p{margin:0 0 4px}'+
+ '#naW .fl{display:block;margin:0 0 10px}#naW select,#naW textarea{width:100%;box-sizing:border-box}#naW .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}';document.head.appendChild(s);}
+function naOk(x){const v=x&&x.visita,a=v&&v.sinAc;return !!(a&&a.mot&&String(a.f||'')===String(v.fecha||'')&&String(a.h||'')===String(v.hora||''));}
+function naNom(id){try{const p=Object.keys(PEOPLE).find(z=>z===id||PEOPLE[z].uid===id||PEOPLE[z].id===id);return p?PEOPLE[p].name:'';}catch(e){return '';}}
+function naTxt(a){if(!a)return '';let d='';try{d=new Date(a.t).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){}return [naNom(a.who),d].filter(Boolean).join(' · ');}
+function naPuede(x){try{if(typeof saEs==='function'&&saEs())return true;const r=role();if(r==='comercial')return x.comercial===me;return ['captacion','oficina','direccion'].includes(r);}catch(e){return false;}}
+function naBtn(x){if(!x||!x.visita||!naPuede(x))return '';const on=naOk(x),a=x.visita.sinAc;
+ return '<button type="button" class="btn sm na-btn'+(on?' on':'')+'" data-naab="'+x.id+'" title="'+(on?esc(a.mot+(a.nota?': '+a.nota:'')):'El comercial fue a la visita y no hubo acuerdo')+'">🚫 '+(on?esc(a.mot):'Sin acuerdo')+'</button>';}
+function naForm(x){const v=x.visita,a=naOk(x)?v.sinAc:null,nom=esc((x.cliente&&x.cliente.nombre)||('nº '+x.id));
+ let f='';try{f=fDate(v.fecha);}catch(e){f=v.fecha||'';}
+ return '<p style="margin:0 0 10px"><b>'+nom+'</b> · visita '+esc(f||'')+' '+esc(v.hora||'')+'</p>'+
+ '<label class="fl">Motivo<select id="naMot"><option value="">Elige el motivo…</option>'+NA_MOT.map(m=>'<option'+(a&&a.mot===m?' selected':'')+'>'+esc(m)+'</option>').join('')+'</select></label>'+
+ '<label class="fl">Más información<textarea id="naNota" rows="3" style="min-height:70px;height:84px" maxlength="800" placeholder="Ej.: el tejado no aguanta las placas, no estaba en casa, vuelve a llamar en enero…">'+esc((a&&a.nota)||'')+'</textarea></label>'+
+ '<span class="err hide" id="naErr"></span>'+(a?'<p class="hint" style="margin:0 0 6px">Marcado por '+esc(naTxt(a))+'</p>':'')+
+ '<div class="row"><button type="button" class="btn primary" data-nag="ok" data-id="'+x.id+'">💾 Guardar</button>'+(a?'<button type="button" class="btn" data-nag="quitar" data-id="'+x.id+'">↩️ Quitar (marcado por error)</button>':'')+'</div>';}
+function naAbre(id){const x=E.find(z=>z.id===+id);if(!x||!x.visita){toast('No se ha encontrado la visita.');return;}naCss();const w=lcWin('naW','🚫 Visita sin acuerdo',naForm(x));w.style.width='min(460px,calc(100vw - 16px))';}
+function naAgendaPinta(){try{naCss();document.querySelectorAll('.visitw').forEach(w=>{const b=w.querySelector('[data-open]');if(!b)return;const x=E.find(z=>z.id===+b.dataset.open);if(!x)return;
+ w.querySelector('.na-row')?.remove();const h=naBtn(x);if(!h)return;const r=document.createElement('div');r.className='na-row';const cf=w.querySelector('.cfecha');if(cf)r.appendChild(cf);r.insertAdjacentHTML('beforeend',h);w.appendChild(r);});}catch(e){}}
+function naDetPinta(){try{if(mode!=='view'||sel==null)return;const d=$id('detail');if(!d)return;const x=E.find(z=>z.id===sel);$id('naDet')?.remove();if(!x||!naOk(x))return;naCss();const a=x.visita.sinAc;
+ const h='<div id="naDet"><p><b>🚫 Visita sin acuerdo:</b> '+esc(a.mot)+'</p>'+(a.nota?'<p>'+esc(a.nota)+'</p>':'')+'<p class="hint" style="margin:0">'+esc(naTxt(a))+'</p>'+(naPuede(x)?'<div style="margin-top:6px"><button type="button" class="btn sm na-btn on" data-naab="'+x.id+'">✏️ Cambiar</button></div>':'')+'</div>';
+ const m=d.querySelector('.d-meta');if(m)m.insertAdjacentHTML('afterend',h);else d.insertAdjacentHTML('afterbegin',h);}catch(e){}}
+function naLog(x,a,c){if(!Array.isArray(x.log))x.log=[];log(x,a,c);}
+function naRefresca(){try{const b=$id('lcDiaB');if(b&&b.dataset.k)b.innerHTML=lcDiaHtml(b.dataset.k,b.dataset.f);}catch(e){}naAgendaPinta();naDetPinta();}
+{const _ldhNa=lcDiaHtml;lcDiaHtml=function(k,iso){let h=_ldhNa.apply(this,arguments);try{naCss();
+ h=h.replace(/<div class="lc-dia-v([^"]*)"([\s\S]*?)(<button type="button" class="btn sm" data-lcopen="(\d+)">[^<]*<\/button>)/g,(m,cl,mid,bt,id)=>{const x=E.find(z=>z.id===+id);if(!x)return m;return '<div class="lc-dia-v'+cl+(naOk(x)?' na':'')+'"'+mid+bt+naBtn(x);});}catch(e){}return h;};}
+{const _raNa=renderAgenda;renderAgenda=function(){const r=_raNa.apply(this,arguments);naAgendaPinta();return r;};}
+{const _rdNa=renderDetail;renderDetail=function(){const r=_rdNa.apply(this,arguments);naDetPinta();return r;};}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='naMot')$id('naErr')?.classList.add('hide');});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-naab],[data-nag]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.naab){naAbre(t.dataset.naab);return;}
+ const x=E.find(z=>z.id===+t.dataset.id);if(!x||!x.visita){toast('No se ha encontrado la visita.');return;}if(!naPuede(x)){toast('No puedes cambiar esta visita.');return;}const v=x.visita,er=$id('naErr');
+ if(t.dataset.nag==='quitar'){const a=v.sinAc;delete v.sinAc;naLog(x,'Quitado «visita sin acuerdo»',a&&a.mot?a.mot:'');save();$id('naW')?.remove();toast('Marca quitada.');naRefresca();return;}
+ const mot=($id('naMot')?.value||'').trim(),nota=($id('naNota')?.value||'').trim();
+ const fallo=m=>{if(er){er.textContent=m;er.classList.remove('hide');}else toast(m);};
+ if(!mot)return fallo('Elige el motivo.');if(mot==='Otro motivo'&&!nota)return fallo('Escribe el motivo en «Más información».');
+ v.sinAc={mot,nota,t:Date.now(),who:me,f:v.fecha||'',h:v.hora||''};naLog(x,'Visita sin acuerdo · '+mot,nota);save();$id('naW')?.remove();toast('🚫 Guardado: '+mot);naRefresca();},true);
+/* NA-FIN */
 </script>
 
 </body>
