@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-kcA3k0cDtssauRUFyP64nKjuOdlkLht0nXIz8HQQ6A4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-ZA0YfJ917YNXsTK6LyqaKlbyGaIqBVJbI/VuOzsMEes='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4051,6 +4051,114 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* Agenda de oficina y dirección (Marga): el mismo calendario de comerciales que Laia, con Día / Semana / Mes */
 {const _ragFn=renderAgenda;renderAgenda=function(){const r=_ragFn.apply(this,arguments);try{if(fnOf()&&view==='agenda'){const m=$id('main');if(m&&!$id('lcCal2')){const host=m.querySelector('.panel,.card,section')||m;host.insertAdjacentHTML('afterbegin','<div id="lcCal2"></div>');lcCalAgendaPinta();lcDiasCarga();}}}catch(e){console.error('fn agenda',e);}return r;};}
 /* FN-FIN */
+/* NT-INICIO ---------- Notas entre usuarios: «✉️ Notas» arriba a la derecha. Eliges a quién (una o varias personas, o todos), escribes la nota y
+   le sale la primera, arriba de la pantalla, hasta que la marca como leída. También le llega un aviso al móvil (función push).
+   Tabla eq_notas {id,empresa_id,de,para,texto,grupo,created_at,leida_at}; SQL en servidor/notas-entre-usuarios.sql. */
+const NT={rows:[],yo:null,canal:null,falta:false,tab:'nueva',sel:new Set(),txt:'',t:0,cargando:false,ver:'mias'};
+function ntCss(){if($id('ntCss'))return;const s=document.createElement('style');s.id='ntCss';s.textContent=
+ '.nt-btn{position:relative}.nt-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d93025;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}'+
+ '#ntTop{margin:10px 0 4px;display:flex;flex-direction:column;gap:8px}.nt-card{border:2px solid #f0a020;background:#fff8e6;color:#3a2a00;border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px #0002}'+
+ '[data-theme=dark] .nt-card{background:#3a2c10;color:#f8e7c0;border-color:#c98a10}.nt-card .nt-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;opacity:.85;margin-bottom:6px}'+
+ '.nt-card .nt-t{font-size:16px;white-space:pre-wrap;word-break:break-word}.nt-card .nt-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'+
+ '.nt-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.nt-tabs .btn.on{background:var(--brand,#1f6f43);color:#fff;border-color:transparent}'+
+ '.nt-ppl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.nt-p{border:1px solid var(--line,#ccc);border-radius:20px;padding:6px 12px;cursor:pointer;user-select:none;background:transparent;color:inherit;font:inherit}'+
+ '.nt-p.on{background:var(--brand,#1f6f43);color:#fff;border-color:transparent}.nt-p small{opacity:.75;margin-left:4px}'+
+ '#ntTxt{width:100%;min-height:110px;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:inherit}'+
+ '.nt-it{border:1px solid var(--line,#ddd);border-radius:12px;padding:9px 11px;margin:6px 0}.nt-it .nt-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;opacity:.8}'+
+ '.nt-it .nt-t{white-space:pre-wrap;word-break:break-word;margin-top:4px}.nt-it.nl{border-color:#f0a020;background:#fff8e6}[data-theme=dark] .nt-it.nl{background:#3a2c10}'+
+ '.nt-ok{color:#2e7d32;font-weight:600}.nt-no{color:#b26a00;font-weight:600}.nt-err{background:#fde8e8;border:1px solid #e8a0a0;color:#8a1c1c;border-radius:10px;padding:8px 10px;margin:8px 0}';
+ document.head.appendChild(s);}
+function ntNom(k){const n=String((PEOPLE[k]&&PEOPLE[k].name)||'Alguien');return n.charAt(0).toUpperCase()+n.slice(1);}
+function ntGente(){return Object.keys(PEOPLE).filter(k=>k!==me&&!PEOPLE[k].off&&/^[0-9a-f]{8}-/.test(k)).sort((a,b)=>ntNom(a).localeCompare(ntNom(b),'es'));}
+function ntCuando(iso){try{const d=new Date(iso),h=new Date();const hm=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+ if(d.toDateString()===h.toDateString())return 'hoy '+hm;const a=new Date(h);a.setDate(h.getDate()-1);if(d.toDateString()===a.toDateString())return 'ayer '+hm;
+ return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+' '+hm;}catch(e){return '';}}
+function ntSinLeer(){return NT.rows.filter(n=>n.para===me&&!n.leida_at).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));}
+function ntFalta(e){return !!e&&(e.code==='42P01'||e.code==='PGRST205'||/eq_notas/.test(String(e.message||''))&&/(exist|schema cache|find)/i.test(String(e.message||'')));}
+async function ntCarga(){if(!me||typeof SB==='undefined'||NT.cargando)return;NT.cargando=true;
+ try{let q=SB.from('eq_notas').select('id,de,para,texto,grupo,created_at,leida_at').order('created_at',{ascending:false}).limit(400);
+  if(!saEsNt())q=q.or('para.eq.'+me+',de.eq.'+me);
+  const {data,error}=await q;if(error){NT.falta=ntFalta(error);if(!NT.falta)console.error('notas',error);}
+  else{NT.falta=false;NT.rows=Array.isArray(data)?data:[];}}catch(e){console.error('notas',e);}
+ NT.cargando=false;NT.t=Date.now();ntPinta();}
+function saEsNt(){try{return typeof saEs==='function'&&saEs();}catch(e){return false;}}
+function ntCanal(){if(NT.canal||!me||typeof SB==='undefined'||!SB.channel)return;try{
+ NT.canal=SB.channel('eq_notas_'+me).on('postgres_changes',{event:'*',schema:'public',table:'eq_notas'},p=>{
+  const n=p.new&&p.new.id?p.new:null,o=p.old||{};
+  if(p.eventType==='DELETE'){NT.rows=NT.rows.filter(r=>r.id!==o.id);}
+  else if(n){const i=NT.rows.findIndex(r=>r.id===n.id);if(i>=0)NT.rows[i]=Object.assign(NT.rows[i],n);else{NT.rows.unshift(n);
+   if(n.para===me&&!n.leida_at){try{navigator.vibrate&&navigator.vibrate([120,60,120]);}catch(_){}try{toast('📩 Nota nueva de '+esc(ntNom(n.de)));}catch(_){}}}}
+  ntPinta();}).subscribe();}catch(e){console.error('notas canal',e);}}
+/* Botón en la barra de arriba y notas sin leer arriba del todo */
+function ntPinta(){if(!me){$id('ntTop')?.remove();return;}ntCss();
+ const L=ntSinLeer(),who=$id('who');
+ if(who){let b=who.querySelector('[data-nt="abrir"]');if(!b){who.insertAdjacentHTML('afterbegin','<button type="button" class="btn ghost sm nt-btn" data-nt="abrir" title="Mandar o ver notas">✉️ Notas</button> ');b=who.querySelector('[data-nt="abrir"]');}
+  const bd=b.querySelector('.nt-badge');if(L.length){if(bd)bd.textContent=L.length;else b.insertAdjacentHTML('beforeend','<span class="nt-badge">'+L.length+'</span>');}else bd?.remove();}
+ let top=$id('ntTop');const cr=$id('crumb');
+ if(!L.length){top?.remove();}
+ else{if(!top&&cr){cr.insertAdjacentHTML('beforebegin','<div id="ntTop" role="alert" aria-live="polite"></div>');top=$id('ntTop');}
+  if(top)top.innerHTML=L.slice(0,5).map(n=>'<div class="nt-card" data-id="'+n.id+'"><div class="nt-h"><b>📩 Nota de '+esc(ntNom(n.de))+'</b><span>'+esc(ntCuando(n.created_at))+'</span></div>'+
+   '<div class="nt-t">'+esc(n.texto)+'</div><div class="nt-a"><button type="button" class="btn sm primary" data-nt="leida" data-id="'+n.id+'">✔ Leída</button>'+
+   (PEOPLE[n.de]?'<button type="button" class="btn sm ghost" data-nt="resp" data-id="'+n.id+'">↩ Responder</button>':'')+'</div></div>').join('')+
+   (L.length>5?'<button type="button" class="btn sm ghost" data-nt="abrir" data-tab="rec">Ver las '+L.length+' notas sin leer</button>':'');}
+ if($id('ntW'))ntWinBody();}
+function ntWin(tab){ntCss();if(tab)NT.tab=tab;lcWin('ntW','✉️ Notas','<div id="ntWb"></div>');ntWinBody();if(!NT.t||Date.now()-NT.t>20000)ntCarga();}
+function ntWinBody(){const b=$id('ntWb');if(!b)return;const T=NT.tab,mias=NT.rows.filter(n=>n.para===me||n.de===me);
+ const nl=ntSinLeer().length;
+ let h='<div class="nt-tabs"><button type="button" class="btn sm'+(T==='nueva'?' on':'')+'" data-nt="tab" data-tab="nueva">✏️ Nueva nota</button>'+
+  '<button type="button" class="btn sm'+(T==='rec'?' on':'')+'" data-nt="tab" data-tab="rec">📥 Recibidas'+(nl?' ('+nl+')':'')+'</button>'+
+  '<button type="button" class="btn sm'+(T==='env'?' on':'')+'" data-nt="tab" data-tab="env">📤 Enviadas</button>'+
+  (saEsNt()?'<button type="button" class="btn sm'+(T==='todas'?' on':'')+'" data-nt="tab" data-tab="todas">👁 Todas</button>':'')+'</div>';
+ if(NT.falta)h+='<div class="nt-err">Las notas aún no están activadas en el servidor. Falta poner el SQL «notas-entre-usuarios.sql» en Supabase.</div>';
+ if(T==='nueva'){const G=ntGente(),todos=G.length&&G.every(k=>NT.sel.has(k));
+  h+='<div><b>¿A quién?</b> <small class="hint">Toca uno o varios nombres</small></div><div class="nt-ppl">'+
+   '<button type="button" class="nt-p'+(todos?' on':'')+'" data-nt="todos">👥 Todos</button>'+
+   G.map(k=>'<button type="button" class="nt-p'+(NT.sel.has(k)?' on':'')+'" data-nt="p" data-k="'+esc(k)+'">'+esc(ntNom(k))+(PEOPLE[k].label?'<small>'+esc(PEOPLE[k].label)+'</small>':'')+'</button>').join('')+'</div>'+
+   '<label><b>Nota</b><textarea id="ntTxt" maxlength="2000" placeholder="Escribe la nota… (por ejemplo: «Mañana a las 9 pasa por la oficina a recoger los contratos»)">'+esc(NT.txt)+'</textarea></label>'+
+   '<span class="err hide" id="ntErr"></span><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn primary" data-nt="enviar">📨 Enviar nota</button></div>';}
+ else{const L=(T==='rec'?mias.filter(n=>n.para===me):T==='env'?mias.filter(n=>n.de===me):NT.rows).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  if(T==='env'){/* agrupa por envío (misma nota a varias personas) */const M=new Map();L.forEach(n=>{const k=n.grupo||('i'+n.id);if(!M.has(k))M.set(k,[]);M.get(k).push(n);});
+   h+=M.size?[...M.values()].map(g=>{const n=g[0];return '<div class="nt-it"><div class="nt-h"><span>Para <b>'+esc(g.map(z=>ntNom(z.para)).join(', '))+'</b></span><span>'+esc(ntCuando(n.created_at))+'</span></div><div class="nt-t">'+esc(n.texto)+'</div>'+
+    '<div style="margin-top:6px;font-size:13px">'+g.map(z=>z.leida_at?'<span class="nt-ok">✔ Leída por '+esc(ntNom(z.para))+' · '+esc(ntCuando(z.leida_at))+'</span>':'<span class="nt-no">● '+esc(ntNom(z.para))+' aún no la ha leído</span>').join('<br>')+'</div>'+
+    '<div style="text-align:right;margin-top:6px"><button type="button" class="btn sm ghost" data-nt="borrar" data-ids="'+g.map(z=>z.id).join(',')+'">🗑 Borrar</button></div></div>';}).join(''):'<div class="empty">Aún no has enviado ninguna nota.</div>';}
+  else h+=L.length?L.map(n=>'<div class="nt-it'+(!n.leida_at&&n.para===me?' nl':'')+'"><div class="nt-h"><span>'+(T==='todas'?'<b>'+esc(ntNom(n.de))+'</b> → <b>'+esc(ntNom(n.para))+'</b>':'De <b>'+esc(ntNom(n.de))+'</b>')+'</span><span>'+esc(ntCuando(n.created_at))+'</span></div><div class="nt-t">'+esc(n.texto)+'</div>'+
+   '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px">'+(n.leida_at?'<span class="nt-ok">✔ Leída '+esc(ntCuando(n.leida_at))+'</span>':'<span class="nt-no">● Sin leer</span>')+
+   '<span style="display:flex;gap:6px">'+(n.para===me&&!n.leida_at?'<button type="button" class="btn sm primary" data-nt="leida" data-id="'+n.id+'">✔ Leída</button>':'')+(n.para===me&&PEOPLE[n.de]?'<button type="button" class="btn sm ghost" data-nt="resp" data-id="'+n.id+'">↩ Responder</button>':'')+
+   (T==='todas'?'<button type="button" class="btn sm ghost" data-nt="borrar" data-ids="'+n.id+'">🗑</button>':'')+'</span></div></div>').join(''):'<div class="empty">No hay notas.</div>';}
+ b.innerHTML=h;}
+function ntErr(t){const e=$id('ntErr');if(!e){if(t)toast(esc(t));return;}e.textContent=t||'';e.classList.toggle('hide',!t);}
+async function ntEnviar(btn){const txt=($id('ntTxt')?.value||'').trim();NT.txt=$id('ntTxt')?.value||'';const P=[...NT.sel].filter(k=>PEOPLE[k]&&k!==me);
+ if(!P.length)return ntErr('Elige a quién mandas la nota.');if(!txt)return ntErr('Escribe la nota.');ntErr('');
+ btn.disabled=true;const t0=btn.textContent;btn.textContent='Enviando…';const grupo='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ try{const {data,error}=await SB.from('eq_notas').insert(P.map(k=>({empresa_id:EMP,de:me,para:k,texto:txt,grupo}))).select('id,de,para,texto,grupo,created_at,leida_at');
+  if(error){if(ntFalta(error)){NT.falta=true;ntWinBody();}throw error;}
+  (data||[]).forEach(n=>{if(!NT.rows.some(r=>r.id===n.id))NT.rows.unshift(n);});
+  try{SB.functions.invoke('push',{body:{accion:'enviar',avisos:(data||[]).map(n=>({uid:n.para,titulo:'📩 Nota de '+ntNom(me),texto:txt,tag:'nota-'+n.id}))}});}catch(_){}
+  NT.txt='';NT.sel=new Set();NT.tab='env';toast('✔ Nota enviada a '+esc(P.map(ntNom).join(', '))+'.');ntPinta();}
+ catch(e){btn.disabled=false;btn.textContent=t0;ntErr('No se ha enviado: '+((e&&e.message)||e));}}
+async function ntLeida(id){const n=NT.rows.find(r=>r.id===id);if(!n)return;const w=new Date().toISOString(),ant=n.leida_at;n.leida_at=w;ntPinta();
+ try{const {error}=await SB.from('eq_notas').update({leida_at:w}).eq('id',id).eq('para',me);if(error)throw error;}
+ catch(e){n.leida_at=ant;ntPinta();toast('No se ha podido marcar como leída. Revisa la conexión.');}}
+async function ntBorrar(ids){if(!ids.length||!confirm(ids.length>1?'¿Borrar esta nota para las '+ids.length+' personas?':'¿Borrar esta nota?'))return;
+ try{const {error}=await SB.from('eq_notas').delete().in('id',ids);if(error)throw error;NT.rows=NT.rows.filter(r=>!ids.includes(r.id));ntPinta();toast('Nota borrada.');}
+ catch(e){toast('No se ha podido borrar la nota.');}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nt]');if(!b)return;const a=b.dataset.nt;e.preventDefault();e.stopPropagation();
+ if(a!=='enviar'&&$id('ntTxt'))NT.txt=$id('ntTxt').value;
+ if(a==='abrir'){ntWin(b.dataset.tab||(ntSinLeer().length?'rec':'nueva'));return;}
+ if(a==='tab'){NT.tab=b.dataset.tab;ntWinBody();return;}
+ if(a==='p'){const k=b.dataset.k;NT.sel.has(k)?NT.sel.delete(k):NT.sel.add(k);ntWinBody();return;}
+ if(a==='todos'){const G=ntGente();NT.sel=G.every(k=>NT.sel.has(k))?new Set():new Set(G);ntWinBody();return;}
+ if(a==='enviar'){ntEnviar(b);return;}
+ if(a==='leida'){ntLeida(+b.dataset.id);return;}
+ if(a==='resp'){const n=NT.rows.find(r=>r.id===+b.dataset.id);if(!n)return;if(!n.leida_at&&n.para===me)ntLeida(n.id);NT.sel=new Set([n.de]);NT.txt='';ntWin('nueva');setTimeout(()=>$id('ntTxt')?.focus(),50);return;}
+ if(a==='borrar'){ntBorrar(String(b.dataset.ids||'').split(',').map(Number).filter(Boolean));return;}},true);
+{const _rtNt=renderTop;renderTop=function(){const r=_rtNt.apply(this,arguments);try{ntPinta();}catch(e){}return r;};}
+/* Arranque: al iniciar sesión carga las notas y escucha las nuevas; cada minuto y al volver a la app vuelve a mirar */
+{let ntYo=null;setInterval(()=>{try{if(me!==ntYo){ntYo=me;NT.rows=[];NT.sel=new Set();NT.txt='';if(NT.canal){try{SB.removeChannel(NT.canal);}catch(_){}NT.canal=null;}
+  if(me){ntCarga();ntCanal();}else ntPinta();}
+ else if(me&&Date.now()-NT.t>60000)ntCarga();}catch(e){}},2000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)ntCarga();});}
+/* NT-FIN */
 </script>
 
 </body>
