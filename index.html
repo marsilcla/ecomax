@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-ZyKxMpec+sIDECIe42JFLoepBrYcDf2KX/z8Cjg6rrc='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-kcA3k0cDtssauRUFyP64nKjuOdlkLht0nXIz8HQQ6A4='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3905,6 +3905,152 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
  const espera=()=>{const m=$id('modalSlot'),abierto=m&&m.querySelector('[data-act="edSave"]');if(abierto&&Date.now()-t0<60000)return setTimeout(espera,400);
   setTimeout(()=>opCrea(x,R).finally(()=>{OP_BUSY=false;}),1200);};setTimeout(espera,400);},true);
 /* OP-FIN */
+/* FN-INICIO ---------- Ficha de financiación (comerciales) y envío a Saltoki (oficina); calendario en la Agenda de oficina ----------
+   x.finSol {nombre,dni,importe,cuotas,tel,w,who,upd{w,who},env[{w,who,para,adj[]}]}. DNI en x.files cat 'Financiación · DNI delante/detrás/(PDF)'.
+   El correo lo envía la función del servidor «saltoki» desde la cuenta de Gmail de Marga (la contraseña está como secreto del servidor). */
+const FN_PARA='financia@saltoki.es',FN_DE='margaecomax@gmail.com';
+const FN_CATS=[['del','Financiación · DNI delante','DNI por delante'],['det','Financiación · DNI detrás','DNI por detrás'],['pdf','Financiación · DNI (PDF)','O el DNI en PDF (las dos caras)']];
+const FN_CUOTAS=['120 meses sin intereses','96 meses','84 meses','72 meses','60 meses','48 meses','36 meses','24 meses','12 meses sin intereses'];
+const FN_ENV_ST=['aprobado','enviado','tramitacion','cerrado'];
+const FN={sel:null,nueva:false,q:''};let FN_ESTADO=null;
+function fnRaw(){return (PEOPLE[me]&&PEOPLE[me].role)||'';}
+function fnOf(){try{return ['oficina','direccion'].includes(role());}catch(e){return false;}}
+function fnComV(){try{return !!me&&(role()==='comercial'||fnRaw()==='captcom'||saEs());}catch(e){return false;}}
+function fnSoyCom(){return ['comercial','captcom'].includes(fnRaw())&&!saEs();}
+function fnMio(x){return x.comercial===me||(x.pidePres&&x.pidePres.who===me)||(x.finSol&&x.finSol.who===me);}
+function fnEdita(x){try{if(fnOf()||saEs())return true;return ['comercial','captcom'].includes(role())||fnRaw()==='captcom'?fnMio(x):false;}catch(e){return false;}}
+function fnDni(x){return (x.files||[]).filter(f=>f&&String(f.cat||'').startsWith('Financiación · DNI'));}
+function fnDniOk(x){const L=fnDni(x),c=k=>L.some(f=>f.cat===k);return (c(FN_CATS[0][1])&&c(FN_CATS[1][1]))||c(FN_CATS[2][1])||L.some(f=>f.cat==='Financiación · DNI');}
+function fnPresF(x){if(!x.pres||!x.pres.fid)return null;const f=(x.files||[]).find(z=>z.fid===x.pres.fid);return {fid:x.pres.fid,n:(f&&f.n)||x.pres.pdf||('Presupuesto '+((x.cliente&&x.cliente.nombre)||'')+'.pdf'),t:'application/pdf'};}
+function fnLetra(s){const v=String(s||'').toUpperCase().replace(/[\s.-]/g,'');let m=v.match(/^(\d{8})([A-Z])$/),n;
+ if(m)n=+m[1];else{m=v.match(/^([XYZ])(\d{7})([A-Z])$/);if(!m)return null;n=+('XYZ'.indexOf(m[1])+m[2]);m=[0,0,m[3]];}
+ return 'TRWAGMYFPDXBNJZSQVHLCKE'[n%23]===m[2];}
+function fnNum(v){const s=String(v??'').trim().replace(/\s|€/g,'');if(!s)return 0;const t=s.includes(',')?s.replace(/\./g,'').replace(',','.'):s;return Math.max(0,Number(t)||0);}
+function fnCss(){if($id('fnCss'))return;const s=document.createElement('style');s.id='fnCss';s.textContent=
+ '.fn-box .row{display:flex;gap:10px;flex-wrap:wrap}.fn-box .row>.fl{flex:1 1 200px}.fn-dni{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:6px 0 10px}'+
+ '.fn-slot{border:1px dashed var(--line);border-radius:12px;padding:10px}.fn-slot b{display:block;margin-bottom:6px}.fn-slot.ok{border-style:solid;border-color:#3d9a4a}.fn-env{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}'+
+ '.fn-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fn-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}.fn-row small{display:block;color:var(--mute,#667)}'+
+ '.fn-aviso{background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;padding:8px 10px;margin:8px 0;color:#7a4b00}[data-theme=dark] .fn-aviso{background:#3a2c10;color:#f3d79b}';document.head.appendChild(s);}
+function fnForm(x,dondeVista){fnCss();const f=x.finSol||{},c=x.cliente||{},ed=fnEdita(x),dis=ed?'':' disabled',pr=fnPresF(x),env=f.env||[],dni=fnDni(x);
+ const imp=f.importe!=null?f.importe:((x.pago&&x.pago.importe)||(x.pres&&(x.pres.final||x.pres.prop))||'');
+ const slot=([k,cat,t])=>{const L=dni.filter(z=>z.cat===cat);return '<div class="fn-slot'+(L.length?' ok':'')+'"><b>'+esc(t)+'</b>'+(L.length?fchips(L):'<p class="hint" style="margin:0 0 6px">Sin archivo.</p>')+
+  (ed?'<button type="button" class="btn sm ghost" data-fn="sube" data-k="'+k+'">'+(L.length?'Cambiar':'📷 Subir foto o PDF')+'</button><input type="file" data-fnup="'+k+'" accept="'+(k==='pdf'?'application/pdf,image/*':'image/*,application/pdf')+'" hidden>':'')+'</div>';};
+ const puedeEnv=fnOf()&&FN_ENV_ST.includes(x.stage);
+ let h='<div class="sec fn-box" id="fnBox" data-x="'+x.id+'"><h4>💶 Ficha de financiación</h4>'+
+ (f.w?'<p class="hint" style="margin:0 0 8px">Rellenada por '+esc(first(f.who))+' el '+esc(f.w)+(f.upd&&f.upd.w&&f.upd.w!==f.w?' · última modificación: '+esc(first(f.upd.who))+', '+esc(f.upd.w):'')+'</p>':'<p class="hint" style="margin:0 0 8px">Datos que se envían a Saltoki para pedir la financiación.</p>')+
+ '<div class="row"><label class="fl">Nombre *<input type="text" id="fn_nom" value="'+esc(f.nombre!=null?f.nombre:(c.nombre||''))+'" autocomplete="off"'+dis+'></label>'+
+ '<label class="fl">DNI *<input type="text" id="fn_dni" value="'+esc(f.dni||'')+'" placeholder="12345678Z" autocapitalize="characters" autocomplete="off" maxlength="12"'+dis+'></label></div>'+
+ '<div class="row"><label class="fl">Importe a financiar (€) *<input type="text" inputmode="decimal" id="fn_imp" value="'+esc(String(imp))+'" placeholder="8800"'+dis+'></label>'+
+ '<label class="fl">Cuotas *<input type="text" id="fn_cuo" list="fnCuoL" value="'+esc(f.cuotas||'')+'" placeholder="120 meses sin intereses" autocomplete="off"'+dis+'></label></div>'+
+ '<datalist id="fnCuoL">'+FN_CUOTAS.map(q=>'<option value="'+esc(q)+'">').join('')+'</datalist>'+
+ '<label class="fl">Teléfono de contacto *<input type="tel" id="fn_tel" value="'+esc(f.tel!=null?f.tel:(c.tel||''))+'"'+dis+'></label>'+
+ '<div class="fl"><span>DNI del cliente</span><div class="fn-dni">'+FN_CATS.map(slot).join('')+'</div>'+(fnDniOk(x)?'':'<p class="hint" style="margin:-4px 0 6px">Sube el DNI por delante y por detrás, o el DNI en PDF.</p>')+'</div>'+
+ '<span class="err hide" id="fnErr"></span>';
+ if(ed)h+='<div class="fn-acts"><button type="button" class="btn primary" data-fn="guardar">💾 Guardar ficha</button>'+(dondeVista?'<button type="button" class="btn ghost" data-fn="abrir">Abrir el expediente</button>':'')+'</div>';
+ if(fnOf()){h+='<h4 class="h-sec" style="margin-top:18px">📧 Enviar a Saltoki</h4>';
+  if(!puedeEnv)h+='<p class="hint">Se podrá enviar cuando el presupuesto esté aprobado.</p>';
+  else{h+='<p class="hint" style="margin:0 0 6px">Se envía desde <b>'+FN_DE+'</b> a <b>'+FN_PARA+'</b> con los datos de la ficha, el DNI'+(pr?' y el presupuesto <b>'+esc(pr.n)+'</b>':'')+'.</p>'+
+   (pr?'':'<div class="fn-aviso">⚠️ Este expediente no tiene el PDF del presupuesto. Genera el presupuesto antes de enviar.</div>')+
+   (FN_ESTADO==='sin_clave'?'<div class="fn-aviso">⚠️ El envío automático aún no está activado (falta la clave de Gmail en el servidor). Mientras tanto, usa «Preparar en Gmail».</div>':'')+
+   '<div class="fn-acts"><button type="button" class="btn sun" data-fn="enviar"'+(pr?'':' disabled')+'>📧 Enviar a Saltoki</button><button type="button" class="btn ghost" data-fn="gmail" title="Abre Gmail con el correo escrito y descarga los archivos para adjuntarlos">Preparar en Gmail</button></div>';}
+  if(env.length)h+='<div style="margin-top:10px">'+env.slice().reverse().map(e=>'<div class="fn-env">✔ Enviado a <b>'+esc(e.para||FN_PARA)+'</b> el '+esc(e.w)+' por '+esc(first(e.who))+(e.adj&&e.adj.length?'<br><small class="hint">Adjuntos: '+esc(e.adj.join(', '))+'</small>':'')+(e.gmail?'<br><small class="hint">Preparado en Gmail (envío a mano)</small>':'')+'</div>').join('')+'</div>';}
+ else if(env.length){const e=env[env.length-1];h+='<p class="hint" style="margin-top:10px">✔ Oficina lo envió a Saltoki el '+esc(e.w)+'.</p>';}
+ return h+'</div>';}
+function fnLee(){const v=k=>($id('fn_'+k)?.value||'').trim();return {nombre:v('nom'),dni:v('dni').toUpperCase().replace(/[\s.-]/g,''),importe:fnNum(v('imp')),cuotas:v('cuo'),tel:v('tel')};}
+function fnErr(t){const e=$id('fnErr');if(!e){toast(t);return;}if(!t){e.classList.add('hide');return;}e.textContent=t;e.classList.remove('hide');try{e.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}}
+function fnValida(d){if(!d.nombre)return 'Pon el nombre del cliente.';if(!d.dni)return 'Pon el DNI del cliente.';
+ if(fnLetra(d.dni)===null)return 'El DNI no tiene un formato válido (8 números y una letra, o NIE como X1234567L).';if(fnLetra(d.dni)===false)return 'La letra del DNI no corresponde a los números. Revísalo.';
+ if(!(d.importe>0))return 'Pon el importe a financiar.';if(!d.cuotas)return 'Pon las cuotas (por ejemplo: 120 meses sin intereses).';
+ if(String(d.tel).replace(/\D/g,'').length<9)return 'Pon un teléfono de contacto válido.';return '';}
+function fnGuarda(x,silencio){const d=fnLee(),m=fnValida(d);if(m){fnErr(m);return false;}fnErr('');
+ const nueva=!x.finSol,f=x.finSol||(x.finSol={w:now(),who:me,env:[]}),ant=JSON.stringify([f.nombre,f.dni,f.importe,f.cuotas,f.tel]);
+ Object.assign(f,d);const cambio=ant!==JSON.stringify([f.nombre,f.dni,f.importe,f.cuotas,f.tel]);
+ if(nueva||cambio){f.upd={w:now(),who:me};log(x,'Ficha de financiación '+(nueva?'rellenada':'actualizada'),[d.nombre,'DNI '+d.dni,'A financiar '+eur(d.importe),d.cuotas,'Tel. '+d.tel].join(' · '));save();}
+ if(!silencio)toast(nueva||cambio?'Ficha de financiación guardada.':'No hay cambios.');return true;}
+function fnPinta(){try{if(view==='fnc')renderFnc();else renderDetail();}catch(e){}}
+async function fnSube(x,k,files){const c=FN_CATS.find(z=>z[0]===k);if(!c||!files.length)return;toast('Subiendo '+c[2].toLowerCase()+'…');
+ const keep=(x.files||[]).filter(f=>f.cat===c[1]);const r=await addFiles(x,c[1],files.slice(0,1));
+ if(!r.length){toast('No se ha podido subir el archivo'+(addFiles.err?': '+addFiles.err:'')+'. Inténtalo con conexión.');return;}
+ x.files=(x.files||[]).filter(f=>!(f.cat===c[1]&&keep.includes(f)));log(x,'Financiación: '+c[2]+' adjuntado ('+r[0].n+')');save();toast('✔ '+c[2]+' subido.');fnPinta();}
+function fnAdj(x){const L=fnDni(x),cats=new Set(L.map(f=>f.cat)),out=[];
+ const usa=(cats.has(FN_CATS[0][1])&&cats.has(FN_CATS[1][1]))?L.filter(f=>f.cat===FN_CATS[0][1]||f.cat===FN_CATS[1][1]):cats.has(FN_CATS[2][1])?L.filter(f=>f.cat===FN_CATS[2][1]):L;
+ const nm={[FN_CATS[0][1]]:'DNI delante',[FN_CATS[1][1]]:'DNI detrás',[FN_CATS[2][1]]:'DNI'};
+ usa.forEach(f=>{const ext=(String(f.n||'').match(/\.[a-z0-9]{2,5}$/i)||[''])[0]||(String(f.t).includes('pdf')?'.pdf':'.jpg');out.push({fid:f.fid,n:(nm[f.cat]||'DNI')+' - '+((x.finSol&&x.finSol.nombre)||'cliente')+ext,t:f.t});});
+ const p=fnPresF(x);if(p)out.push(p);return out;}
+async function fnFlush(){try{save();}catch(e){}try{await flush();await new Promise(r=>setTimeout(r,400));await flush();}catch(e){}}
+async function fnEnvia(x,btn){if(!fnGuarda(x,true))return;if(!fnDniOk(x))return fnErr('Falta el DNI: sube el DNI por delante y por detrás, o el DNI en PDF.');
+ if(!fnPresF(x))return fnErr('Este expediente no tiene el PDF del presupuesto.');const f=x.finSol,env=f.env||[];
+ if(!confirm((env.length?'Ya se envió a Saltoki el '+env[env.length-1].w+'.\n\n¿Enviar otra vez?':'¿Enviar la solicitud de financiación de '+f.nombre+' a '+FN_PARA+'?')+'\n\nSe adjuntan el DNI y el presupuesto.'))return;
+ btn.disabled=true;const t0=btn.textContent;btn.textContent='Enviando…';const adj=fnAdj(x);
+ try{await fnFlush();let r,intento=0;
+  while(true){r=await SB.functions.invoke('saltoki',{body:{id:x.id,nombre:f.nombre,dni:f.dni,importe:f.importe,cuotas:f.cuotas,tel:f.tel,firma:(PEOPLE[me]&&PEOPLE[me].name)||'',files:adj.map(a=>({fid:a.fid,n:a.n}))}});
+   let d=r.data;if(r.error){try{d=await r.error.context.json();}catch(_){d={error:r.error.message,code:''};}}
+   if(d&&d.code==='archivos'&&intento<2){intento++;await new Promise(s=>setTimeout(s,2500));await fnFlush();continue;}
+   r=d||{};break;}
+  if(!r.ok){if(r.code==='sin_clave'){FN_ESTADO='sin_clave';fnPinta();}throw new Error(r.error||'No se ha podido enviar');}
+  (f.env=f.env||[]).push({w:now(),who:me,para:r.para||FN_PARA,adj:r.adjuntos||adj.map(a=>a.n)});
+  fnSeg(x,'enviado a Saltoki por correo');
+  log(x,'📧 Financiación enviada a Saltoki ('+(r.para||FN_PARA)+')','Adjuntos: '+(r.adjuntos||adj.map(a=>a.n)).join(', '));save();toast('✔ Enviado a Saltoki.');fnPinta();}
+ catch(e){btn.disabled=false;btn.textContent=t0;fnErr('No se ha enviado: '+(e&&e.message||e));}}
+function fnSeg(x,txt){try{if(!x.finSeg){x.finSeg={'alta':{'w':now(),'who':me},'correo':(x.cliente&&x.cliente.email)||'','importe':x.finSol.importe||null,'obs':'Saltoki · '+x.finSol.cuotas,'estado':'Enviado','hist':[],'finalizado':false,'conclusion':''};
+  if(typeof fsgRegistra==='function')fsgRegistra(x,'alta en seguimiento · Enviado ('+txt+')');}
+ else if(typeof fsgRegistra==='function')fsgRegistra(x,txt);}catch(e){}}
+async function fnGmail(x,btn){if(!fnGuarda(x,true))return;const f=x.finSol,adj=fnAdj(x);
+ const cuerpo=['Hola,','','Os enviamos una solicitud de financiación:','','Nombre: '+f.nombre,'DNI: '+f.dni,'Importe: A financiar '+eur(f.importe),'Cuotas: '+f.cuotas,'Teléfono de contacto: '+f.tel,'','Adjuntamos el DNI del cliente y el presupuesto.','','Un saludo,',((PEOPLE[me]&&PEOPLE[me].name)||''),'Ecomax Energía'].join('\n');
+ const u='https://mail.google.com/mail/?authuser='+encodeURIComponent(FN_DE)+'&view=cm&fs=1&to='+encodeURIComponent(FN_PARA)+'&su='+encodeURIComponent('Solicitud de financiación · '+f.nombre+' · '+eur(f.importe))+'&body='+encodeURIComponent(cuerpo);
+ const w=window.open(u,'_blank');btn.disabled=true;let ok=0;
+ for(const a of adj){try{const b=await FS.get(a.fid);if(!b)continue;const url=URL.createObjectURL(b),el=document.createElement('a');el.href=url;el.download=a.n;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);ok++;await new Promise(s=>setTimeout(s,500));}catch(e){}}
+ btn.disabled=false;if(!w)toast('El navegador ha bloqueado la ventana de Gmail. Permite las ventanas emergentes para esta app.');
+ toast('Gmail abierto con el correo escrito. Se han descargado '+ok+' archivo'+(ok===1?'':'s')+': arrástralos al correo y pulsa Enviar.');
+ if(confirm('Cuando hayas enviado el correo en Gmail, pulsa Aceptar para apuntarlo como enviado.')){(f.env=f.env||[]).push({w:now(),who:me,para:FN_PARA,adj:adj.map(a=>a.n),gmail:true});fnSeg(x,'enviado a Saltoki por Gmail');log(x,'📧 Financiación enviada a Saltoki desde Gmail ('+FN_PARA+')','Adjuntos: '+adj.map(a=>a.n).join(', '));save();fnPinta();}}
+/* Pestaña «Financiación» del expediente: la ficha va arriba */
+{const _tfFn=tabFin;tabFin=function(x){let h='';try{h=_tfFn.apply(this,arguments);}catch(e){h='';}try{if(x&&(fnOf()||fnEdita(x)||x.finSol)&&!['lead','descartado'].includes(x.stage)){
+ if(fnOf()&&FN_ESTADO===null)fnEstado();return fnForm(x,false)+(x.pago?h:'');}}catch(e){console.error('fn tab',e);}return h;};}
+async function fnEstado(){FN_ESTADO='?';try{const r=await SB.functions.invoke('saltoki',{body:{accion:'estado'}});const d=r.data||{};const n=d.code==='sin_clave'?'sin_clave':'ok';if(n!==FN_ESTADO){FN_ESTADO=n;if(n==='sin_clave'&&$id('fnBox'))fnPinta();}}catch(e){FN_ESTADO='ok';}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fn]');if(!b)return;const bx=b.closest('#fnBox');const id=bx?+bx.dataset.x:null,x=id!=null?E.find(z=>z.id===id):null;
+ const a=b.dataset.fn;e.preventDefault();e.stopPropagation();
+ if(a==='nueva'){FN.nueva=true;FN.sel=null;renderFnc();window.scrollTo({top:0});return;}
+ if(a==='volver'){FN.nueva=false;FN.sel=null;renderFnc();return;}
+ if(a==='elegir'){FN.sel=+b.dataset.x;FN.nueva=false;renderFnc();window.scrollTo({top:0});return;}
+ if(!x)return;
+ if(a==='sube'){const i=bx.querySelector('input[data-fnup="'+b.dataset.k+'"]');if(i){i.value='';i.click();}return;}
+ if(a==='guardar'){if(fnGuarda(x))fnPinta();return;}
+ if(a==='abrir'){FN.sel=null;openExp(x.id,'fin');try{if(view!=='exp'&&sel===x.id){view='exp';render(true);}}catch(_){}return;}
+ if(a==='enviar'){fnEnvia(x,b);return;}
+ if(a==='gmail'){fnGmail(x,b);return;}},true);
+document.addEventListener('change',e=>{const i=e.target;if(!i||!i.dataset||!i.dataset.fnup)return;const bx=i.closest('#fnBox'),x=bx&&E.find(z=>z.id===+bx.dataset.x);if(!x)return;
+ /* guarda lo escrito antes de repintar, si está completo */
+ try{const d=fnLee();if(!fnValida(d))fnGuarda(x,true);}catch(_){}
+ fnSube(x,i.dataset.fnup,[...(i.files||[])]);});
+/* Vista «Financiaciones» de los comerciales */
+Object.assign(VIEWT,{'fnc':'Financiaciones'});
+function fnCands(){return E.filter(x=>x&&!x.impBorrado&&!['lead','descartado','rechazado'].includes(x.stage)&&(typeof visible!=='function'||visible(x))&&(!fnSoyCom()||fnMio(x)));}
+function fnLista(){return fnCands().filter(x=>x.finSol);}
+{const _miFn=menuItems;menuItems=function(){const r=_miFn.apply(this,arguments);try{if(fnComV()&&!fnOf()&&!r.some(i=>i[0]==='fnc')){const n=fnLista().filter(x=>!(x.finSol.env||[]).length).length;
+ const it=['fnc','Financiaciones','Fichas de financiación de tus clientes',n];const k=r.findIndex(i=>i[0]==='pesp'),j=k>=0?k:r.findIndex(i=>i[0]==='exp');if(j>=0)r.splice(j+1,0,it);else r.push(it);}}catch(e){}return r;};}
+{const _rFn=render;render=function(a){if(me&&view==='fnc'){if(!fnComV()){view=null;return _rFn.apply(this,arguments);}renderTop();return renderFnc();}return _rFn.apply(this,arguments);};}
+function renderFnc(){fnCss();const m=$id('main');if(!m)return;
+ const sx=FN.sel!=null&&E.find(x=>x.id===FN.sel);
+ if(sx){m.innerHTML='<section class="panel page" style="max-width:820px;margin:0 auto"><div class="page-h"><div><button type="button" class="btn ghost" data-fn="volver">← Volver a Financiaciones</button><div style="margin-top:12px;font-size:1.35rem;font-weight:700">'+esc((sx.cliente&&sx.cliente.nombre)||'Cliente')+'</div><p>'+esc([(sx.cliente&&sx.cliente.pueblo)||'',(ST[sx.stage]||{}).t||sx.stage].filter(Boolean).join(' · '))+'</p></div></div><div class="f">'+fnForm(sx,true)+'</div></section>';return;}
+ if(FN.nueva){const C=fnCands().filter(x=>!x.finSol).sort((a,b)=>(b.id||0)-(a.id||0));
+  m.innerHTML='<section class="panel page" style="max-width:820px;margin:0 auto"><div class="page-h"><div><button type="button" class="btn ghost" data-fn="volver">← Volver a Financiaciones</button><div style="margin-top:12px;font-size:1.35rem;font-weight:700">Nueva ficha de financiación</div><p>Elige el cliente. Después rellenas sus datos y subes el DNI.</p></div></div>'+
+  '<input type="search" id="fnBus" placeholder="Busca por nombre, teléfono o población" autocomplete="off" style="width:100%;margin:0 0 8px" value="'+esc(FN.q)+'">'+
+  '<div id="fnCands">'+(C.length?C.map(x=>{const c=x.cliente||{};return '<div class="fn-row" data-q="'+esc([c.nombre,c.tel,c.pueblo].join(' ').toLowerCase())+'"><span><b>'+esc(c.nombre||'—')+'</b><small>'+esc([c.pueblo,c.tel,(ST[x.stage]||{}).t||x.stage].filter(Boolean).join(' · '))+'</small></span><button type="button" class="btn sm primary" data-fn="elegir" data-x="'+x.id+'">Elegir</button></div>';}).join(''):'<div class="empty">No tienes clientes sin ficha de financiación.</div>')+'</div></section>';
+  const bu=$id('fnBus'),fil=()=>{FN.q=bu.value;const q=bu.value.trim().toLowerCase();document.querySelectorAll('#fnCands .fn-row').forEach(r=>{r.style.display=!q||(r.dataset.q||'').includes(q)?'':'none';});};bu.addEventListener('input',fil);fil();return;}
+ const L=fnLista().sort((a,b)=>((parseW((b.finSol.upd||b.finSol).w)||0)-(parseW((a.finSol.upd||a.finSol).w)||0))||b.id-a.id);
+ const fila=x=>{const f=x.finSol,e=(f.env||[]).length?f.env[f.env.length-1]:null;return '<div class="fn-row"><span><b>'+esc(f.nombre||(x.cliente&&x.cliente.nombre)||'—')+'</b><small>'+esc(['DNI '+(f.dni||'—'),f.importe?eur(f.importe):'',f.cuotas||'',f.tel?'Tel. '+f.tel:''].filter(Boolean).join(' · '))+'</small><small>'+(fnDniOk(x)?'🪪 DNI adjunto':'⚠️ Falta el DNI')+(!fnSoyCom()&&x.comercial?' · '+esc(first(x.comercial)):'')+'</small></span>'+
+  '<span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">'+(e?'<span class="pill p-ok">Enviada a Saltoki · '+esc(e.w)+'</span>':'<span class="pill p-warn">Pendiente de enviar (oficina)</span>')+'<button type="button" class="btn sm" data-fn="elegir" data-x="'+x.id+'">Abrir</button></span></div>';};
+ m.innerHTML='<section class="panel page"><div class="page-h"><div><h2>Financiaciones</h2><p>Ficha de financiación de cada cliente: nombre, DNI, importe, cuotas, teléfono y el DNI (por delante y por detrás, o en PDF). Oficina la envía a Saltoki cuando el presupuesto está aprobado.</p></div><button type="button" class="btn primary" data-fn="nueva">+ Nueva ficha</button></div>'+
+ (L.length?L.map(fila).join(''):'<div class="empty">Aún no hay fichas de financiación. Pulsa «+ Nueva ficha».</div>')+'</section>';}
+/* Oficina: en la pantalla Financiación, las fichas de los comerciales pendientes de enviar */
+{const _rfFn=renderFin;renderFin=function(){const r=_rfFn.apply(this,arguments);try{if(fnOf()&&!FSG_SEL&&!FSG_ALTA){const pg=$id('main')&&$id('main').querySelector('.page'),h=pg&&pg.querySelector('.page-h');
+ const P=E.filter(x=>x&&x.finSol&&!(x.finSol.env||[]).length&&!x.impBorrado&&!['descartado','rechazado'].includes(x.stage)&&(typeof visible!=='function'||visible(x)));
+ if(h&&P.length&&!$id('fnPend')){fnCss();h.insertAdjacentHTML('afterend','<div id="fnPend" style="margin:0 0 16px"><h4 class="h-sec">💶 Fichas de financiación pendientes de enviar a Saltoki ('+P.length+')</h4>'+
+  P.map(x=>{const f=x.finSol,ok=FN_ENV_ST.includes(x.stage);return '<div class="fn-row"><span><b>'+esc(f.nombre)+'</b><small>'+esc([f.importe?eur(f.importe):'',f.cuotas,x.comercial?first(x.comercial):'',(ST[x.stage]||{}).t||x.stage].filter(Boolean).join(' · '))+'</small></span><span style="display:flex;gap:8px;align-items:center">'+(ok?'':'<span class="pill p-warn">Presupuesto sin aprobar</span>')+'<button type="button" class="btn sm" data-fnopen="'+x.id+'">Abrir</button></span></div>';}).join('')+'</div>');}}}catch(e){console.error('fn fin',e);}return r;};}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fnopen]');if(!b)return;e.preventDefault();e.stopPropagation();const id=+b.dataset.fnopen;openExp(id,'fin');try{if(view!=='exp'&&sel===id){view='exp';render(true);}}catch(_){}},true);
+/* Agenda de oficina y dirección (Marga): el mismo calendario de comerciales que Laia, con Día / Semana / Mes */
+{const _ragFn=renderAgenda;renderAgenda=function(){const r=_ragFn.apply(this,arguments);try{if(fnOf()&&view==='agenda'){const m=$id('main');if(m&&!$id('lcCal2')){const host=m.querySelector('.panel,.card,section')||m;host.insertAdjacentHTML('afterbegin','<div id="lcCal2"></div>');lcCalAgendaPinta();lcDiasCarga();}}}catch(e){console.error('fn agenda',e);}return r;};}
+/* FN-FIN */
 </script>
 
 </body>
