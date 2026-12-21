@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-722noQQ6d9wsnlEB06B72RxUdeChk+r7NUjZMV9UIE8='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-aNWqNT7MLpopvHV6N2uyDmJTp601cLg3OJY7by6H1Tg='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1140,14 +1140,14 @@ $id('fPresMan').addEventListener('submit',async ev=>{ev.preventDefault();const v
 err=t=>{$id('pmErr').textContent=t;$id('pmErr').classList.remove('hide');$id('pmErr').scrollIntoView({block:'center',behavior:'smooth'});};
 $id('pmErr').classList.add('hide');
 if(!v('nom')||!v('pob'))return err('Pon el nombre del cliente y la población.');
-const N=opts.length,lab=i=>N>1?'Opción '+(i+1)+': ':'',plan=[],nos=new Set();
+const N=opts.length,lab=i=>N>1?'Opción '+(i+1)+': ':'',plan=[],nos=new Map();
 for(let i=0;i<N;i++){const o=opts[i],w=k=>v(k+'_'+o),m=k=>n(k+'_'+o),t=w('tipo'),fv=t!=='Aerotermia',ae=t!=='Placas solares';
 if(fv&&!(m('placas')>0||m('invN')>0||m('batN')>0))return err(lab(i)+'pon al menos las placas, el inversor o las baterías.');
 if(fv&&m('invN')>0&&!(m('invKW')>0))return err(lab(i)+'pon la potencia del inversor.');
 if(fv&&m('batN')>0&&!(m('batKWh')>0))return err(lab(i)+'pon la capacidad de la batería.');
 if(ae&&!(m('m2')>0))return err(lab(i)+'pon los m² de la vivienda para la aerotermia.');
 if(!w('no')||!(m('precio')>0))return err(lab(i)+'pon el nº de presupuesto y el precio.');
-if(nos.has(w('no')))return err(lab(i)+'el nº de presupuesto está repetido; cada opción necesita uno distinto.');nos.add(w('no'));
+{const kP=pnProdT(t),qP=nos.get(w('no'));if(qP&&qP!==kP)return err(lab(i)+'ese nº ya lo tiene otra opción de un producto distinto. Solo comparten nº las opciones del mismo producto (p. ej. 5 o 10 placas).');nos.set(w('no'),kP);}
 const ex=pmExtrasLeer(o);if(typeof ex==='string')return err(lab(i)+ex);plan.push({fv,ae,w,m,ex,tot:Math.round((m('precio')+ex.reduce((a,z)=>a+z.imp,0))*100)/100});}
 const ids=[];try{for(let i=0;i<N;i++)ids.push(nextId('exp'));}catch(e){return;}
 const b=$id('pmGo');b.disabled=true;$id('pmMas').disabled=true;const hechos=[];let fallo=null;
@@ -1259,7 +1259,7 @@ no0=(document.getElementById('tacliaNo')?.value||'').trim(),p0=+(document.getEle
 document.getElementById('peErr')?.classList.add('hide');
 if(!no0||!(p0>0))return;
 const x=E.find(z=>String(z.id)===document.getElementById('peOpts')?.dataset.x);if(!x)return;
-const R=[],nos=new Set([no0]);for(let i=0;i<L.length;i++){const r=peRead(L[i].dataset.o);if(typeof r==='string')return err('Opción '+(i+2)+': '+r);if(nos.has(r.no))return err('Opción '+(i+2)+': el nº de presupuesto está repetido; cada opción necesita uno distinto.');nos.add(r.no);R.push(r);}
+const R=[],nos=new Map([[no0,pnProdX(x)]]);for(let i=0;i<L.length;i++){const r=peRead(L[i].dataset.o);if(typeof r==='string')return err('Opción '+(i+2)+': '+r);const kP=pnProdX({fv:r.fv,aero:r.aero}),qP=nos.get(r.no);if(qP&&qP!==kP)return err('Opción '+(i+2)+': ese nº ya lo tiene otra opción de un producto distinto. Solo comparten nº las opciones del mismo producto (p. ej. 5 o 10 placas).');nos.set(r.no,kP);R.push(r);}
 let ids=[];try{for(const r of R)ids.push(nextId('exp'));}catch(er){return err('Sin conexión con el servidor para crear las opciones. Inténtalo de nuevo.');}
 L.forEach(d=>d.remove());
 const N=R.length+1;x.grupo=x.grupo||x.id;x.opcion='1 de '+N;log(x,'El cliente pide '+N+' opciones: se crean '+R.length+' presupuesto'+(R.length>1?'s':'')+' más');
@@ -1408,9 +1408,15 @@ async function pnSiguiente(){if(Date.now()-PN_T<20000&&PN_SIG)return PN_SIG;try{
 async function pnNuevo(){const {data,error}=await SB.rpc('eq_pres_num');if(error||!data)throw new Error(error&&error.message||'sin número');PN_T=0;return String(data);}
 const PN_SEL='#tacliaNo,[id^="pm_no_"],[id^="pe_no_"]';
 function pnPlaceholders(){const L=[...document.querySelectorAll(PN_SEL)].filter(i=>!i.dataset.pn);if(!L.length)return;L.forEach(i=>{i.dataset.pn='1';if(!i.placeholder)i.placeholder='Automático';});
-pnSiguiente().then(s=>{if(s)document.querySelectorAll(PN_SEL).forEach(i=>{i.placeholder='Automático (el siguiente es '+s+')';});});}
+pnSiguiente().then(s=>{if(s)document.querySelectorAll(PN_SEL).forEach(i=>{const o=/^(pe_no_|pm_no_)/.test(i.id)&&!(i.id.indexOf('pm_')===0&&document.querySelector('[id^="pm_no_"]')===i);i.placeholder=o?'Automático (mismo nº si es el mismo producto)':'Automático (el siguiente es '+s+')';});});}
 new MutationObserver(()=>pnPlaceholders()).observe(document.body,{childList:true,subtree:true});
-async function pnRellenar(L){for(const i of L){if((i.value||'').trim())continue;i.value=await pnNuevo();i.dispatchEvent(new Event('input',{bubbles:true}));}}
+/* NUMOP: varias opciones del mismo cliente. Si son del mismo producto (p. ej. 5 placas o 10 placas) comparten nº, porque el cliente elige una; si son productos distintos (placas y aerotermia) cada uno lleva su nº correlativo */
+function pnProdT(t){t=String(t||'');return t==='Aerotermia'?'ae':t==='Placas solares y aerotermia'?'fv+ae':'fv';}
+function pnProdX(x){if(!x)return '';return [x.fv?'fv':'',x.aero?'ae':'',x.aire?'aa':''].filter(Boolean).join('+')||'?';}
+function pnProdI(i){if(!i)return '';const m=/^(pm|pe)_no_(.+)$/.exec(i.id||'');if(m)return pnProdT(document.getElementById(m[1]+'_tipo_'+m[2])?.value);if(i.id==='tacliaNo'){const x=typeof sel!=='undefined'?E.find(z=>z.id===sel):null;return pnProdX(x);}return '';}
+function pnFormI(i){return /^pm_/.test(i&&i.id||'')?'pm':'pe';}
+function pnDupProd(L){const mp={};let d=false;L.forEach(z=>{const v=(z&&z.value||'').trim();if(!v)return;const k=pnProdI(z);if(mp[v]!=null&&mp[v]!==k)d=true;mp[v]=k;});return d;}
+async function pnRellenar(L){const all=[...document.querySelectorAll(PN_SEL)];for(const i of L){if((i.value||'').trim())continue;const k=pnProdI(i),o=all.find(z=>z!==i&&(z.value||'').trim()&&pnFormI(z)===pnFormI(i)&&pnProdI(z)===k);i.value=o?o.value.trim():await pnNuevo();i.dispatchEvent(new Event('input',{bubbles:true}));}}
 let PN_BUSY=false;
 window.addEventListener('click',e=>{const t=e.target;if(!t.closest||PN_BUSY)return;const b=t.closest('[data-act="genPres"],[data-act="subir"],[data-ofok]');if(!b||b.disabled)return;
 const L=[document.getElementById('tacliaNo'),...document.querySelectorAll('.peOpt [id^="pe_no_"]')].filter(i=>i&&!(i.value||'').trim());if(!L.length)return;
@@ -1668,14 +1674,14 @@ let PN_LOC=0;
 {const _pnN=pnNuevo;pnNuevo=async function(){const us=pnUsados();let err=null;
 for(let i=0;i<6;i++){try{const n=await _pnN();if(!us.has(n)){PN_LOC=0;return n;}console.warn('nº repetido del servidor',n);}catch(e){err=e;break;}}
 console.warn('eq_pres_num',err&&err.message||err);const pr=pnPref();PN_LOC=Math.max(PN_LOC,pnMaxLocal())+1;let n;do{n=pr+'-'+String(PN_LOC).padStart(3,'0');if(!us.has(n))break;PN_LOC++;}while(true);return n;};}
-function pnRepe(v,id){v=String(v||'').trim();if(!v)return null;const x=E.find(e=>e.id!==id&&e.pres&&(String(e.pres.taclia||'').trim()===v||String(e.pres.genNo||'').trim()===v));return x||null;}
+function pnRepe(v,id){v=String(v||'').trim();if(!v)return null;const y=id!=null?E.find(e=>e.id===id):null,ky=y?pnProdX(y):'';const x=E.find(e=>e.id!==id&&e.pres&&(String(e.pres.taclia||'').trim()===v||String(e.pres.genNo||'').trim()===v)&&!(y&&y.grupo!=null&&e.grupo===y.grupo&&pnProdX(e)===ky));return x||null;}
 window.addEventListener('click',e=>{const t=e.target;if(!t.closest||PN_BUSY)return;const b=t.closest('[data-act="genPres"],[data-act="subir"],[data-ofok]');if(!b||b.disabled)return;
 const i=document.getElementById('tacliaNo');if(!i||!(i.value||'').trim())return;const id=typeof sel!=='undefined'?sel:null,r=pnRepe(i.value,id);
-const vs=[i,...document.querySelectorAll('.peOpt [id^="pe_no_"]')].map(z=>(z.value||'').trim()).filter(Boolean);const dupIn=vs.length!==new Set(vs).size;
-if(!r&&!dupIn)return;e.preventDefault();e.stopImmediatePropagation();toast(dupIn?'Hay dos opciones con el mismo nº de presupuesto. Deja el nº vacío y se pondrá uno automático.':'El nº '+esc(i.value.trim())+' ya lo tiene el presupuesto de '+esc((r.cliente&&r.cliente.nombre)||('#'+r.id))+'. Deja el nº vacío y se pondrá uno automático.');},true);
+const dupIn=pnDupProd([i,...document.querySelectorAll('.peOpt [id^="pe_no_"]')]);
+if(!r&&!dupIn)return;e.preventDefault();e.stopImmediatePropagation();toast(dupIn?'Hay dos opciones de productos distintos con el mismo nº de presupuesto. Deja el nº vacío y se pondrá uno automático.':'El nº '+esc(i.value.trim())+' ya lo tiene el presupuesto de '+esc((r.cliente&&r.cliente.nombre)||('#'+r.id))+'. Deja el nº vacío y se pondrá uno automático.');},true);
 window.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='fPresMan'||PN_BUSY)return;const vs=[...f.querySelectorAll('[id^="pm_no_"]')].map(z=>(z.value||'').trim()).filter(Boolean);if(!vs.length)return;
-const r=vs.map(v=>pnRepe(v,null)).find(Boolean),dupIn=vs.length!==new Set(vs).size;if(!r&&!dupIn)return;e.preventDefault();e.stopImmediatePropagation();
-const m=$id('pmErr'),t=dupIn?'Hay dos opciones con el mismo nº de presupuesto. Déjalo vacío y se pondrá uno automático.':'Ese nº de presupuesto ya existe (lo tiene '+((r.cliente&&r.cliente.nombre)||('#'+r.id))+'). Déjalo vacío y se pondrá uno automático.';if(m){m.textContent=t;m.classList.remove('hide');}else toast(esc(t));},true);
+const r=vs.map(v=>pnRepe(v,null)).find(Boolean),dupIn=pnDupProd([...f.querySelectorAll('[id^="pm_no_"]')]);if(!r&&!dupIn)return;e.preventDefault();e.stopImmediatePropagation();
+const m=$id('pmErr'),t=dupIn?'Hay dos opciones de productos distintos con el mismo nº de presupuesto. Déjalo vacío y se pondrá uno automático.':'Ese nº de presupuesto ya existe (lo tiene '+((r.cliente&&r.cliente.nombre)||('#'+r.id))+'). Déjalo vacío y se pondrá uno automático.';if(m){m.textContent=t;m.classList.remove('hide');}else toast(esc(t));},true);
 let PN_REGEN=false;
 async function pnRegenerar(){if(PN_REGEN||!me||!PEOPLE[me]||!['oficina','direccion','fininst'].includes(PEOPLE[me].role))return;const L=E.filter(x=>x.pres&&x.pres.reNum&&x.pres.genNo&&x.pres.genP>0);if(!L.length)return;PN_REGEN=true;
 for(const x of L){try{await genPresupuesto(x,x.pres.genP,x.pres.genNo,x.pres.genObs||'');delete x.pres.reNum;log(x,'Presupuesto renumerado a '+x.pres.genNo+' (el nº estaba repetido)');save();}catch(e){console.warn('regenerar',x.id,e);}}
