@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-aNWqNT7MLpopvHV6N2uyDmJTp601cLg3OJY7by6H1Tg='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-ZyKxMpec+sIDECIe42JFLoepBrYcDf2KX/z8Cjg6rrc='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3834,6 +3834,77 @@ function radGuarda(i){const x=E.find(z=>String(z.id)===i.dataset.x);if(!x||!x.ae
 document.addEventListener('change',e=>{const i=e.target;if(i&&i.classList&&i.classList.contains('radIn'))radGuarda(i);});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="genPres"]');if(!b)return;document.querySelectorAll('#radBox .radIn').forEach(radGuarda);},true);
 /* RAD-FIN */
+/* OP-INICIO: en «Editar presupuesto» de un presupuesto ya generado o enviado, añadir otra opción (2, 3…) para el mismo cliente sin tocar el actual */
+var OP_N=0,OP_EL=null,OP_BUSY=false;
+function opPuede(x){return !!(x&&x.pres&&x.cliente&&['oficina','direccion'].includes(role())&&!document.getElementById('peMas'));}
+function opGrupo(x){if(!x||x.grupo==null)return x?[x]:[];const G=E.filter(z=>z&&z.grupo===x.grupo);if(!G.includes(x))G.push(x);return G;}
+function opIdx(z){const m=/^(\d+)\s+de\s+\d+/.exec(String(z&&z.opcion||''));return m?+m[1]:0;}
+function opNo(z){return String(z&&z.pres&&(z.pres.taclia||z.pres.genNo)||'').trim();}
+function opTitulos(){const box=$id('opBox');if(!box)return;const x=E.find(z=>String(z.id)===box.dataset.x),n=opGrupo(x).length,L=[...box.querySelectorAll('#opOpts .peOpt')];
+ L.forEach((d,i)=>{const t=d.querySelector('.peOptT');if(t)t.textContent='Opción '+(n+i+1)+' (otro presupuesto para este cliente)';});
+ const m=$id('opMas');if(m)m.textContent='+ Añadir otra opción (opción '+(n+L.length+1)+')';
+ const c=$id('opCrear');if(c){c.classList.toggle('hide',!L.length);c.textContent=L.length>1?'Crear las '+L.length+' opciones nuevas (este presupuesto no cambia)':'Crear la opción nueva (este presupuesto no cambia)';}}
+function opPinta(){try{const m=$id('modalSlot');const sv=m&&m.querySelector('[data-act="edSave"]');if(!sv){if(!OP_BUSY)OP_EL=null;return;}if($id('opBox'))return;
+ const x=sel!=null?E.find(z=>z.id===sel):null;if(!opPuede(x))return;const body=m.querySelector('.edbody');if(!body)return;
+ if(OP_EL&&OP_EL.dataset.x===String(x.id)){body.appendChild(OP_EL);opTitulos();return;}
+ const n=opGrupo(x).length;
+ body.insertAdjacentHTML('beforeend','<div id="opBox" data-x="'+x.id+'" style="margin:20px 0 8px;padding:12px 14px;border:1px solid #bfe3cf;border-radius:12px;background:#f4fbf7">'+
+  '<h5 style="margin:0 0 4px">Otra opción para este cliente</h5>'+
+  '<p class="hint" style="margin:0 0 8px;font-size:12.5px">'+(n>1?'Este cliente ya tiene '+n+' opciones. ':'')+'Este presupuesto se queda tal y como está. Cada opción nueva sale como otro presupuesto del mismo cliente, con su PDF, igual que al generar varias opciones. Si es el mismo producto comparte el nº de presupuesto; si es otro producto lleva un nº nuevo.</p>'+
+  '<div id="opOpts"></div><span class="err hide" id="opErr"></span>'+
+  '<button type="button" class="btn ghost" id="opMas" style="width:100%;margin:6px 0;border-style:dashed"></button>'+
+  '<button type="button" class="btn sun hide" id="opCrear" style="width:100%;margin:6px 0"></button></div>');
+ OP_EL=$id('opBox');opTitulos();}catch(e){console.warn('opPinta',e);}}
+new MutationObserver(()=>{const m=$id('modalSlot');if(m&&!$id('opBox'))opPinta();else if(!m||!m.querySelector('[data-act="edSave"]')){if(!OP_BUSY)OP_EL=null;}}).observe(document.documentElement,{childList:true,subtree:true});
+function opErr(t){const s=$id('opErr');if(s){s.textContent=t;s.classList.remove('hide');s.scrollIntoView({block:'center',behavior:'smooth'});}else toast(t);}
+/* Lee y valida las opciones. Devuelve un texto de error o la lista */
+function opLee(x){const L=[...document.querySelectorAll('#opOpts .peOpt')],G=opGrupo(x),n=G.length,R=[];$id('opErr')?.classList.add('hide');
+ for(let i=0;i<L.length;i++){const o=L[i].dataset.o,ni=$id('pe_no_'+o),v=(ni&&ni.value||'').trim();if(ni&&!v)ni.value='-';let r;try{r=peRead(o);}finally{if(ni&&!v)ni.value='';}
+  const tt='Opción '+(n+i+1)+': ';if(typeof r==='string')return tt+r.replace('el nº de presupuesto y el precio','el precio');
+  r.auto=!v;r.no=v;const k=pnProdX({fv:r.fv,aero:r.aero});r.k=k;
+  if(v){const o2=E.find(e=>e&&e.pres&&[e.pres.taclia,e.pres.genNo].some(s=>String(s||'').trim()===v));if(o2&&!(G.includes(o2)&&pnProdX(o2)===k))return tt+'el nº '+v+' ya lo tiene otro presupuesto'+(G.includes(o2)?' de un producto distinto':'')+'. Déjalo vacío y la app pone el que toca.';
+   const o3=R.find(z=>z.no===v&&z.k!==k);if(o3)return tt+'ese nº ya lo tiene otra opción de un producto distinto.';}
+  R.push(r);}
+ return R;}
+async function opNumeros(x,R){const mp=new Map();opGrupo(x).forEach(z=>{const k=pnProdX(z),v=opNo(z);if(v&&!mp.has(k))mp.set(k,v);});
+ R.forEach(r=>{if(!r.auto&&!mp.has(r.k))mp.set(r.k,r.no);});
+ for(const r of R){if(r.auto){if(!mp.has(r.k))mp.set(r.k,await pnNuevo());r.no=mp.get(r.k);}}}
+async function opCrea(x,R){let ids=[];try{for(const r of R)ids.push(nextId('exp'));}catch(er){opErr('Sin conexión con el servidor para crear las opciones. Inténtalo de nuevo.');return false;}
+ try{await opNumeros(x,R);}catch(er){opErr('No se ha podido pedir el nº de presupuesto. Escríbelo a mano o inténtalo de nuevo.');return false;}
+ const G=opGrupo(x).sort((a,b)=>(opIdx(a)||999)-(opIdx(b)||999)||(a.id-b.id)),n0=G.length,N=n0+R.length;
+ if(x.grupo==null)x.grupo=x.id;G.forEach((z,i)=>{z.grupo=x.grupo;z.opcion=(i+1)+' de '+N;});
+ log(x,'El cliente pide otra opción con el presupuesto ya hecho: se crea'+(R.length>1?'n las opciones '+R.map((_,i)=>n0+i+1).join(', '):' la opción '+(n0+1))+' (el presupuesto que ya tenía se mantiene)');save();
+ let ok=0,fallo=null;
+ for(let i=0;i<R.length;i++){const r=R[i],y=JSON.parse(JSON.stringify(x));
+  y.id=ids[i];y.stage='preparacion';y.grupo=x.grupo;y.opcion=(n0+i+1)+' de '+N;y.pres={'prop':r.precio};
+  ['oferta','aprob','acep','acepRem','haEd','leg','finSeg','finAlta','fin','pago','llamadas','reNum','alerta'].forEach(k=>delete y[k]);
+  y.files=(y.files||[]).filter(f=>!/Presupuesto|Financiaci|firmad|Aceptaci/i.test(String(f&&f.cat||'')+' '+String(f&&f.name||'')));
+  y.log=(y.log||[]).filter(l=>!/^(Presupuesto|El cliente pide|Visto bueno|Aceptada|Opción|Hoja de aceptación|Firma|Grúa y estructura)/.test(l.a||''));
+  y.tipos=[...(r.fv?['fv']:[]),...(r.aero?['aero']:[])];
+  if(r.fv){y.fv=Object.assign({},x.fv||{},r.fv);y.gruaSB=r.fv.grua==='Sí'&&r.fv.solarBloc==='Sí'?'ambos':r.fv.grua==='Sí'?'grua':r.fv.solarBloc==='Sí'?'sb':'no';}else{delete y.fv;delete y.gruaSB;}
+  if(r.aero)y.aero=Object.assign({},x.aero||{},r.aero);else delete y.aero;delete y.aire;
+  log(y,'Opción '+(n0+i+1)+' de '+N+' para este cliente, creada desde el presupuesto ya hecho del expediente #'+x.id);E.push(y);save();
+  try{const g=await genPresupuesto(y,r.precio,r.no,r.obs);log(y,'Presupuesto '+r.no+' generado por la app ('+eur(r.precio)+', '+g.pages+' páginas)',r.obs||'');ok++;}catch(er){fallo=fallo||(er&&er.message||String(er));}
+  save();}
+ toast(fallo?'Se han creado las opciones, pero algún PDF no se ha podido generar ('+fallo+'). Ábrelas en la Bandeja y pulsa «Generar presupuesto».':'Creada'+(R.length>1?'s las opciones '+R.map((_,i)=>n0+i+1).join(', '):' la opción '+(n0+1))+' para este cliente ('+R.map(r=>r.no).filter((v,i,a)=>a.indexOf(v)===i).join(', ')+'). El presupuesto que ya tenía no cambia. Las tienes en la Bandeja.');
+ try{renderTop();const y=window.scrollY;render();window.scrollTo({top:y});}catch(er){}
+ return true;}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#opBox'))return;
+ const box=$id('opBox'),x=E.find(z=>String(z.id)===box.dataset.x);if(!x)return;
+ if(t.closest('#opMas')){e.preventDefault();e.stopPropagation();const o='op'+(OP_N++);$id('opOpts').insertAdjacentHTML('beforeend',pmOptBlock(o,{fv:x.fv,aero:x.aero,no:''}));try{peBind(o);}catch(er){}opTitulos();
+  setTimeout(()=>{const p=$id('pe_precio_'+o);if(p)p.closest('.peOpt').scrollIntoView({block:'start',behavior:'smooth'});},50);return;}
+ const q=t.closest('.peQuitar');if(q){e.preventDefault();e.stopImmediatePropagation();q.closest('.peOpt')?.remove();opTitulos();return;}
+ if(t.closest('#opCrear')){e.preventDefault();e.stopPropagation();if(OP_BUSY)return;const R=opLee(x);if(typeof R==='string')return opErr(R);if(!R.length)return;
+  const c=$id('opCrear');OP_BUSY=true;c.disabled=true;c.textContent='Creando…';
+  opCrea(x,R).then(ok=>{if(ok){OP_EL=null;box.remove();try{const m=$id('modalSlot');if(m&&m.querySelector('[data-act="edSave"]'))opPinta();}catch(er){}}else{c.disabled=false;opTitulos();}}).finally(()=>{OP_BUSY=false;});}},true);
+/* Si se pulsa «Guardar y volver a generar» con opciones nuevas puestas, también se crean (después de guardar este) */
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="edSave"]');if(!b||b.disabled||!$id('opBox')||OP_BUSY)return;
+ const x=E.find(z=>String(z.id)===$id('opBox').dataset.x);if(!x||!document.querySelector('#opOpts .peOpt'))return;
+ const R=opLee(x);if(typeof R==='string'){e.preventDefault();e.stopImmediatePropagation();return opErr(R);}
+ OP_BUSY=true;OP_EL=null;$id('opBox')?.remove();const t0=Date.now();
+ const espera=()=>{const m=$id('modalSlot'),abierto=m&&m.querySelector('[data-act="edSave"]');if(abierto&&Date.now()-t0<60000)return setTimeout(espera,400);
+  setTimeout(()=>opCrea(x,R).finally(()=>{OP_BUSY=false;}),1200);};setTimeout(espera,400);},true);
+/* OP-FIN */
 </script>
 
 </body>
