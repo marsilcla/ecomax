@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-LLKkslV5VAeEXhqRZzRMcodtwsbLJQQTvL2tWT5X94g='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-A51NB8W3LXMe1ODdBtfuXkzYCBtnrihUzpJJqoBtnLo='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3639,6 +3639,142 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   x.pres=x.pres||{};x.pres.tacliaNum=n;log(x,'Pasado a Taclia como '+n);save();toast('Pasado a Taclia.');render();return;}
 },true);
 /* TC-FIN */
+/* CF-INICIO ---------- Ficha de visita: distancias nuevas, CEE/CAE en aerotermia, componentes sin precio; vista «Presupuestos en espera» ----------
+   Ficha de placas: fv.distPlacasInv (placas → inversor, m).
+   Ficha de aerotermia: aero.distCaldera (aerotermia → caldera, m), aero.cee1, aero.cee2, aero.cae y aero.compos [{id,nombre,tipo,n}]
+   (catálogo de eq_componentes SIN precio, por SB.rpc('eq_componentes_cat'); oficina/dirección también pueden leer la tabla).
+   Vista 'pesp': presupuestos pedidos por el comercial que aún no ha aceptado el cliente. */
+const CF={rows:[],cargado:false,cargando:false,err:'',q:'',sel:[]};
+const CF_SN=v=>['','Sí','No'].map(o=>'<option value="'+o+'"'+(o===(v||'')?' selected':'')+'>'+(o||'— Elige —')+'</option>').join('');
+function cfCss(){if($id('cfCss'))return;const st=document.createElement('style');st.id='cfCss';st.textContent=
+ '.cf-comp{grid-column:1/-1;border:1px dashed var(--line,#ccc);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}'+
+ '.cf-comp .cf-h{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.cf-chips{display:flex;flex-wrap:wrap;gap:6px}'+
+ '.cf-chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line,#ccc);border-radius:999px;padding:4px 6px 4px 10px;font-size:14px;background:var(--panel,#fff)}'+
+ '.cf-chip input{width:52px;padding:2px 4px;font:inherit}.cf-chip button{border:0;background:transparent;cursor:pointer;font-size:14px;color:inherit}'+
+ '.cf-card{cursor:default}.cf-card .cf-acc{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.cf-card.on{border-color:var(--accent,#1f3c96);box-shadow:0 0 0 2px var(--accent,#1f3c96) inset}'+
+ '.pe-list{display:flex;flex-direction:column;gap:8px}.pe-row{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--panel,#fff)}'+
+ '.pe-row .pe-c{min-width:200px;flex:1}.pe-row .pe-c b{font-size:15px}.pe-row .pe-c small{display:block;opacity:.75;margin-top:2px}.pe-row .pe-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}';
+ document.head.appendChild(st);}
+
+/* --- Formulario de la ficha --- */
+{const _ffCf=fichaForm;fichaForm=function(){let h=_ffCf.apply(this,arguments);try{cfCss();if(CF.para!==String(sel)){CF.sel=[];CF.para=String(sel);}
+ h=h.replace(/(<input type="number" id="fvDB"[^>]*><\/label>)/,'$1\n      <label class="fl">Placas → inversor (m)<input type="number" id="fvDPI" min="0"></label>');
+ h=h.replace(/(<input type="number" id="aeD"[^>]*><\/label>)/,'$1\n      <label class="fl">Aerotermia → caldera (m)<input type="number" id="aeDC" min="0"></label>'+
+  '\n      <label class="fl">CEE 1 (antes)<select id="aeC1">'+CF_SN('')+'</select></label>'+
+  '\n      <label class="fl">CEE 2 (después)<select id="aeC2">'+CF_SN('')+'</select></label>'+
+  '\n      <label class="fl">CAE<select id="aeCAE">'+CF_SN('')+'</select></label>');
+ h=h.replace(/(<input type="text" id="aeHS"[^>]*><\/label>)/,'$1\n      <input type="hidden" id="cfSelIn" value="">\n      <div class="cf-comp" id="cfComp"></div>');
+ }catch(e){console.error('cf form',e);}return h;};}
+function cfSync(){const h=$id('cfSelIn');if(!h)return;const v=CF.sel.length?JSON.stringify(CF.sel):'';if(h.value!==v){h.value=v;try{h.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}}
+function cfCompPinta(){const b=$id('cfComp');if(!b)return;
+ b.innerHTML='<div class="cf-h"><b>🧩 Componentes</b><button type="button" class="btn sm" data-cf="abrir">Ver componentes</button></div>'+
+  (CF.sel.length?'<div class="cf-chips">'+CF.sel.map((c,i)=>'<span class="cf-chip">'+esc(c.nombre)+' <input type="number" min="1" step="1" value="'+c.n+'" data-cfn="'+i+'" aria-label="Cantidad"><button type="button" data-cfq="'+i+'" title="Quitar" aria-label="Quitar">✕</button></span>').join('')+'</div>'
+  :'<span class="hint">Si quieres, marca los componentes que hacen falta para esta instalación. Sin precios: el precio lo pone oficina.</span>');cfSync();}
+{const _bfCf=bindFicha;bindFicha=function(){const r=_bfCf.apply(this,arguments);try{cfCompPinta();[300,1200,2500].forEach(t=>setTimeout(()=>{try{const h=$id('cfSelIn');if(h&&h.value&&!CF.sel.length){const v=JSON.parse(h.value);if(Array.isArray(v)){CF.sel=v.filter(c=>c&&c.id!=null).map(c=>({id:+c.id,nombre:String(c.nombre||'Componente'),tipo:String(c.tipo||''),n:Math.max(1,Math.round(+c.n||1))}));cfCompPinta();}}}catch(e){}},t));const f=$id('fFicha');
+ if(f)f.addEventListener('submit',()=>{try{
+  const x=E.find(z=>z.id===sel);if(!x||x.stage!=='solicitud'||!(x.log||[]).slice(-4).some(l=>l&&l.a==='Ficha de visita enviada a oficina'))return;
+  const S=CF.snap||{};CF.snap=null;const v=id=>S[id]!=null?S[id]:'';
+  if(x.fv){const d=v('fvDPI');x.fv.distPlacasInv=d===''?null:+d;}
+  if(x.aero){const d=v('aeDC');x.aero.distCaldera=d===''?null:+d;x.aero.cee1=v('aeC1');x.aero.cee2=v('aeC2');x.aero.cae=v('aeCAE');
+   x.aero.compos=CF.sel.map(c=>({id:c.id,nombre:c.nombre,tipo:c.tipo||'',n:Math.max(1,Math.round(+c.n||1))}));}
+  CF.sel=[];CF.para=null;save();
+ }catch(e){console.error('cf submit',e);}});
+}catch(e){console.error('cf bind',e);}return r;};}
+
+document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='fFicha')return;const S={};['fvDPI','aeDC','aeC1','aeC2','aeCAE'].forEach(k=>{const el=$id(k);S[k]=el?String(el.value||'').trim():'';});CF.snap=S;},true);
+/* --- Catálogo sin precios --- */
+async function cfCargar(){if(CF.cargando)return;CF.cargando=true;CF.err='';cfWinPinta();
+ try{let {data,error}=await SB.rpc('eq_componentes_cat');
+  if(error&&['oficina','direccion'].includes(role())){const r2=await SB.from('eq_componentes').select('id,data').order('id',{ascending:true}).limit(2000);data=r2.data;error=r2.error;}
+  if(error)throw error;
+  CF.rows=(data||[]).map(r=>{const d=Object.assign({},r.data||{});delete d.precio;delete d.ud;return {id:Number(r.id),data:d};});CF.cargado=true;}
+ catch(e){const m=String((e&&e.message)||e);CF.err=/eq_componentes_cat|function|schema cache|404/i.test(m)?'El catálogo de componentes para comerciales todavía no está activado. Avisa a oficina.':m;}
+ finally{CF.cargando=false;cfWinPinta();}}
+function cfFichaHTML(d){const sp=(d.specs||[]).filter(x=>x&&(x[0]||x[1]));
+ return '<div class="co-f"><h2>'+esc(d.nombre||'Sin nombre')+'</h2><div class="co-fh"><div class="co-ph">'+coImg(d)+'</div><dl class="co-kv">'+
+  '<dt>Tipo de producto:</dt><dd>'+esc(d.tipo||'—')+'</dd>'+(d.cat?'<dt>Categoría:</dt><dd>'+esc(d.cat)+'</dd>':'')+'</dl></div>'+
+  (d.desc?'<p style="margin:16px 0 0">'+esc(d.desc)+'</p>':'')+
+  (sp.length?'<table class="co-sp"><tbody>'+sp.map(x=>'<tr><td>'+esc(x[0]||'')+'</td><td>'+esc(x[1]||'')+'</td></tr>').join('')+'</tbody></table>':'<p class="hint">Sin especificaciones.</p>')+'</div>';}
+function cfAbre(){coCss();cfCss();lcWin('cfWin','Componentes',
+ '<div class="co-top"><label>Buscar<input type="search" id="cfQ" placeholder="Nombre, tipo o medida" value="'+esc(CF.q)+'"></label></div><div id="cfList"></div>'+
+ '<div class="co-acc"><button type="button" class="btn primary" data-cf="cerrar">Listo</button></div>','co-win');
+ if(!CF.cargado)cfCargar();else cfWinPinta();}
+function cfWinPinta(){const L=$id('cfList');if(!L)return;const q=CF.q.trim().toLowerCase();
+ const F=CF.rows.filter(r=>{const d=r.data;if(!q)return true;return [d.nombre,d.tipo,d.cat,d.desc,...(d.specs||[]).flat()].join(' ').toLowerCase().includes(q);});
+ L.innerHTML=(CF.err?'<p class="hint" style="color:#b42318">'+esc(CF.err)+'</p>':'')+
+  (CF.cargando?'<p class="hint">Cargando…</p>':'')+
+  (!CF.cargando&&!CF.err&&!F.length?'<p class="hint">'+(CF.rows.length?'Ningún componente coincide con la búsqueda.':'Todavía no hay componentes.')+'</p>':'')+
+  (F.length?'<p class="hint" style="margin:0 0 8px">'+F.length+' componente'+(F.length===1?'':'s')+' · '+CF.sel.length+' marcado'+(CF.sel.length===1?'':'s')+'</p>':'')+
+  '<div class="co-grid">'+F.map(r=>{const d=r.data,on=CF.sel.some(c=>c.id===r.id);
+   return '<div class="co-card cf-card'+(on?' on':'')+'"><div class="co-ph">'+coImg(d)+'</div><b>'+esc(d.nombre||'Sin nombre')+'</b><span class="hint">'+esc(d.tipo||'')+'</span>'+
+    '<div class="cf-acc"><button type="button" class="btn sm" data-cfver="'+r.id+'">Ficha</button><button type="button" class="btn sm'+(on?'':' primary')+'" data-cfadd="'+r.id+'">'+(on?'✓ Añadido · quitar':'+ Añadir')+'</button></div></div>';}).join('')+'</div>';}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cf],[data-cfadd],[data-cfver],[data-cfq],[data-cfvolver]');if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ if(b.dataset.cf==='abrir'){cfAbre();return;}
+ if(b.dataset.cf==='cerrar'){$id('cfWin')?.remove();cfCompPinta();return;}
+ if(b.dataset.cfq!=null){CF.sel.splice(+b.dataset.cfq,1);cfCompPinta();return;}
+ if(b.dataset.cfvolver!=null){cfAbre();return;}
+ if(b.dataset.cfver!=null){const r=CF.rows.find(z=>z.id===+b.dataset.cfver);if(!r)return;coCss();
+  lcWin('cfWin','Ficha técnica',cfFichaHTML(r.data)+'<div class="co-acc"><button type="button" class="btn" data-cfvolver="1">← Volver</button><button type="button" class="btn primary" data-cfadd="'+r.id+'" data-cfv2="1">'+(CF.sel.some(c=>c.id===r.id)?'✓ Añadido · quitar':'+ Añadir')+'</button></div>','co-win');return;}
+ if(b.dataset.cfadd!=null){const id=+b.dataset.cfadd,i=CF.sel.findIndex(c=>c.id===id);
+  if(i>=0)CF.sel.splice(i,1);else{const r=CF.rows.find(z=>z.id===id);if(r)CF.sel.push({id,nombre:r.data.nombre||'Componente',tipo:r.data.tipo||'',n:1});}
+  if(b.dataset.cfv2)cfAbre();else cfWinPinta();cfCompPinta();}
+},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t)return;
+ if(t.id==='cfQ'){CF.q=t.value||'';cfWinPinta();return;}
+ if(t.dataset&&t.dataset.cfn!=null){const c=CF.sel[+t.dataset.cfn];if(c){c.n=Math.max(1,Math.round(+t.value||1));cfSync();}}});
+
+/* --- Pestaña «Ficha de visita» del expediente --- */
+{const _tfCf=tabFicha;tabFicha=function(x){let h=_tfCf.apply(this,arguments);try{if(!x)return h;const f=x.fv,a=x.aero,m=n=>n==null||n===''?'—':esc(n)+' m';
+ if(f&&f.distPlacasInv!=null&&f.distPlacasInv!=='')h=h.replace(/(<dt>Cuadro → batería<\/dt><dd>[^<]*<\/dd><\/div>)/,'$1<div><dt>Placas → inversor</dt><dd>'+m(f.distPlacasInv)+'</dd></div>');
+ if(a){const extra=(a.distCaldera!=null&&a.distCaldera!==''?'<div><dt>Aerotermia → caldera</dt><dd>'+m(a.distCaldera)+'</dd></div>':'')+
+   (a.cee1?'<div><dt>CEE 1 (antes)</dt><dd>'+esc(a.cee1)+'</dd></div>':'')+(a.cee2?'<div><dt>CEE 2 (después)</dt><dd>'+esc(a.cee2)+'</dd></div>':'')+
+   (a.cae?'<div><dt>CAE</dt><dd>'+esc(a.cae)+'</dd></div>':'');
+  if(extra)h=h.replace(/(<dt>Máq\. ext\. → inercia<\/dt><dd>[^<]*<\/dd><\/div>)/,'$1'+extra);
+  if(a.compos&&a.compos.length){const i=h.indexOf('<h4>Ficha de aerotermia</h4>'),j=i<0?-1:h.indexOf('</dl></div>',i);
+   const sec='<div class="sec"><h4>🧩 Componentes indicados en la visita</h4><ul style="margin:0;padding-left:20px">'+a.compos.map(c=>'<li>'+esc(c.n||1)+' × '+esc(c.nombre)+(c.tipo?' <span class="hint">· '+esc(c.tipo)+'</span>':'')+'</li>').join('')+'</ul></div>';
+   if(j>=0)h=h.slice(0,j+11)+sec+h.slice(j+11);else h+=sec;}}
+}catch(e){console.error('cf tab',e);}return h;};}
+
+/* --- Vista «Presupuestos en espera» (comerciales y Carmen) --- */
+Object.assign(VIEWT,{'pesp':'Presupuestos en espera'});
+const PE_ST=['solicitud','preparacion','devuelta','aprobacion','aprobado','enviado'];
+const PE={com:'all'};
+function peRaw(){return (PEOPLE[me]&&PEOPLE[me].role)||'';}
+function peSoyCom(){return ['comercial','captcom'].includes(peRaw());}
+function pePuede(){try{return !!me&&(role()==='comercial'||peRaw()==='captcom'||saEs());}catch(e){return false;}}
+function peDe(x){return x.comercial||(x.pidePres&&x.pidePres.who)||'';}
+function peMio(x){return x.comercial===me||(x.pidePres&&x.pidePres.who===me);}
+function peLista(){return E.filter(x=>x&&!x.impBorrado&&PE_ST.includes(x.stage)&&(!peSoyCom()||peMio(x))&&(typeof visible!=='function'||visible(x)));}
+function peFecha(x){if(x.pidePres&&x.pidePres.w)return x.pidePres.w;const l=(x.log||[]).find(z=>/Ficha de visita enviada|Pide presupuesto|creado a mano/i.test(z.a||''));return l?l.w:'';}
+function peEnvio(x){const l=[...(x.log||[])].reverse().find(z=>/entregado|enviado al cliente|presupuesto enviado/i.test(z.a||''));return l?l.w:'';}
+{const _miPe=menuItems;menuItems=function(){const r=_miPe.apply(this,arguments);try{if(pePuede()&&!r.some(x=>x[0]==='pesp')){const n=peLista().filter(x=>x.stage==='enviado').length;
+ const it=['pesp','Presupuestos en espera','Pedidos que el cliente aún no ha aceptado',n];const i=r.findIndex(x=>x[0]==='exp');if(i>=0)r.splice(i+1,0,it);else r.push(it);}}catch(e){}return r;};}
+{const _rPe=render;render=function(a){if(me&&view==='pesp'){if(!pePuede()){view=null;return _rPe.apply(this,arguments);}renderTop();return renderPesp();}return _rPe.apply(this,arguments);};}
+function peFila(x){const st=(typeof stI==='function'?stI(x):ST[x.stage])||{t:x.stage,c:''},c=x.cliente||{},p=x.pres||{},imp=p.final||p.prop,f=peFecha(x),en=x.stage==='enviado'?peEnvio(x):'';
+ return '<div class="pe-row"><div class="pe-c"><b>'+esc(c.nombre||'Sin nombre')+'</b>'+(x.opcion?' <span class="hint">· opción '+esc(x.opcion)+'</span>':'')+
+  '<small>'+esc([c.pueblo,typeof sumario==='function'?sumario(x):''].filter(Boolean).join(' · '))+'</small>'+
+  '<small>'+(f?'Pedido el '+esc(f):'')+(en?' · Entregado el '+esc(en):'')+(!peSoyCom()&&peDe(x)?' · '+esc(first(peDe(x))):'')+'</small></div>'+
+  '<div class="pe-r">'+(imp?'<b>'+eur(imp)+'</b>':'')+'<span class="pill '+esc(st.c||'')+'">'+esc(st.t)+'</span><button type="button" class="btn sm" data-peopen="'+x.id+'">Abrir</button></div></div>';}
+function renderPesp(){cfCss();const L=peLista();
+ let tabs='',F=L;
+ if(!peSoyCom()){const ks=[...new Set(L.map(peDe))].sort((a,b)=>String(a?first(a):'~').localeCompare(String(b?first(b):'~'),'es'));
+  if(PE.com!=='all'&&!ks.includes(PE.com))PE.com='all';lgCss();
+  const tab=(k,t,n)=>'<button type="button" data-pecom="'+esc(k)+'" aria-pressed="'+(PE.com===k)+'">'+esc(t)+' <span class="badge">'+n+'</span></button>';
+  tabs='<div class="lg-tabs">'+tab('all','Todos',L.length)+ks.map(k=>tab(k,k?first(k):'Sin comercial',L.filter(x=>peDe(x)===k).length)).join('')+'</div>';
+  F=PE.com==='all'?L:L.filter(x=>peDe(x)===PE.com);}
+ const ord=(a,b)=>(parseW(peFecha(b))||0)-(parseW(peFecha(a))||0)||b.id-a.id;
+ const env=F.filter(x=>x.stage==='enviado').sort(ord),ofi=F.filter(x=>x.stage!=='enviado').sort(ord);
+ $id('main').innerHTML='<section class="panel page"><div class="page-h"><div><h2>Presupuestos en espera</h2><p>Presupuestos que has pedido y que el cliente todavía no ha aceptado. Cuando el cliente acepta, el cliente pasa a «Aceptado · en trámite» y sale de aquí.</p></div></div>'+tabs+
+  '<h4 class="h-sec">📨 Entregados al cliente, esperando que acepte ('+env.length+')</h4>'+(env.length?'<div class="pe-list">'+env.map(peFila).join('')+'</div>':'<div class="empty">No hay presupuestos entregados pendientes de aceptar.</div>')+
+  '<h4 class="h-sec" style="margin-top:18px">🛠️ En oficina, preparando el presupuesto ('+ofi.length+')</h4>'+(ofi.length?'<div class="pe-list">'+ofi.map(peFila).join('')+'</div>':'<div class="empty">No hay presupuestos en preparación.</div>')+
+  '</section>';}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-pecom],[data-peopen]');if(!t||view!=='pesp')return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.pecom!=null){PE.com=t.dataset.pecom;renderPesp();return;}
+ const id=+t.dataset.peopen;if(!E.some(x=>x.id===id))return;openExp(id,'pres');
+ try{if(view!=='exp'&&sel===id){view='exp';render(true);}}catch(_){}
+},true);
+/* CF-FIN */
 </script>
 
 </body>
