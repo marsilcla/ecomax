@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-K1hPFoTaPqzEG3T4lQxYg4ATmsaEJo3laH84ANbRyuU='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-P1Hkza2I/DDlV70DADh6emglK6k966Pr+0iAK2GLND0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4406,6 +4406,18 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
  if(b.dataset.va==='abrir'){if(E.some(z=>z.id===x.visAire.exp))openExp(x.visAire.exp);return;}
  aaAbrir(x,true);},true);
 /* VA-FIN */
+/* RE-INICIO: ficha de visita de aerotermia: «Nº de elementos» después de «Nº de radiadores» (aero.radEl) */
+{const _ffRe=fichaForm;fichaForm=function(){let h=_ffRe.apply(this,arguments);try{if(!h.includes('id="aeRE"'))h=h.replace(/(<input type="number" id="aeRN"[^>]*><\/label>)/,'$1\n      <label class="fl">Nº de elementos<input type="number" id="aeRE" min="0" step="1"></label>');}catch(e){}return h;};}
+var RE_SNAP=null;
+document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='fFicha')return;const el=$id('aeRE');RE_SNAP=el?String(el.value||'').trim():null;},true);
+{const _bfRe=bindFicha;bindFicha=function(){const r=_bfRe.apply(this,arguments);try{
+ const x0=E.find(z=>z.id===sel);[0,400,1500].forEach(t=>setTimeout(()=>{try{const el=$id('aeRE');if(el&&el.value===''&&x0&&x0.aero&&+x0.aero.radEl>0)el.value=x0.aero.radEl;}catch(e){}},t));
+ const f=$id('fFicha');if(f)f.addEventListener('submit',()=>{try{const v=RE_SNAP;RE_SNAP=null;if(v==null)return;
+  const x=E.find(z=>z.id===sel);if(!x||!x.aero||!(x.log||[]).slice(-4).some(l=>l&&l.a==='Ficha de visita enviada a oficina'))return;
+  const n=Math.max(0,Math.round(Number(v.replace(',','.'))||0));if(v===''){delete x.aero.radEl;}else x.aero.radEl=n;save();}catch(e){console.error('re submit',e);}});
+}catch(e){}return r;};}
+{const _tfRe=tabFicha;tabFicha=function(x){let h=_tfRe.apply(this,arguments);try{if(x&&x.aero&&typeof h==='string'&&!h.includes('<dt>Nº elementos</dt>'))h=h.replace(/(<div><dt>Nº radiadores<\/dt><dd>[^<]*<\/dd><\/div>)/,'$1<div><dt>Nº elementos</dt><dd>'+(+x.aero.radEl>0?+x.aero.radEl:'—')+'</dd></div>');}catch(e){}return h;};}
+/* RE-FIN */
 </script>
 
 </body>
