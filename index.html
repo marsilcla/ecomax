@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-SgPXzTLmQ7rd5FRGDBKRaU9rDkkrreQ72jmctz09SNo='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-VvI9w6nhnAUyXGyujLOqKz+Wp2gLZfK4P+wTJ/VC3kY='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4230,6 +4230,108 @@ document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||s.dat
  if(ed.equipos.some(q=>q.ficha===v)){toast('Ese equipo ya está en el presupuesto.');return;}
  const it=mlpeEquipo(v,x);if(!it)return;ed.equipos.push(it);window.__ed=ed;edRefresh(x);toast(esc(MLPE[v].lbl)+' añadido con su ficha técnica. Pulsa «Guardar y volver a generar».');});
 /* MLPE-FIN */
+/* PC-INICIO · Pago al contado: página «Datos para el pago» con el número de cuenta de la empresa, SOLO si el cliente está marcado como «Contado».
+   Marca: x.pago.forma (al aceptar) o, antes de aceptar, x.pagoPrev. Cuentas por empresa en RULES.CUENTAS {idEmpresa:{titular,iban,banco,w,who}} (solo las cambia el superadministrador).
+   La página lleva la marca interna /EcoPago para poder encontrarla y quitarla. x.pres.pc = {k: clave de lo que lleva puesto el PDF}. Sin cuenta guardada no sale nada. */
+const PC_FORMAS=['Contado','Financiado','Mixto'];
+function pcForma(x){return (x&&x.pago&&x.pago.forma)||(x&&x.pagoPrev)||'';}
+function pcLimpia(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function pcIbanOk(v){v=pcLimpia(v);if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v)||(v.startsWith('ES')&&!/^ES\d{22}$/.test(v)))return false;let r=0;for(const c of (v.slice(4)+v.slice(0,4)))for(const d of String(parseInt(c,36)))r=(r*10+ +d)%97;return r===1;}
+function pcIbanTxt(v){return pcLimpia(v).replace(/(.{4})(?=.)/g,'$1 ');}
+function pcMarca(x){return mkGet((x&&x.marca)||'ecomax');}
+function pcCuenta(id){const c=RULES&&RULES.CUENTAS&&RULES.CUENTAS[id];return c&&c.titular&&pcIbanOk(c.iban)?c:null;}
+function pcImporte(x){const p=(x&&x.pres)||{};return +p.final||+p.prop||+p.genP||0;}
+function pcCond(x){let t='';try{t=x.aire?x.aire.pago:((fixEd(x,x.pres&&x.pres.ed)||{}).pago);}catch(e){}return String(t||'').trim()||'70 % a la aceptación del presupuesto y 30 % al finalizar la instalación';}
+function pcDatos(x){if(pcForma(x)!=='Contado')return null;const m=pcMarca(x),c=pcCuenta(m.id);if(!c)return null;const p=x.pres||{},no=p.taclia||p.genNo||'',cli=(x.cliente&&x.cliente.nombre)||'';
+ return {m:m.id,titular:c.titular,iban:pcIbanTxt(c.iban),banco:c.banco||'',total:pcImporte(x),no,cli,cond:pcCond(x)};}
+/* lo que debería llevar el PDF ('' = nada) y lo que lleva */
+function pcClave(x){const d=pcDatos(x);return d?JSON.stringify(d):'';}
+function pcLleva(x){return (x&&x.pres&&x.pres.pc&&x.pres.pc.k)||'';}
+function pcMal(x){return pcClave(x)!==pcLleva(x);}
+function pcPuede(x){return haPuede(x)&&x.stage!=='cerrado'&&role()!=='instalador';}
+async function pcPagina(doc,x,d,idx){const L=window.PDFLib,W=1024,H=1536,pg=idx!=null?doc.insertPage(idx,[W,H]):doc.addPage([W,H]);pg.node.set(L.PDFName.of('EcoPago'),L.PDFBool.True);
+ const f=await doc.embedFont(L.StandardFonts.Helvetica),fb=await doc.embedFont(L.StandardFonts.HelveticaBold),fi=await doc.embedFont(L.StandardFonts.HelveticaOblique);
+ const AZ=L.rgb(0.11,0.165,0.42),VE=L.rgb(0.41,0.67,0.15),VC=L.rgb(0.941,0.969,0.914),GR=L.rgb(0.4,0.44,0.52),TX=L.rgb(0.12,0.14,0.19),BL=L.rgb(1,1,1),LI=L.rgb(0.85,0.88,0.92);
+ const lim=s=>String(s??'').replace(/[^ -\x7E\xA0-\xFF€·–—‘’“”…]/g,'').replace(/\s+/g,' ').trim();
+ /* letra a letra: widthOfTextAtSize aplica kerning y drawText no */
+ const an=(s,sz,fo)=>[...s].reduce((t,c)=>t+fo.widthOfTextAtSize(c,sz),0);
+ const tx=(s,X,Y,sz,o={})=>{s=lim(s);if(!s)return;const fo=o.f||f;while(o.max&&sz>9&&an(s,sz,fo)>o.max)sz-=0.5;const w=an(s,sz,fo);pg.drawText(s,{x:o.al==='r'?X-w:o.al==='c'?X-w/2:X,y:H-Y,size:sz,font:fo,color:o.c||TX});};
+ const rr=(X,Y,w,h,r,o)=>pg.drawSvgPath('M'+r+' 0H'+(w-r)+'Q'+w+' 0 '+w+' '+r+'V'+(h-r)+'Q'+w+' '+h+' '+(w-r)+' '+h+'H'+r+'Q0 '+h+' 0 '+(h-r)+'V'+r+'Q0 0 '+r+' 0Z',Object.assign({x:X,y:H-Y},o));
+ const parte=(s,sz,mw,fo)=>{const R=[];let l='';for(const w of lim(String(s).replace(/(\d) (?=\d)/g,'$1_')).split(' ').map(z=>z.replace(/(\d)_(?=\d)/g,'$1 '))){const t=l?l+' '+w:w;if(l&&an(t,sz,fo)>mw){R.push(l);l=w;}else l=t;}if(l)R.push(l);return R;};
+ const M=pcMarca(x);let logo='';try{logo=await aaLogo(x);}catch(e){}let puesto=false;
+ if(logo)try{const im=/^data:image\/png/i.test(logo)?await doc.embedPng(logo):await doc.embedJpg(logo),k=Math.min(262/im.width,128/im.height);pg.drawImage(im,{x:50,y:H-40-im.height*k,width:im.width*k,height:im.height*k});puesto=true;}catch(e){console.error('logo pago',e);}
+ if(!puesto)tx(M.nombre,50,110,30,{f:fb,c:AZ,max:400});
+ tx('DATOS PARA EL PAGO',974,88,40,{f:fb,c:AZ,al:'r',max:580});tx('PAGO AL CONTADO POR TRANSFERENCIA',974,122,20,{f:fb,c:VE,al:'r'});
+ rr(50,190,924,110,18,{color:AZ});const cl=L.rgb(0.76,0.81,0.93);
+ tx('Presupuesto para',80,226,15,{c:cl});tx(d.cli,80,262,26,{f:fb,c:BL,max:470});tx('Presupuesto nº',590,226,15,{c:cl});tx(d.no,590,262,22,{f:fb,c:BL,max:150});tx('Importe total (IVA incl.)',944,226,15,{c:cl,al:'r'});tx(aaEur(d.total),944,262,24,{f:fb,c:BL,al:'r',max:200});
+ rr(50,336,924,46,10,{color:VE});tx('CUENTA PARA HACER LA TRANSFERENCIA',512,367,20,{f:fb,c:BL,al:'c'});
+ rr(50,400,924,d.banco?400:320,18,{color:VC,borderColor:VE,borderWidth:2});
+ tx('Número de cuenta (IBAN)',90,446,17,{c:GR});tx(d.iban,90,500,46,{f:fb,c:AZ,max:844});
+ let y=552;const dato=(t,v)=>{pg.drawLine({start:{x:90,y:H-y+24},end:{x:934,y:H-y+24},thickness:1,color:LI});tx(t,90,y+4,17,{c:GR});tx(v,90,y+36,24,{f:fb,max:844});y+=80;};
+ dato('Titular de la cuenta',d.titular);if(d.banco)dato('Banco',d.banco);dato('Concepto de la transferencia',[d.cli,d.no?'Presupuesto '+d.no:''].filter(Boolean).join(' - '));
+ y=(d.banco?800:720)+56;tx('CUÁNDO SE PAGA',50,y,20,{f:fb,c:AZ});y+=14;pg.drawLine({start:{x:50,y:H-y},end:{x:974,y:H-y},thickness:1,color:LI});y+=34;
+ const a=/(\d{1,3})\s*%\s*a la aceptaci/i.exec(d.cond),b=/(\d{1,3})\s*%\s*al (?:finalizar|terminar|acabar)/i.exec(d.cond);
+ if(a&&b&& +a[1]+ +b[1]===100&&d.total>0){const p1=Math.round(d.total*+a[1])/100,p2=Math.round((d.total-p1)*100)/100;
+  [[a[1]+' % al aceptar el presupuesto',p1],[b[1]+' % al finalizar la instalación',p2]].forEach(([t,v],i)=>{const X=50+i*474;rr(X,y-8,450,110,14,{color:BL,borderColor:i?LI:VE,borderWidth:2});tx(t,X+225,y+28,18,{c:GR,al:'c',max:420});tx(aaEur(v),X+225,y+74,34,{f:fb,c:AZ,al:'c',max:420});});y+=146;}
+ else{for(const l of parte(d.cond,19,924,f)){tx(l,50,y,19);y+=27;}y+=14;}
+ for(const l of parte('Cuando hayas hecho la transferencia, envíanos el justificante'+(M.email?' a '+M.email:'')+(M.tel?(M.email?' o por WhatsApp al ':' por WhatsApp al ')+M.tel:'')+'.',17,924,f)){tx(l,50,y,17,{c:GR});y+=24;}
+ pg.drawRectangle({x:0,y:0,width:W,height:90,color:AZ});tx(mkPie(M),512,H-50,18,{c:BL,al:'c',max:900});tx('Energía que construye futuro',512,H-24,14,{f:fi,c:cl,al:'c'});}
+/* Pone, cambia o quita la página en el PDF ya generado */
+const PC_BUSY=new Set();
+async function pcAplica(x){if(!x||!x.pres||!x.pres.fid||!x.pres.gen||PC_BUSY.has(x.id))return false;if(!pcMal(x))return false;PC_BUSY.add(x.id);
+ try{await loadLib();const L=window.PDFLib,fid0=x.pres.fid,d=pcDatos(x),k=pcClave(x);const blob=await FS.get(fid0);if(!blob)throw new Error('No se ha podido descargar el presupuesto');
+  const doc=await L.PDFDocument.load(await blob.arrayBuffer(),{ignoreEncryption:true});let ha=haIncl(x)?x.pres.haPag:null;
+  for(let i=doc.getPageCount()-1;i>=0;i--)if(doc.getPage(i).node.get(L.PDFName.of('EcoPago'))){doc.removePage(i);if(ha!=null&&i<ha)ha--;}
+  if(d){if(ha!=null&&ha<doc.getPageCount()){await pcPagina(doc,x,d,ha);ha++;}else await pcPagina(doc,x,d,null);}
+  const out=new Blob([await doc.save()],{type:'application/pdf'}),fid='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);await FS.put(fid,out);
+  if(x.pres.fid!==fid0)return false; /* mientras tanto se ha vuelto a generar o firmar: manda lo nuevo */
+  const vie=(x.files||[]).find(q=>q.fid===fid0),n=(vie&&vie.n)||x.pres.pdf||('Presupuesto '+(x.pres.taclia||'')+'.pdf');
+  if(!Array.isArray(x.files))x.files=[];x.files=x.files.filter(q=>q.cat!=='Presupuesto');x.files.push({fid,n,t:'application/pdf',sz:out.size,w:now(),who:me,cat:'Presupuesto'});
+  x.pres.fid=fid;x.pres.pdf=n;x.pres.pages=doc.getPageCount();if(ha!=null){x.pres.haPag=ha;x.pres.haFid=fid;}if(x.acep&&x.acep.fid===fid0)x.acep.fid=fid;
+  if(d)x.pres.pc={k};else delete x.pres.pc;return true;}
+ finally{PC_BUSY.delete(x.id);}}
+/* Al generar (o volver a generar) el PDF sale ya con la página si toca */
+async function pcTrasGenerar(x,r){try{if(x&&x.pres){delete x.pres.pc;if(await pcAplica(x)&&r&&typeof r==='object'){r.fid=x.pres.fid;r.pages=x.pres.pages;}}}catch(e){console.error('pago al contado',e);try{toast('No se ha podido poner el número de cuenta en el PDF. Pulsa «Actualizar el PDF» en «Forma de pago».');}catch(_){}}return r;}
+{const _gpPc=genPresupuesto;genPresupuesto=async function(x,...a){return pcTrasGenerar(x,await _gpPc.call(this,x,...a));};}
+{const _aaPc=aaGenera;aaGenera=async function(x,...a){return pcTrasGenerar(x,await _aaPc.call(this,x,...a));};}
+/* Con aviso en pantalla */
+async function pcSync(x){if(!pcMal(x))return;const pone=!!pcDatos(x);toast(pone?'Poniendo el número de cuenta en el presupuesto…':'Quitando el número de cuenta del presupuesto…');
+ try{if(await pcAplica(x)){log(x,pone?'Número de cuenta puesto en el presupuesto (pago al contado)':'Número de cuenta quitado del presupuesto');save();
+   toast((pone?'✔ El presupuesto ya lleva el número de cuenta.':'✔ El presupuesto ya no lleva el número de cuenta.')+(x.acepRem&&!(x.acep&&x.acep.firma)?' Si ya le habías mandado el enlace para firmar, vuelve a enviárselo.':''));}}
+ catch(er){console.error(er);toast('No se ha podido cambiar el PDF: '+(er&&er.message||er)+'. Pulsa «Actualizar el PDF».');}
+ pcRepinta();}
+/* Caja «Forma de pago» en el expediente */
+function pcBoxHtml(x){const fo=pcForma(x),m=pcMarca(x),c=pcCuenta(m.id),fijo=!!(x.pago&&x.pago.forma),sa=saEs();let t;
+ if(fo==='Contado')t=!c?'⚠️ Falta poner la cuenta bancaria de '+esc(m.nombre)+', así que el presupuesto sale sin número de cuenta.'+(sa?'':' Avisa a nando para que la ponga.'):pcMal(x)?'⚠️ El PDF todavía no lleva los datos de pago actuales.':'✔ El presupuesto lleva la página «Datos para el pago» con la cuenta <b>'+esc(pcIbanTxt(c.iban))+'</b>.';
+ else t=pcMal(x)?'⚠️ El PDF todavía lleva el número de cuenta y este cliente no paga al contado.':'El número de cuenta solo sale en el presupuesto si eliges «Contado».';
+ return '<div id="pcBox" class="action"><h3>💶 Forma de pago del cliente</h3>'+
+ (fijo?'<p style="margin:0 0 6px"><b>'+esc(fo)+'</b> <span class="hint">(elegida al aceptar)</span></p>':'<label class="fl">¿Cómo va a pagar?<select id="pcSel"><option value="">Sin decidir</option>'+PC_FORMAS.map(z=>'<option'+(z===fo?' selected':'')+'>'+z+'</option>').join('')+'</select></label>')+
+ '<p class="hint" style="margin:0 0 8px">'+t+'</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap">'+(pcMal(x)?'<button type="button" class="btn primary" data-pc="sync">🔄 Actualizar el PDF</button>':'')+(sa?'<button type="button" class="btn ghost" data-pc="cta">🏦 Cuentas bancarias</button>':'')+'</div></div>';}
+function pcX(){return sel!=null?E.find(z=>z.id===sel):null;}
+function pcPinta(){try{const d=$id('detail');if(!d)return;const x=pcX();if(!x)return;
+ const pf=$id('pgForma');if(pf&&!pf.dataset.pc){pf.dataset.pc='1';if(PC_FORMAS.includes(x.pagoPrev))pf.value=x.pagoPrev;}
+ if($id('pcBox')||!pcPuede(x))return;const h=pcBoxHtml(x),a=$id('haBox')||d.querySelector('ol.steps')||d.querySelector('.d-meta');if(a)a.insertAdjacentHTML('afterend',h);}catch(e){console.error('forma de pago',e);}}
+function pcRepinta(){const b=$id('pcBox');if(b)b.remove();pcPinta();}
+{const _rdPc=renderDetail;renderDetail=function(){const r=_rdPc.apply(this,arguments);pcPinta();return r;};}
+document.addEventListener('change',e=>{const s=e.target;if(!s||s.id!=='pcSel')return;const x=pcX();if(!x||!pcPuede(x)||(x.pago&&x.pago.forma))return;const v=s.value;if((x.pagoPrev||'')===v)return;
+ if(v)x.pagoPrev=v;else delete x.pagoPrev;log(x,'Forma de pago del cliente: '+(v||'sin decidir'));save();const pf=$id('pgForma');if(pf&&v)pf.value=v;pcRepinta();if(pcMal(x))pcSync(x);});
+/* Al marcar «Cliente acepta» (o entregar el presupuesto) el PDF se pone al día solo */
+window.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act="acepta"],[data-act="entregar"]');if(!b)return;const x=pcX();if(!x)return;setTimeout(()=>{try{if(pcPuede(x)&&pcMal(x))pcSync(x);}catch(er){console.error(er);}},400);},true);
+/* Cuentas bancarias por empresa: solo el superadministrador */
+function pcCtaHtml(){const C=(RULES&&RULES.CUENTAS)||{};return '<p class="hint" style="margin:0 0 10px">Solo la ves y la cambias tú. Sale en los presupuestos de los clientes marcados como «Contado», según la empresa del presupuesto. Si una empresa no tiene cuenta, sus presupuestos salen sin número.</p>'+
+ mkList().map(m=>{const c=C[m.id]||{};return '<fieldset data-pcm="'+esc(m.id)+'" style="border:1px solid var(--line,#dde3ea);border-radius:10px;padding:8px 12px;margin:0 0 10px"><legend><b>'+esc(m.nombre)+'</b></legend><label class="fl">Titular de la cuenta<input type="text" data-k="titular" maxlength="90" value="'+esc(c.titular||'')+'"></label><label class="fl">IBAN<input type="text" data-k="iban" maxlength="42" autocomplete="off" placeholder="ES00 0000 0000 0000 0000 0000" value="'+esc(pcIbanTxt(c.iban))+'"></label><label class="fl">Banco (opcional)<input type="text" data-k="banco" maxlength="60" value="'+esc(c.banco||'')+'"></label></fieldset>';}).join('')+
+ '<p id="pcErr" role="alert" style="color:#b42318;margin:0 0 8px"></p><button type="button" class="btn primary" data-pc="guarda">Guardar cuentas</button>';}
+function pcGuarda(){if(!saEs())return;const C=Object.assign({},(RULES&&RULES.CUENTAS)||{}),err=t=>{const p=$id('pcErr');if(p)p.textContent=t;};let n=0;
+ for(const f of document.querySelectorAll('#pcW [data-pcm]')){const id=f.dataset.pcm,v=k=>(f.querySelector('[data-k="'+k+'"]').value||'').trim(),t=v('titular'),i=pcLimpia(v('iban')),b=v('banco'),nom=mkGet(id).nombre,o=C[id]||{};
+  if(!t&&!i){if(C[id]){delete C[id];n++;}continue;}
+  if(!t)return err(nom+': falta el titular de la cuenta.');if(!pcIbanOk(i))return err(nom+': el IBAN no es correcto. Revisa los números.');
+  if(o.titular!==t||o.iban!==i||(o.banco||'')!==b){C[id]={titular:t,iban:i,banco:b,w:now(),who:me};n++;}}
+ if(n){RULES.CUENTAS=C;save();}$id('pcW')?.remove();toast(n?'✔ Cuentas guardadas.':'No había cambios.');pcRepinta();}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pc]');if(!b||b.tagName!=='BUTTON')return;e.preventDefault();e.stopPropagation();const a=b.dataset.pc;
+ if(a==='sync'){const x=pcX();if(x&&pcPuede(x)){b.disabled=true;pcSync(x);}return;}
+ if(a==='cta'&&saEs()){lcWin('pcW','🏦 Cuentas bancarias',pcCtaHtml());return;}
+ if(a==='guarda')pcGuarda();},true);
+/* PC-FIN */
 </script>
 
 </body>
