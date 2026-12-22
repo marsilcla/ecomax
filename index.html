@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-P1Hkza2I/DDlV70DADh6emglK6k966Pr+0iAK2GLND0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-BrYfXACSNt6Qf2Z1wPDgjSoIQ9NdYH+QCvOOzGydS14='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4418,6 +4418,54 @@ document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='fFicha')retu
 }catch(e){}return r;};}
 {const _tfRe=tabFicha;tabFicha=function(x){let h=_tfRe.apply(this,arguments);try{if(x&&x.aero&&typeof h==='string'&&!h.includes('<dt>Nº elementos</dt>'))h=h.replace(/(<div><dt>Nº radiadores<\/dt><dd>[^<]*<\/dd><\/div>)/,'$1<div><dt>Nº elementos</dt><dd>'+(+x.aero.radEl>0?+x.aero.radEl:'—')+'</dd></div>');}catch(e){}return h;};}
 /* RE-FIN */
+/* PE-INICIO: «Enviar» justo encima de «Marcar como entregado al cliente»: por WhatsApp abre el chat del cliente y por email prepara el correo, con el enlace al PDF (firmado, 60 días).
+   Según lo elegido en #entMedio. El enlace se pide al pintar la caja (PE_U por fid) para que el clic abra WhatsApp/correo sin que el navegador lo bloquee. Último envío en x.envCli {v,w,who}. */
+const PE_U=new Map(),PE_M=new Map();let PE_MAIL=null,PE_BUSY=false;
+function peX(){return sel!=null?E.find(z=>z.id===sel):null;}
+function peMedio(){const v=String($id('entMedio')?.value||'');return /whats/i.test(v)?'wa':/mail|correo/i.test(v)?'mail':'';}
+function peTel(t){const m=/(?:\+|00)?(\d{9,15})/.exec(String(t||'').replace(/[\s.\-()]/g,''));if(!m)return '';return m[1].length===9?'34'+m[1]:m[1];}
+function peCorreo(t){const m=/[^\s@,;<>\/]+@[^\s@,;<>\/]+\.[a-z]{2,}/i.exec(String(t||''));return m?m[0]:'';}
+async function peUrl(x){const fid=x.pres&&x.pres.fid;if(!fid)return '';if(PE_U.has(fid))return PE_U.get(fid);
+ const r=await SB.storage.from(BUCKET).createSignedUrl(EMP+'/'+fid,60*60*24*60),u=r&&r.data&&r.data.signedUrl;if(!u)throw new Error((r&&r.error&&r.error.message)||'sin conexión');PE_U.set(fid,u);return u;}
+function peMsg(x,url){const n=((x.cliente&&x.cliente.nombre)||'').trim().split(/\s+/)[0]||'',yo=PEOPLE[me]&&PEOPLE[me].name;
+ return 'Hola'+(n?' '+n:'')+', te envío el presupuesto de '+pcMarca(x).nombre+(x.pres.taclia?' (nº '+x.pres.taclia+')':'')+'. Puedes verlo y descargarlo en este enlace:\n\n'+url+'\n\nCualquier duda, me dices.'+(yo?'\nUn saludo, '+yo:'');}
+function peHref(x,v,a,url){const m=peMsg(x,url);if(v==='wa')return 'https://wa.me/'+a+'?text='+encodeURIComponent(m);
+ const as='Presupuesto'+(x.pres.taclia?' nº '+x.pres.taclia:'')+' · '+pcMarca(x).nombre;
+ /* en el ordenador, si la persona usa Gmail, se abre Gmail (muchos PC no tienen programa de correo) */
+ if(!llMovil()&&/@(gmail|googlemail)\.com$/i.test(PE_MAIL||''))return 'https://mail.google.com/mail/?authuser='+encodeURIComponent(PE_MAIL)+'&view=cm&fs=1&to='+encodeURIComponent(a)+'&su='+encodeURIComponent(as)+'&body='+encodeURIComponent(m);
+ return 'mailto:'+encodeURIComponent(a).replace(/%40/g,'@')+'?subject='+encodeURIComponent(as)+'&body='+encodeURIComponent(m.replace(/\n/g,'\r\n'));}
+{const _abPe=actionBox;actionBox=function(x){let h=_abPe.apply(this,arguments);try{if(typeof h==='string'&&!h.includes('id="peBox"'))h=h.replace(/<button class="btn sun big" data-act="entregar">/,m=>'<div id="peBox" style="margin:0 0 10px"></div>'+m);}catch(e){}return h;};}
+function pePinta(){const b=$id('peBox'),x=peX();if(!b||!x)return;const v=peMedio(),c=x.cliente||{},e=x.envCli;let h='';
+ if(!(x.pres&&x.pres.fid))h='<p class="hint" style="margin:0">Este presupuesto todavía no tiene el PDF guardado: pide a oficina que lo genere para poder enviarlo desde aquí.</p>';
+ else{const t=v==='wa'?peTel(c.tel):v==='mail'?peCorreo(c.email):'';
+  if(v&&!t)h+='<label class="fl" style="margin:0 0 8px">'+(v==='wa'?'Teléfono del cliente (no está en la ficha)<input type="tel" id="peDato" autocomplete="off" placeholder="600 000 000">':'Correo del cliente (no está en la ficha)<input type="email" id="peDato" autocomplete="off" placeholder="cliente@correo.com">')+'</label>';
+  h+='<a class="btn big" id="peEnv" role="button" tabindex="0" style="display:flex;justify-content:center;text-decoration:none;cursor:pointer;'+(v==='wa'?'background:#25d366;border-color:#25d366;color:#073b1e':v==='mail'?'background:#1f3c96;border-color:#1f3c96;color:#fff':'')+'">'+(v==='wa'?'💬 Enviar por WhatsApp':v==='mail'?'✉️ Enviar por correo':'📤 Enviar')+'</a>'+
+   '<p class="hint" style="margin:6px 0 0">'+(v==='wa'?'Se abre el chat del cliente'+(t?' ('+esc(c.tel)+')':'')+' con el mensaje y el enlace al presupuesto. Solo tienes que darle a enviar.':v==='mail'?'Se abre el correo'+(t?' para '+esc(t):'')+' ya escrito, con el enlace al presupuesto. Solo tienes que darle a enviar.':'Para enviarlo desde aquí, elige arriba «por email» o «por WhatsApp».')+'</p>'+
+   (e&&e.v?'<p class="hint" style="margin:4px 0 0">✔ Último envío: por '+(e.v==='wa'?'WhatsApp':'correo')+' · '+esc(e.w||'')+(PEOPLE[e.who]?' · '+esc(PEOPLE[e.who].name):'')+'</p>':'');}
+ b.innerHTML=h;}
+{const _rdPe=renderDetail;renderDetail=function(){const r=_rdPe.apply(this,arguments);try{const x=peX(),s=$id('entMedio');if(x&&s&&$id('peBox')){if(PE_M.has(x.id))s.value=PE_M.get(x.id);pePinta();
+  if(x.pres&&x.pres.fid)peUrl(x).catch(()=>{});
+  if(PE_MAIL===null){PE_MAIL='';SB.auth.getSession().then(q=>{PE_MAIL=q?.data?.session?.user?.email||'';}).catch(()=>{});}}}catch(e){console.error('enviar presupuesto',e);}return r;};}
+document.addEventListener('change',e=>{if(!e.target||e.target.id!=='entMedio')return;const x=peX();if(x)PE_M.set(x.id,e.target.value);pePinta();});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='peEnv'&&!e.target.getAttribute('href')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click();}});
+document.addEventListener('click',async e=>{const a=e.target&&e.target.closest&&e.target.closest('#peEnv');if(!a)return;e.stopPropagation();
+ const x=peX(),v=peMedio();if(!x||PE_BUSY||!v){e.preventDefault();if(!v){toast('Elige arriba «por email» o «por WhatsApp».');$id('entMedio')?.focus();}return;}
+ if(!x.cliente)x.cliente={};const k=v==='wa'?'tel':'email',lee=v==='wa'?peTel:peCorreo,inp=$id('peDato'),d=lee(inp?inp.value:x.cliente[k]);
+ if(!d){e.preventDefault();toast(v==='wa'?'Escribe el teléfono del cliente.':'Escribe un correo válido del cliente.');inp?.focus();return;}
+ const abre=href=>{a.href=href;if(/^https/.test(href)){a.target='_blank';a.rel='noopener';}else a.removeAttribute('target');};
+ const apunta=()=>setTimeout(()=>{try{if(inp){x.cliente[k]=inp.value.trim();log(x,(v==='wa'?'Teléfono':'Correo')+' del cliente añadido: '+x.cliente[k]);}
+  x.envCli={v,w:now(),who:me};log(x,'📤 Manda el PDF al cliente por '+(v==='wa'?'WhatsApp':'correo'));save();if(peX()===x)renderDetail();}catch(er){console.error(er);}},600);
+ let mal=false;try{mal=pcPuede(x)&&pcMal(x);}catch(er){}
+ /* todo listo: el propio clic abre WhatsApp o el correo */
+ if(!mal&&PE_U.has(x.pres.fid)){abre(peHref(x,v,d,PE_U.get(x.pres.fid)));apunta();return;}
+ e.preventDefault();PE_BUSY=true;toast('Preparando el envío…');
+ try{if(mal){await pcSync(x);if(pcMal(x))throw new Error('el PDF no está al día con la forma de pago');}
+  const url=await peUrl(x),href=peHref(x,v,d,url);
+  if(/^https/.test(href)){const w=window.open(href,'_blank');if(!w){toast('Ya está listo: pulsa «Enviar» otra vez.');return;}try{w.opener=null;}catch(_){}}else location.href=href;
+  apunta();}
+ catch(er){console.error(er);toast('No se ha podido preparar el envío: '+esc(er&&er.message||String(er)));}
+ finally{PE_BUSY=false;}},true);
+/* PE-FIN */
 </script>
 
 </body>
