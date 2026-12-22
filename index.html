@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-ZA0YfJ917YNXsTK6LyqaKlbyGaIqBVJbI/VuOzsMEes='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-9tjlmeylyqmJd6JEvBeGvtKwQXEOB8NAE0BERNHYMg8='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2223,7 +2223,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.da
  const aviso=()=>{if(document.getElementById('upAviso'))return;const d=document.createElement('div');d.id='upAviso';d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#1e3a8a;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 24px)';
   d.innerHTML='<span>🔄 Hay una versión nueva de la app.</span><button type="button" style="background:#fff;color:#1e3a8a;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">Actualizar</button>';d.querySelector('button').onclick=()=>{try{if(typeof flush==='function')flush();}catch(e){}setTimeout(recarga,400);};document.body.appendChild(d);};
  let hab=!!navigator.serviceWorker.controller;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hab){hab=true;return;}if(Date.now()-T0<8000||document.visibilityState==='hidden')recarga();else aviso();});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hab){hab=true;return;}if(Date.now()-T0<8000||(document.visibilityState==='hidden'&&!cvOcupada()))recarga();else aviso();});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')busca();});window.addEventListener('focus',busca);
  setInterval(busca,300000);setTimeout(busca,1500);})();
 /* Llamar al cliente desde la app (móvil: teléfono; ordenador: WhatsApp o teléfono) y dejar constancia de la llamada (cuándo, duración, resultado) en la trazabilidad */
@@ -4159,6 +4159,40 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else if(me&&Date.now()-NT.t>60000)ntCarga();}catch(e){}},2000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)ntCarga();});}
 /* NT-FIN */
+/* CV-INICIO · Ficha de visita: al tocar «Fotos y vídeos» o «Documentos» en el móvil sale un menú para abrir la cámara sin salir de la app o elegir archivos */
+const CV={paso:false,abierta:0,prev:[]};
+function cvMovil(){return llMovil()||!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);}
+function cvCss(){if($id('cvCss'))return;const s=document.createElement('style');s.id='cvCss';s.textContent='#cvMenu{position:fixed;inset:0;z-index:99980;background:rgba(8,12,24,.55);display:flex;align-items:flex-end;justify-content:center}#cvMenu .cv-in{background:var(--panel,#fff);color:inherit;width:min(520px,100%);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}#cvMenu .btn{width:100%;min-height:52px;font-size:17px;justify-content:center}#cvDocs{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}#cvDocs .cv-d{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}#cvDocs .cv-d span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cvDocs button{flex:0 0 auto;min-width:40px;min-height:36px}';document.head.appendChild(s);}
+function cvCierra(){$id('cvMenu')?.remove();}
+function cvMenu(k){cvCierra();cvCss();const f=k==='fotos',w=document.createElement('div');w.id='cvMenu';w.dataset.k=k;w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',f?'Añadir fotos o vídeos':'Añadir documentos');
+ w.innerHTML='<div class="cv-in"><strong>'+(f?'Añadir fotos o vídeos':'Añadir documentos')+'</strong><button type="button" class="btn sun" data-cv="foto">📷 Hacer foto</button>'+(f?'<button type="button" class="btn sun" data-cv="video">🎥 Grabar vídeo</button>':'')+'<button type="button" class="btn ghost" data-cv="archivos">'+(f?'🖼️ Elegir de la galería':'📁 Elegir archivos')+'</button><button type="button" class="btn ghost" data-cv="no">Cancelar</button></div>';
+ document.body.appendChild(w);w.querySelector('button').focus();}
+/* Mientras la cámara está abierta la app queda oculta: no debe recargarse sola por una versión nueva */
+function cvOcupada(){return Date.now()-CV.abierta<600000;}
+function cvCamara(k,video){document.querySelectorAll('input[data-cvcam]').forEach(i=>i.remove());const i=document.createElement('input');i.type='file';i.accept=video?'video/*':'image/*';i.setAttribute('capture','environment');i.dataset.cvcam=k;i.tabIndex=-1;i.setAttribute('aria-hidden','true');i.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+ i.addEventListener('change',()=>{CV.abierta=0;const L=[...i.files].map(f=>cvNombre(f,video));i.remove();if(L.length)cvSuma(k,L);});i.addEventListener('cancel',()=>{CV.abierta=0;i.remove();});
+ document.body.appendChild(i);CV.abierta=Date.now();i.click();}
+/* La cámara del iPhone llama a todas las fotos «image.jpg»: se les pone día y hora */
+function cvNombre(f,video){const d=new Date(),p=n=>String(n).padStart(2,'0'),e=(/\.[a-z0-9]+$/i.exec(f.name||'')||[video?'.mp4':'.jpg'])[0].toLowerCase();
+ try{return new File([f],(video?'Video':'Foto')+' '+p(d.getDate())+'-'+p(d.getMonth()+1)+' '+p(d.getHours())+'.'+p(d.getMinutes())+'.'+p(d.getSeconds())+e,{type:f.type||(video?'video/mp4':'image/jpeg'),lastModified:f.lastModified||Date.now()});}catch(_){return f;}}
+function cvSuma(k,L){if(!$id('fFicha'))return;if(k==='fotos'){const n=fotosFiles.length;sumaFotos(L);if(fotosFiles.length>n)toast(esVid(L[0])?'✔ Vídeo añadido.':'✔ Foto añadida.');else if(n>=40)toast('Ya hay 40 fotos y vídeos: quita alguno para añadir más.');}
+ else{cvPonDocs([...$id('docsIn').files,...L]);toast('✔ Foto añadida a los documentos.');}
+ _borOn=true;guardaBorr();}
+function cvPonDocs(L){const i=$id('docsIn');if(!i)return;const v=new Set(),d=new DataTransfer();L.forEach(f=>{const c=f.name+'|'+f.size+'|'+f.lastModified;if(!v.has(c)){v.add(c);d.items.add(f);}});i.files=d.files;cvPintaDocs();}
+function cvPintaDocs(){const i=$id('docsIn');if(!i||!cvMovil())return;cvCss();let b=$id('cvDocs');if(!b){b=document.createElement('div');b.id='cvDocs';i.closest('label').insertAdjacentElement('afterend',b);}
+ b.innerHTML=[...i.files].map((f,n)=>'<div class="cv-d"><span>📄 '+esc(f.name)+'</span><button type="button" class="btn sm ghost" data-cvx="'+n+'" aria-label="Quitar '+esc(f.name)+'">✕</button></div>').join('');}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+ if((t.id==='fotos'||t.id==='docsIn')&&t.type==='file'&&t.closest('#fFicha')){if(CV.paso||!cvMovil())return;e.preventDefault();cvMenu(t.id);return;}
+ const x=t.closest('[data-cvx]');if(x){e.preventDefault();cvPonDocs([...$id('docsIn').files].filter((_,n)=>n!==+x.dataset.cvx));_borOn=true;guardaBorr();return;}
+ const m=t.closest('#cvMenu');if(!m)return;const b=t.closest('[data-cv]');if(!b){if(t===m)cvCierra();return;}
+ const k=m.dataset.k,a=b.dataset.cv;cvCierra();if(a==='foto'||a==='video')cvCamara(k,a==='video');
+ else if(a==='archivos'){const i=$id(k);if(!i)return;CV.prev=k==='docsIn'?[...i.files]:[];CV.paso=true;CV.abierta=Date.now();try{i.click();}finally{CV.paso=false;}}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$id('cvMenu'))cvCierra();});
+/* Al elegir más documentos se suman a los que ya había (el navegador los sustituye) */
+document.addEventListener('change',e=>{const t=e.target;if(!t||(t.id!=='docsIn'&&t.id!=='fotos'))return;CV.abierta=0;if(t.id==='docsIn'&&cvMovil()){cvPonDocs([...CV.prev,...t.files]);CV.prev=[];}},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CV.abierta)setTimeout(()=>{if(document.visibilityState==='visible')CV.abierta=0;},5000);});
+{const _bfCv=bindFicha;bindFicha=function(){const r=_bfCv.apply(this,arguments);try{cvPintaDocs();[300,1200,2500].forEach(t=>setTimeout(cvPintaDocs,t));}catch(e){}return r;};}
+/* CV-FIN */
 </script>
 
 </body>
