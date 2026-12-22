@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-9tjlmeylyqmJd6JEvBeGvtKwQXEOB8NAE0BERNHYMg8='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-SgPXzTLmQ7rd5FRGDBKRaU9rDkkrreQ72jmctz09SNo='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4193,6 +4193,43 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||(t.id!=='docsIn'&
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CV.abierta)setTimeout(()=>{if(document.visibilityState==='visible')CV.abierta=0;},5000);});
 {const _bfCv=bindFicha;bindFicha=function(){const r=_bfCv.apply(this,arguments);try{cvPintaDocs();[300,1200,2500].forEach(t=>setTimeout(cvPintaDocs,t));}catch(e){}return r;};}
 /* CV-FIN */
+
+/* MLPE-INICIO: microinversores Enphase IQ8HC y optimizadores Tigo TS4-A-O 700 W (placas solares), con su ficha técnica.
+   Presupuesto manual: desplegable «Microinversores u optimizadores» (pm_mlpe_N → x.fv.mlpe = clave de MLPE o «man:texto»).
+   Editar presupuesto: «+ Añadir equipo» es un desplegable (equipo en blanco o uno de estos con su ficha). */
+const MLPE={
+ microEnphase:{pdf:'fichas/microinversor-enphase-iq8hc.pdf',nom:'microinversores Enphase IQ8HC',t:'MICROINVERSORES',s:'Enphase IQ8HC',d:'1 por placa · 380 W',img:'fichas/img/comp-enphase-iq8hc.jpg',spec:'Microinversores',lbl:'Microinversores Enphase IQ8HC'},
+ optTigo:{pdf:'fichas/optimizador-tigo-ts4-a-o.pdf',nom:'optimizadores Tigo TS4-A-O 700 W',t:'OPTIMIZADORES',s:'Tigo TS4-A-O 700 W',d:'1 por placa · apagado rápido',img:'fichas/img/comp-tigo-ts4-a-o.jpg',spec:'Optimizadores',lbl:'Optimizadores Tigo TS4-A-O 700 W'}};
+Object.keys(MLPE).forEach(k=>{FICHAS[k]=[MLPE[k].pdf,MLPE[k].nom];if(!FICHA_IMG.includes(MLPE[k].img))FICHA_IMG.push(MLPE[k].img);});
+function mlpeN(x){const n=Math.round(+(x&&x.fv&&x.fv.placas)||0);return n>0?n:1;}
+function mlpeEquipo(k,x){const m=MLPE[k];return m?{t:mlpeN(x)+' '+m.t,s:m.s,d:m.d,img:m.img,ficha:k,conFicha:true}:null;}
+/* Presupuesto manual: el desplegable va debajo de «Inversor (ficha técnica)» en cada opción */
+function mlpeSelHtml(o){return '<label class="fl mlpeL" style="margin-bottom:12px">Microinversores u optimizadores (ficha técnica)'+pmSelK('pm_mlpe_'+o,[['','Sin microinversores ni optimizadores'],...Object.keys(MLPE).map(k=>[k,MLPE[k].lbl+' (1 por placa)'])],'')+'</label>';}
+function mlpeFix(){try{document.querySelectorAll('#fPresMan select[id^="pm_invM_"]').forEach(s=>{const o=s.id.slice(8),lab=s.closest('label');if(!lab||$id('pm_mlpe_'+o))return;
+ let after=lab;const nx=lab.nextElementSibling;if(nx&&nx.classList&&nx.classList.contains('pmManIn'))after=nx;after.insertAdjacentHTML('afterend',mlpeSelHtml(o));});}catch(e){}}
+new MutationObserver(()=>{if($id('fPresMan'))mlpeFix();}).observe(document.documentElement,{childList:true,subtree:true});
+/* Al enviar, se guarda qué ha elegido cada opción y se pone en el expediente recién creado (antes de generar el PDF) */
+let MLPE_PEND=null;
+document.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='fPresMan')return;const L=[];f.querySelectorAll('.pmOpt').forEach(b=>{const o=b.dataset.o,s=$id('pm_mlpe_'+o);let v=s?String(s.value||''):'';
+ if(v==='__man'){const i=f.querySelector('.pmManIn[data-for="pm_mlpe_'+o+'"]');v=i&&i.value.trim()?'man:'+i.value.trim():'';}L.push(v);});MLPE_PEND=L.some(Boolean)?{L,n:0,t:Date.now()}:null;},true);
+{const _gpMl=genPresupuesto;genPresupuesto=function(x,...r){try{if(MLPE_PEND&&x&&x.manual&&Date.now()-MLPE_PEND.t<120000&&!(x.pres&&x.pres.fid)){const v=MLPE_PEND.L[MLPE_PEND.n++]||'';if(v&&x.fv)x.fv.mlpe=v;if(MLPE_PEND.n>=MLPE_PEND.L.length)MLPE_PEND=null;}}catch(e){}return _gpMl.call(this,x,...r);};}
+{const _peMl=presEquipos;presEquipos=function(x,...r){const L=_peMl.call(this,x,...r);try{const v=x&&x.fv&&x.fv.mlpe;if(v&&!L.some(e=>MLPE[e.ficha])){
+ let it=MLPE[v]?mlpeEquipo(v,x):pmManV(v)?{t:mlpeN(x)+' MICROINVERSORES / OPTIMIZADORES',s:pmManV(v),d:'1 por placa',img:null,ficha:null,conFicha:false}:null;
+ if(it){let k=L.findIndex(e=>/^inv/.test(e.ficha||'')||/INVERSOR/i.test(e.t||''));k=k<0?L.length:k+1;L.splice(k,0,it);}}}catch(e){}return L;};}
+{const _psMl=presSpec;presSpec=function(x,...r){const L=_psMl.call(this,x,...r);try{const v=x&&x.fv&&x.fv.mlpe;if(v){const m=MLPE[v],t=m?m.s:pmManV(v);if(t){
+ let k=L.findIndex(e=>/^Inversor/i.test(e[0]||''));k=k<0?L.length:k+1;L.splice(k,0,[m?m.spec:'Microinversores / optimizadores',mlpeN(x)+' × '+t+' (1 por placa)']);}}}catch(e){}return L;};}
+/* Editar presupuesto: «+ Añadir equipo» abre un desplegable */
+function mlpeErFix(){try{const box=$id('erBox');if(!box)return;if(!$id('mlpeCss')){const st=document.createElement('style');st.id='mlpeCss';st.textContent='#erBox [data-er="add"]{display:none!important}';document.head.appendChild(st);}
+ const cur=$id('mlpeEr');if(cur&&cur.previousElementSibling===box)return;if(cur)cur.remove();
+ box.insertAdjacentHTML('afterend','<div id="mlpeEr" style="margin:-8px 0 14px"><select data-ersel="1" style="max-width:100%;font:inherit;padding:6px 10px;border-radius:8px" aria-label="Añadir equipo"><option value="">+ Añadir equipo…</option><option value="blanco">Equipo en blanco (escribir a mano)</option><optgroup label="Placas solares">'+Object.keys(MLPE).map(k=>'<option value="'+k+'">'+esc(MLPE[k].lbl)+' · con ficha técnica</option>').join('')+'</optgroup></select></div>');}catch(e){}}
+new MutationObserver(()=>{const b=$id('erBox');if(b&&!(($id('mlpeEr')||{}).previousElementSibling===b))mlpeErFix();else if(!b&&$id('mlpeEr'))$id('mlpeEr').remove();}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('change',e=>{const s=e.target;if(!s||!s.dataset||s.dataset.ersel!=='1')return;const v=s.value;s.value='';if(!v)return;
+ const x=sel!=null?E.find(z=>z.id===sel):null;if(!x)return;const ed=edRead(x);if(!Array.isArray(ed.equipos))ed.equipos=[];
+ if(ed.equipos.length>=6){toast('Ya hay 6 equipos: quita uno antes de añadir otro.');return;}
+ if(v==='blanco'){ed.equipos.push({t:'NUEVO EQUIPO',s:'',d:'',img:null,ficha:null,conFicha:false});window.__ed=ed;edRefresh(x);setTimeout(()=>{const L=document.querySelectorAll('#modalSlot [data-eq][data-k="t"]');if(L.length){const i=L[L.length-1];i.focus();i.select();}},0);return;}
+ if(ed.equipos.some(q=>q.ficha===v)){toast('Ese equipo ya está en el presupuesto.');return;}
+ const it=mlpeEquipo(v,x);if(!it)return;ed.equipos.push(it);window.__ed=ed;edRefresh(x);toast(esc(MLPE[v].lbl)+' añadido con su ficha técnica. Pulsa «Guardar y volver a generar».');});
+/* MLPE-FIN */
 </script>
 
 </body>
