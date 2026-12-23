@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-E2yJBD+tpQB44Uty3fY+W3GOZlNJNGJcwUk4hUMtTg0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-Jgrn8nc2Dk8fzhwZ4oN+vZRqStb105lEjSw3Gc2Hk2I='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3447,7 +3447,9 @@ function cxPinta(){const R0=$id('cxRes');if(!R0)return;const p=CX_P.find(z=>z.id
 /* ==== CX-FIN ==== */
 /* ==== TX-INICIO (tasas del ayuntamiento no incluidas y observaciones guardadas) ==== */
 const TX_TASAS='No se incluyen las tasas del ayuntamiento correspondiente.';
-{const _pdTx=presDefault;presDefault=function(x,...r){const d=_pdTx.call(this,x,...r);try{if(d&&Array.isArray(d.incl)&&!(typeof cgSolo==='function'&&cgSolo(x))&&!d.incl.some(z=>/tasas/i.test(z||'')))d.incl.push(TX_TASAS);}catch(e){}return d;};}
+const TX_CALD='No se incluye la retirada de la caldera ni de los depósitos antiguos.';
+const TX_PACT='Precio acordado con el comercial bajo supervisión final del instalador.';
+{const _pdTx=presDefault;presDefault=function(x,...r){const d=_pdTx.call(this,x,...r);try{if(d&&Array.isArray(d.incl)&&!(typeof cgSolo==='function'&&cgSolo(x))&&!d.incl.some(z=>/tasas/i.test(z||'')))d.incl.push(TX_TASAS);if(d&&Array.isArray(d.incl)&&x&&x.aero&&!d.incl.some(z=>/caldera/i.test(z||'')))d.incl.push(TX_CALD);}catch(e){}return d;};}
 /* En el PDF, una línea de «Incluido en el precio» (o un valor de las especificaciones) que empieza por «No se incluye(n)/No incluido» lleva una ✗ roja en lugar del ✓ verde.
    El ✓ son dos líneas (cx,y-6)→(cx+5,y-1)→(cx+14,y-12) y luego viene el texto en cx+24 (o cx+278 para el valor de la especificación): se retienen y se decide al ver el texto. */
 const TX_NO=/^\s*no\s+(se\s+)?inclu(id|y)/i;
@@ -3464,7 +3466,10 @@ const TX_NO=/^\s*no\s+(se\s+)?inclu(id|y)/i;
   d.text=function(s,px,py,...q){try{if(hold.length===2){const cx=hold[0][0],cy=hold[0][1]+6,s0=Array.isArray(s)?s[0]:s,no=typeof s0==='string'&&TX_NO.test(s0);
     const enY=typeof py==='number'&&Math.abs(py-cy)<0.5,a24=enY&&Math.abs(px-cx-24)<0.5,a278=enY&&Math.abs(px-cx-278)<0.5;
     if((a24||a278)&&no)cruz();else if(!a24)suelta();}else if(hold.length)suelta();}catch(e){}
-   return t.call(this,s,px,py,...q);};
+   const res=t.call(this,s,px,py,...q);
+   /* aerotermia: bajo el precio, «Precio acordado con el comercial…» (justo debajo del recuadro del precio) */
+   try{if(x&&x.aero&&typeof s==='string'&&/^Base imponible /.test(s)&&typeof px==='number'&&typeof py==='number'){const fs=d.getFontSize(),tc=d.getTextColor();d.setFontSize(11);d.setTextColor(90,98,112);t.call(d,TX_PACT,px,py+24,{align:'center'});d.setFontSize(fs);d.setTextColor(tc);}}catch(e){}
+   return res;};
   const out=d.output;d.output=function(...q){try{suelta();}catch(e){}return out.apply(this,q);};
   return d;};
  window.jspdf=Object.assign({},J,{jsPDF:W});try{return _bpTx.call(this,x,...r);}finally{window.jspdf=J;}};}
