@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-0IgZk/H1Ez9Bpa3FbDl1EyZaPceC9HYgu1N/PTJJInw='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-0PT9dlXxx06t62ti/3ztJEz23ruONcGkIo9uwhbSXqg='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -716,7 +716,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  case 'popPosp':if(x&&x.alerta){const t=new Date(Date.now()+600000);x.alerta.fecha=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');x.alerta.hora=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');save();$('lcPop')?.remove();lcRefresca();toast('⏰ Te aviso otra vez a las '+x.alerta.hora+'.');}break;
  case 'conf':if(b.dataset.eid==='new')x=LC_NEW||{id:'new'};if(x)lcConfAbre(lcConfDe(x));break;
  case 'confCopia':lcCopia($('lcConfTxt').value);break;
- case 'confWa':x=LC_CONF;if(x){const t=lcTelWa(x.cliente&&x.cliente.tel);window.open('https://wa.me/'+t+'?text='+encodeURIComponent($('lcConfTxt').value),'_blank','noopener');}break;
+ case 'confWa':x=LC_CONF;if(x){const t=lcTelWa(x.cliente&&x.cliente.tel);waAbre(t,$('lcConfTxt').value);}break;
  case 'confPng':x=LC_CONF;if(x)lcTarjeta($('lcConfTxt').value).then(c=>{const l=document.createElement('a');l.href=c.toDataURL('image/png');l.download=lcNombreArchivo(x);document.body.appendChild(l);l.click();l.remove();toast('Tarjeta descargada. Puedes adjuntarla en WhatsApp.');});break;
  case 'confShare':x=LC_CONF;if(x)lcTarjeta($('lcConfTxt').value).then(c=>new Promise(r=>c.toBlob(r,'image/png'))).then(bl=>{const f=new File([bl],lcNombreArchivo(x),{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]});toast('Este dispositivo no permite compartir imágenes: usa «Descargar tarjeta».');}).catch(()=>{});break;
  case 'cpC1':case 'cpC2':case 'cpC3':{const v=$({cpC1:'lcCpO1',cpC2:'lcCpO2',cpC3:'lcCpO3'}[a]).textContent;if(v&&v!=='—')lcCopia(v);else toast('Primero busca un código postal.');break;}
@@ -2775,7 +2775,7 @@ async function hrCrea(x){const D=haDatos(x,null,null);delete D.firma;delete D.di
  x.acepRem={token:data,w:Date.now(),who:me};log(x,'📨 Hoja de aceptación enviada al cliente para firmar a distancia');save();return data;}
 function hrVentana(x,url){const tel=hrTel(x.cliente&&x.cliente.tel),mail=(x.cliente&&x.cliente.email)||'',m=hrMsg(x,url);
  const w=lcWin('hrW','📲 Enviar para firmar','<p class="hint" style="margin:0 0 10px">El cliente abre el enlace, revisa sus datos, firma con el dedo y pulsa «Enviar». La firma llega sola a este presupuesto. El enlace vale 30 días.</p>'+
- '<div style="display:flex;flex-direction:column;gap:8px">'+(tel?'<a class="btn" style="background:#25d366;border-color:#25d366;color:#073b1e;font-weight:700;text-decoration:none;justify-content:center" target="_blank" rel="noopener" href="https://wa.me/'+tel+'?text='+encodeURIComponent(m)+'">💬 Enviar por WhatsApp</a>':'<p class="hint">El cliente no tiene teléfono en la ficha.</p>')+
+ '<div style="display:flex;flex-direction:column;gap:8px">'+(tel?'<a class="btn" style="background:#25d366;border-color:#25d366;color:#073b1e;font-weight:700;text-decoration:none;justify-content:center" '+(llMovil()?'target="_blank" rel="noopener" ':'')+'href="'+esc(waHref(tel,m))+'">💬 Enviar por WhatsApp</a>'+waWebHtml(tel,m):'<p class="hint">El cliente no tiene teléfono en la ficha.</p>')+
  (mail?'<a class="btn" style="text-decoration:none;justify-content:center" href="mailto:'+esc(mail)+'?subject='+encodeURIComponent('Hoja de aceptación de tu presupuesto · Ecomax Energía')+'&body='+encodeURIComponent(m)+'">✉️ Enviar por correo ('+esc(mail)+')</a>':'<p class="hint">El cliente no tiene correo en la ficha.</p>')+
  '<button type="button" class="btn" data-hr="copiar" data-url="'+esc(url)+'">🔗 Copiar el enlace</button></div>');w.style.width='min(420px,calc(100vw - 16px))';}
 let HR_BUSY=false;
@@ -4469,7 +4469,7 @@ async function peUrl(x){const fid=x.pres&&x.pres.fid;if(!fid)return '';if(PE_U.h
  const r=await SB.storage.from(BUCKET).createSignedUrl(EMP+'/'+fid,60*60*24*60),u=r&&r.data&&r.data.signedUrl;if(!u)throw new Error((r&&r.error&&r.error.message)||'sin conexión');PE_U.set(fid,u);return u;}
 function peMsg(x,url){const n=((x.cliente&&x.cliente.nombre)||'').trim().split(/\s+/)[0]||'',yo=PEOPLE[me]&&PEOPLE[me].name;
  return 'Hola'+(n?' '+n:'')+', te envío el presupuesto de '+pcMarca(x).nombre+(x.pres.taclia?' (nº '+x.pres.taclia+')':'')+'. Puedes verlo y descargarlo en este enlace:\n\n'+url+'\n\nCualquier duda, me dices.'+(yo?'\nUn saludo, '+yo:'');}
-function peHref(x,v,a,url){const m=peMsg(x,url);if(v==='wa')return 'https://wa.me/'+a+'?text='+encodeURIComponent(m);
+function peHref(x,v,a,url,web){const m=peMsg(x,url);if(v==='wa')return web?waWeb(a,m):waHref(a,m);
  const as='Presupuesto'+(x.pres.taclia?' nº '+x.pres.taclia:'')+' · '+pcMarca(x).nombre;
  /* en el ordenador, si la persona usa Gmail, se abre Gmail (muchos PC no tienen programa de correo) */
  if(!llMovil()&&/@(gmail|googlemail)\.com$/i.test(PE_MAIL||''))return 'https://mail.google.com/mail/?authuser='+encodeURIComponent(PE_MAIL)+'&view=cm&fs=1&to='+encodeURIComponent(a)+'&su='+encodeURIComponent(as)+'&body='+encodeURIComponent(m);
@@ -4480,15 +4480,15 @@ function pePinta(){const b=$id('peBox'),x=peX();if(!b||!x)return;const v=peMedio
  else{const t=v==='wa'?peTel(c.tel):v==='mail'?peCorreo(c.email):'';
   if(v&&!t)h+='<label class="fl" style="margin:0 0 8px">'+(v==='wa'?'Teléfono del cliente (no está en la ficha)<input type="tel" id="peDato" autocomplete="off" placeholder="600 000 000">':'Correo del cliente (no está en la ficha)<input type="email" id="peDato" autocomplete="off" placeholder="cliente@correo.com">')+'</label>';
   h+='<a class="btn big" id="peEnv" role="button" tabindex="0" style="display:flex;justify-content:center;text-decoration:none;cursor:pointer;'+(v==='wa'?'background:#25d366;border-color:#25d366;color:#073b1e':v==='mail'?'background:#1f3c96;border-color:#1f3c96;color:#fff':'')+'">'+(v==='wa'?'💬 Enviar por WhatsApp':v==='mail'?'✉️ Enviar por correo':'📤 Enviar')+'</a>'+
-   '<p class="hint" style="margin:6px 0 0">'+(v==='wa'?'Se abre el chat del cliente'+(t?' ('+esc(c.tel)+')':'')+' con el mensaje y el enlace al presupuesto. Solo tienes que darle a enviar.':v==='mail'?'Se abre el correo'+(t?' para '+esc(t):'')+' ya escrito, con el enlace al presupuesto. Solo tienes que darle a enviar.':'Para enviarlo desde aquí, elige arriba «por email» o «por WhatsApp».')+'</p>'+
+   '<p class="hint" style="margin:6px 0 0">'+(v==='wa'?'Se abre el chat del cliente'+(t?' ('+esc(c.tel)+')':'')+' con el mensaje y el enlace al presupuesto. Solo tienes que darle a enviar.'+(llMovil()?'':' ¿No tienes WhatsApp instalado en el ordenador? <a id="peWeb" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline">Usar WhatsApp Web</a>'):v==='mail'?'Se abre el correo'+(t?' para '+esc(t):'')+' ya escrito, con el enlace al presupuesto. Solo tienes que darle a enviar.':'Para enviarlo desde aquí, elige arriba «por email» o «por WhatsApp».')+'</p>'+
    (e&&e.v?'<p class="hint" style="margin:4px 0 0">✔ Último envío: por '+(e.v==='wa'?'WhatsApp':'correo')+' · '+esc(e.w||'')+(PEOPLE[e.who]?' · '+esc(PEOPLE[e.who].name):'')+'</p>':'');}
  b.innerHTML=h;}
 {const _rdPe=renderDetail;renderDetail=function(){const r=_rdPe.apply(this,arguments);try{const x=peX(),s=$id('entMedio');if(x&&s&&$id('peBox')){if(PE_M.has(x.id))s.value=PE_M.get(x.id);pePinta();
   if(x.pres&&x.pres.fid)peUrl(x).catch(()=>{});
   if(PE_MAIL===null){PE_MAIL='';SB.auth.getSession().then(q=>{PE_MAIL=q?.data?.session?.user?.email||'';}).catch(()=>{});}}}catch(e){console.error('enviar presupuesto',e);}return r;};}
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='entMedio')return;const x=peX();if(x)PE_M.set(x.id,e.target.value);pePinta();});
-document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='peEnv'&&!e.target.getAttribute('href')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click();}});
-document.addEventListener('click',async e=>{const a=e.target&&e.target.closest&&e.target.closest('#peEnv');if(!a)return;e.stopPropagation();
+document.addEventListener('keydown',e=>{if(e.target&&(e.target.id==='peEnv'||e.target.id==='peWeb')&&!e.target.getAttribute('href')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click();}});
+document.addEventListener('click',async e=>{const a=e.target&&e.target.closest&&e.target.closest('#peEnv,#peWeb');if(!a)return;e.stopPropagation();const web=a.id==='peWeb';
  const x=peX(),v=peMedio();if(!x||PE_BUSY||!v){e.preventDefault();if(!v){toast('Elige arriba «por email» o «por WhatsApp».');$id('entMedio')?.focus();}return;}
  if(!x.cliente)x.cliente={};const k=v==='wa'?'tel':'email',lee=v==='wa'?peTel:peCorreo,inp=$id('peDato'),d=lee(inp?inp.value:x.cliente[k]);
  if(!d){e.preventDefault();toast(v==='wa'?'Escribe el teléfono del cliente.':'Escribe un correo válido del cliente.');inp?.focus();return;}
@@ -4497,15 +4497,28 @@ document.addEventListener('click',async e=>{const a=e.target&&e.target.closest&&
   x.envCli={v,w:now(),who:me};log(x,'📤 Manda el PDF al cliente por '+(v==='wa'?'WhatsApp':'correo'));save();if(peX()===x)renderDetail();}catch(er){console.error(er);}},600);
  let mal=false;try{mal=pcPuede(x)&&pcMal(x);}catch(er){}
  /* todo listo: el propio clic abre WhatsApp o el correo */
- if(!mal&&PE_U.has(x.pres.fid)){abre(peHref(x,v,d,PE_U.get(x.pres.fid)));apunta();return;}
+ if(!mal&&PE_U.has(x.pres.fid)){abre(peHref(x,v,d,PE_U.get(x.pres.fid),web));apunta();return;}
  e.preventDefault();PE_BUSY=true;toast('Preparando el envío…');
  try{if(mal){await pcSync(x);if(pcMal(x))throw new Error('el PDF no está al día con la forma de pago');}
-  const url=await peUrl(x),href=peHref(x,v,d,url);
-  if(/^https/.test(href)){const w=window.open(href,'_blank');if(!w){toast('Ya está listo: pulsa «Enviar» otra vez.');return;}try{w.opener=null;}catch(_){}}else location.href=href;
+  const url=await peUrl(x),href=peHref(x,v,d,url,web);
+  if(/^https/.test(href)){const w=window.open(href,'_blank');if(!w){toast('Ya está listo: pulsa «Enviar» otra vez.');return;}try{w.opener=null;}catch(_){}}else{location.href=href;if(/^whatsapp:/.test(href))waAyuda(href);}
   apunta();}
  catch(er){console.error(er);toast('No se ha podido preparar el envío: '+esc(er&&er.message||String(er)));}
  finally{PE_BUSY=false;}},true);
 /* PE-FIN */
+/* WD-INICIO: en el ordenador, WhatsApp se abre en la aplicación de Windows (whatsapp://, con la sesión que ya tiene iniciada) y no en la web. En el móvil sigue con wa.me.
+   La web no puede saber si la aplicación está instalada: si a los 3 s la ventana no ha perdido el foco, se ofrece WhatsApp Web. Chrome no lanza enlaces de aplicación de más de 2048 caracteres. */
+function waWeb(tel,m){return 'https://'+(llMovil()?'wa.me/'+tel+'?':'web.whatsapp.com/send?phone='+tel+'&')+'text='+encodeURIComponent(m);}
+function waHref(tel,m){if(llMovil())return waWeb(tel,m);const u='whatsapp://send?phone='+tel+'&text='+encodeURIComponent(m);return u.length>2000?waWeb(tel,m):u;}
+function waWebHtml(tel,m){return llMovil()?'':'<p class="hint" style="margin:0">¿No tienes WhatsApp instalado en el ordenador? <a target="_blank" rel="noopener" href="'+esc(waWeb(tel,m))+'">Usar WhatsApp Web</a></p>';}
+function waAbre(tel,m){const u=waHref(tel,m);if(/^https/.test(u))window.open(u,'_blank','noopener');else{location.href=u;waAyuda(u);}}
+let WD_T=0;
+function waAyuda(u){clearTimeout(WD_T);let fuera=!document.hasFocus();const f=()=>{fuera=true;};window.addEventListener('blur',f);
+ WD_T=setTimeout(()=>{window.removeEventListener('blur',f);if(fuera||document.hidden)return;
+  lcWin('wdW','💬 ¿No se ha abierto WhatsApp?','<p style="margin:0 0 10px">Si el navegador pregunta si quieres abrir WhatsApp, marca «Permitir siempre» y acepta. Si no tienes la aplicación en este ordenador, instálala desde Microsoft Store o usa WhatsApp Web.</p>'+
+   '<a class="btn" style="text-decoration:none;justify-content:center" target="_blank" rel="noopener" href="'+esc(u.replace('whatsapp://','https://web.whatsapp.com/'))+'">Usar WhatsApp Web</a>').style.width='min(400px,calc(100vw - 16px))';},3000);}
+window.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a');if(a&&!a.dataset.llama)setTimeout(()=>{const h=a.getAttribute('href')||'';if(/^whatsapp:/.test(h))waAyuda(h);},0);},true);
+/* WD-FIN */
 </script>
 
 </body>
