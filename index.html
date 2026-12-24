@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-xEJsiOuHWxo0theDkWIg8f34IdIwiqRUfw/QHIOSqQ0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-2JuxqwB4F4FZcAZMc+1d0Qwa0ZgjQcDLhO/ucZLaImg='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4593,6 +4593,106 @@ function waAyuda(u){clearTimeout(WD_T);let fuera=!document.hasFocus();const f=()
    '<a class="btn" style="text-decoration:none;justify-content:center" target="_blank" rel="noopener" href="'+esc(u.replace('whatsapp://','https://web.whatsapp.com/'))+'">Usar WhatsApp Web</a>').style.width='min(400px,calc(100vw - 16px))';},3000);}
 window.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a');if(a&&!a.dataset.llama)setTimeout(()=>{const h=a.getAttribute('href')||'';if(/^whatsapp:/.test(h))waAyuda(h);},0);},true);
 /* WD-FIN */
+/* NE-INICIO · Nada estancado: botones para seguir adelante en cada paso que depende de un pago, de la financiación o de otra persona.
+   Pagos: x.leg.cobro70 / cobro30 = 'Recibido' (como siempre) y el detalle en x.pago.cobros {cobro70:{w,who,imp},cobro30:{…}} (va con x.pago, que los instaladores no ven).
+   Financiación: x.fin.estado y x.finSeg.estado (pestaña Financiación) van siempre a la par.
+   Lo marcan el comercial del expediente, oficina, dirección, el responsable de financiación y el superadministrador. */
+const NE_A_SEG={'Solicitada':'Enviado','En trámite':'En proceso','Aprobada':'Aceptado','Firmada':'Aceptado','Denegada':'Denegado'},NE_A_FIN={'Enviado':'Solicitada','En proceso':'En trámite','Aceptado':'Aprobada','Denegado':'Denegada'};
+function nePuede(x){try{if(!x||!me||!PEOPLE[me]||x.finAlta)return false;const r=role();if(['instalador','comparativas'].includes(r))return false;return saEs()||['oficina','direccion'].includes(r)||x.comercial===me;}catch(e){return false;}}
+function neFinOk(x){return !!x.fin&&['Aprobada','Firmada'].includes(x.fin.estado);}
+function neCobra(x){return !!(x&&x.leg&&x.pago&&['Contado','Mixto'].includes(x.pago.forma));}
+/* reparto del pago según las condiciones del presupuesto (70/30 si no dice otra cosa) */
+function nePct(x){let a=70;try{const c=pcCond(x),m=/(\d{1,3})\s*%\s*a la aceptaci/i.exec(c),n=/(\d{1,3})\s*%\s*al (?:finalizar|terminar|acabar)/i.exec(c);if(m&&n&& +m[1]>0&& +m[1]<100&& +m[1]+ +n[1]===100)a=+m[1];}catch(e){}return [a,100-a];}
+function neImp(x){const t=x.pago&&x.pago.forma==='Mixto'?pcMix(x):pcImporte(x);if(!(t>0))return [0,0,0];const a=Math.round(t*nePct(x)[0])/100;return [a,Math.round((t-a)*100)/100,t];}
+/* qué falta para que el expediente avance ('' = nada) */
+function neFalta(x){if(!x||!['tramitacion','cerrado'].includes(x.stage)||!x.pago||!x.leg||x.finAlta)return '';
+ if(x.fin&&x.fin.estado==='Denegada')return 'den';if(x.fin&&!neFinOk(x))return 'fin';
+ if(neCobra(x)){if(x.leg.cobro70!=='Recibido')return 'c70';if(x.leg.cobro30!=='Recibido'&&(x.leg.inst==='Instalada'||x.stage==='cerrado'))return 'c30';}return '';}
+/* en Mixto puede faltar la financiación y también la transferencia */
+function neFaltaCobro(x){if(!neCobra(x)||!['tramitacion','cerrado'].includes(x.stage))return '';if(x.leg.cobro70!=='Recibido')return 'c70';return x.leg.cobro30!=='Recibido'&&(x.leg.inst==='Instalada'||x.stage==='cerrado')?'c30':'';}
+function neTxt(x){const f=neFalta(x),p=nePct(x);return f==='den'?'Financiación denegada · decidir cómo sigue':f==='fin'?'Marcar si la financiación está aprobada':f==='c70'?'Marcar el pago del '+p[0]+' %':f==='c30'?'Marcar el pago final ('+p[1]+' %)':'';}
+
+/* --- Financiación: las dos pantallas a la par --- */
+function neSeg(x){const f=x&&x.finSeg,e=x&&x.fin&&NE_A_SEG[x.fin.estado];if(!f||!e||f.estado===e)return;f.estado=e;if(f.finalizado)f.finalizado=false;(f.hist=f.hist||[]).push({w:now(),who:me,a:'estado '+e,n:'marcado en el expediente'});}
+{const _spNe=setPath;setPath=function(x,p,v){const r=_spNe.apply(this,arguments);try{
+ if(p==='fin.estado')neSeg(x);
+ const m=/^leg\.(cobro70|cobro30)$/.exec(p||'');if(m&&x.pago){const c=x.pago.cobros=x.pago.cobros||{};if(v==='Recibido')c[m[1]]={w:now(),who:me,imp:neImp(x)[m[1]==='cobro70'?0:1]||null};else delete c[m[1]];}
+ }catch(e){console.error('pagos',e);}return r;};}
+{const _frNe=fsgRegistra;fsgRegistra=function(x,t,n){try{const m=/^estado (.+)$/.exec(t||''),e=m&&NE_A_FIN[m[1]];if(e&&x.fin&&x.fin.estado!==e&&!(e==='Aprobada'&&x.fin.estado==='Firmada')){x.fin.estado=e;(x.fin.gest=x.fin.gest||[]).push({w:now(),t:'Financiación: '+e.toLowerCase()+(n?' · '+n:'')});}}catch(er){console.error('financiación',er);}return _frNe.apply(this,arguments);};}
+/* si la entidad ya la había aceptado (o denegado) antes de que el cliente dijera que sí, el expediente nace con ese estado */
+window.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act="acepta"]');if(!b)return;const x=pcX();if(!x)return;setTimeout(()=>{try{const s=x.finSeg&&NE_A_FIN[x.finSeg.estado];if(x.stage==='tramitacion'&&x.fin&&x.fin.estado==='Documentación'&&s){x.fin.estado=s;log(x,'Financiación: '+s,'Ya estaba así en el seguimiento de financiación');save();render();}}catch(er){console.error(er);}},450);},true);
+
+/* --- Caja del expediente --- */
+function neB(k,t,c){return '<button type="button" class="btn '+(c||'')+'" data-ne="'+k+'">'+t+'</button>';}
+function neHecho(x,k,t){const c=((x.pago&&x.pago.cobros)||{})[k],q=x.stage!=='cerrado'&&(!c||c.who===me||['oficina','direccion'].includes(role())||saEs());
+ return '<p style="margin:0 0 6px">✅ <b>'+t+'</b>'+(c?' <span class="hint">· lo marcó '+esc(first(c.who))+' · '+esc(c.w)+'</span>':'')+(q?' <button type="button" class="btn sm ghost" data-ne="des'+k.slice(-2)+'">Deshacer</button>':'')+'</p>';}
+function neBox(x){if(!nePuede(x))return '';
+ if(x.stage==='rechazado'&&x.pres&&x.pres.final)return '<div class="action neBox"><h3>El cliente dijo que no</h3><p>Si se lo ha pensado mejor, reábrelo y sigue desde donde estaba.</p>'+neB('reabre','↩️ Reabrir expediente')+'</div>';
+ if(!['tramitacion','cerrado'].includes(x.stage)||!x.pago||!x.leg)return '';
+ const mix=x.pago.forma==='Mixto',p=nePct(x),i=neImp(x),eu=v=>v>0?' · '+esc(aaEur(v)):'',fin=x.fin&&x.fin.estado,cob=neFaltaCobro(x),wrap='display:flex;gap:8px;flex-wrap:wrap';let h='';
+ if(x.fin){const imp=x.pago.importe?' ('+esc(aaEur(x.pago.importe))+(x.pago.plazo?' a '+esc(String(x.pago.plazo))+' meses':'')+')':'';
+  if(fin==='Denegada')h+='<h3>❌ Financiación denegada</h3><p>El expediente no se queda parado: elige cómo sigue el cliente.</p><div style="'+wrap+'">'+neB('repite','🔁 Volver a solicitarla','primary')+neB('contado','💶 Paga al contado')+neB('nosigue','El cliente no sigue','ghost')+'</div>';
+  else if(!neFinOk(x))h+='<h3>🏦 Financiación'+imp+' · '+esc(fin||'')+'</h3><p>Cuando la entidad conteste, márcalo aquí para que el proceso siga.</p><div style="'+wrap+'">'+neB('aprob','✅ Financiación aprobada','sun big')+neB('deneg','❌ Denegada','ghost')+'</div>';
+  else h+='<p style="margin:0 0 6px">✅ <b>Financiación '+esc(fin.toLowerCase())+'</b>'+imp+(x.stage!=='cerrado'?' <button type="button" class="btn sm ghost" data-ne="desfin">Deshacer</button>':'')+'</p>';}
+ if(neCobra(x)){if(h&&cob)h+='<hr style="border:0;border-top:1px solid var(--line,#dde3ea);margin:12px 0">';const de=mix?'transferencia':'contado';
+  if(cob==='c70')h+='<h3>💶 Pago por '+de+' pendiente</h3><p>¿Ya ha pagado el cliente? Márcalo y el proceso sigue: oficina y el comercial lo ven al momento.</p><div style="'+wrap+'">'+(mix?neB('todo','✅ Pagada la transferencia'+eu(i[2]),'sun big')+neB('c70','Solo ha pagado el '+p[0]+' %'+eu(i[0])):neB('c70','✅ Pagado el '+p[0]+' %'+eu(i[0]),'sun big')+neB('todo','Lo ha pagado todo'+eu(i[2])))+'</div>';
+  else{h+=neHecho(x,'cobro70','Pagado el '+p[0]+' %'+eu(i[0]));
+   if(x.leg.cobro30==='Recibido')h+=neHecho(x,'cobro30','Pagado el '+p[1]+' % final'+eu(i[1]));
+   else if(cob==='c30')h+='<h3>💶 Falta el pago final</h3><p>La instalación ya está hecha. Cuando el cliente pague lo que queda, márcalo aquí.</p>'+neB('c30','✅ Pagado el '+p[1]+' % final'+eu(i[1]),'sun big');
+   else h+='<p class="hint" style="margin:0 0 6px">El '+p[1]+' % final'+eu(i[1])+' se paga al terminar la instalación.</p>'+neB('c30','Ya ha pagado también el '+p[1]+' %','sm ghost');}}
+ return h?'<div class="action neBox'+(neFalta(x)||cob?'':' wait')+'">'+h+'</div>':'';}
+/* lo que solo podía hacer el comercial, también desde oficina, por si el comercial no está */
+function neOficina(x,h){const r=role();if(!['oficina','direccion'].includes(r)&&!saEs())return '';const nom=x.comercial?esc(first(x.comercial)):'el comercial';
+ if(x.stage==='enviado'&&!h.includes('id="pgForma"'))return '<div class="action"><details><summary style="cursor:pointer"><b>El cliente ya ha contestado</b> <span class="hint">(si no lo ha marcado '+nom+')</span></summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><div class="row"><label class="fl">Forma de pago<select id="pgForma"><option>Contado</option><option>Financiado</option><option>Mixto</option></select></label><label class="fl">Plazo si financia<select id="pgPlazo"><option value="12">12 meses · 0%</option><option value="24">24 meses · 0% + 3,5% apertura</option><option value="60">60 meses</option><option value="120" selected>120 meses</option></select></label></div><label class="fl">Comentario (cambios o motivo)<input type="text" id="cliNota" placeholder="Ej.: ha llamado a la oficina"></label><div class="row"><button type="button" class="btn primary" data-act="acepta">Cliente acepta</button><button type="button" class="btn" data-act="cambios">Pide cambios</button><button type="button" class="btn ghost" data-act="rechaza">Rechaza</button></div></div></details></div>';
+ if(x.stage==='tramitacion'&&x.leg){
+  if(!x.leg.fechaInst&&!h.includes('id="instFecha"'))return '<div class="action"><details><summary style="cursor:pointer"><b>Programar la instalación</b> <span class="hint">('+nom+' todavía no la ha pedido)</span></summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><div class="row"><label class="fl">Fecha<input type="date" id="instFecha"></label>'+instSel('instInst',x.leg.instalador||'')+'</div><button type="button" class="btn primary" data-act="ponerFecha">Guardar fecha</button></div></details></div>';
+  if(r==='oficina'&&x.leg.inst==='Instalada'&&legalOk(x)&&!x.leg.docEntregada)return '<div class="action"><h3>Legalización completa</h3><p>Falta entregar la documentación al cliente. Lo cierra '+nom+' con sus OK; si ya se la habéis dado vosotros, márcalo y podrás cerrar el expediente.</p><button type="button" class="btn primary" data-act="docEntregada">📄 Documentación entregada al cliente</button></div>';}
+ return '';}
+{const _abNe=actionBox;actionBox=function(x){let h=_abNe.apply(this,arguments);try{if(x&&typeof h==='string'){const b=neBox(x),o=neOficina(x,h),ur=!!(neFalta(x)||neFaltaCobro(x));h=ur?b+h+o:h+o+b;}}catch(e){console.error('pagos',e);}return h;};}
+
+/* --- «Me toca» y avisos --- */
+{const _nmNe=needsMe;needsMe=function(x){const r=_nmNe.apply(this,arguments);if(r)return r;try{const f=neFalta(x);if(!f)return r;const cob=neFaltaCobro(x);
+ if(esFI())return true;const ro=role();if(ro==='comercial'&&(x.comercial===me||saEs()))return f!=='fin'||!!cob;if(ro==='oficina')return true;}catch(e){}return r;};}
+{const _tlNe=taskLabel;taskLabel=function(x){const t=_tlNe.apply(this,arguments);try{let f=neFalta(x);if(!f||!(esFI()||['comercial','oficina'].includes(role())))return t;
+ let k=neTxt(x);if(f==='fin'&&role()==='comercial'){const c=neFaltaCobro(x),p=nePct(x);if(!c)return t;k=c==='c70'?'Marcar el pago por transferencia':'Marcar el pago final ('+p[1]+' %)';}
+ if(esFI()&&f==='fin')return t;const base=NE_NM(x);return !base||t==='Seguir trámites'||x.stage==='cerrado'?k:t+' · '+k.charAt(0).toLowerCase()+k.slice(1);}catch(e){return t;}};}
+/* ¿ya le tocaba por otro motivo? (sin contar pagos) */
+function NE_NM(x){try{if(esFI())return !!(x.stage==='aprobacion'||fiPendInst(x)||fiPendFin(x));const r=role();if(r==='oficina')return x.stage==='tramitacion';if(r==='comercial'){const l=x.leg||{};return x.stage==='tramitacion'&&((!l.fechaInst&&!l.instSol)||(l.inst==='Instalada'&&!(okCount(x)===OKSTEPS.length&&finBloq(x).length)));}}catch(e){}return false;}
+{const _okNe=okNotices;okNotices=function(k){const L=_okNe.apply(this,arguments);try{if(!Array.isArray(L))return L;const r0=(PEOPLE[k]||{}).role,r=r0==='captcom'?'comercial':r0;if(!['comercial','oficina'].includes(r))return L;
+ const M=new Map(L.map(n=>[n.e.id,n]));E.forEach(e=>{if(!e.pago||!Array.isArray(e.log)||(r==='comercial'&&e.comercial!==k))return;e.log.forEach((l,i)=>{if(l.who===k)return;let t=null,c='p-ok';
+  if(/^Cobro 70%: Recibido/.test(l.a))t='Pagado '+nePct(e)[0]+' %';else if(/^Cobro 30%: Recibido/.test(l.a))t='Pago final recibido';else if(/^Financiación: (Aprobada|Firmada|estado Aceptado)/.test(l.a))t='Financiación aprobada';else if(/^Financiación: (Denegada|estado Denegado)/.test(l.a)){t='Financiación denegada';c='p-warn';}
+  if(!t)return;const n={e,l,t,c,i,k:e.id+'|'+l.w+'|'+l.a},o=M.get(e.id);if(!o||parseW(l.w)>parseW(o.l.w)||(parseW(l.w)===parseW(o.l.w)&&i>o.i))M.set(e.id,n);});});return [...M.values()];}catch(e){return L;}};}
+/* trazabilidad */
+{const _chNe=chain;chain=function(x){const L=_chNe.apply(this,arguments);try{const c=x&&x.pago&&x.pago.cobros;if(c&&Array.isArray(L)){const p=nePct(x);[['cobro70','Marcó como pagado el '+p[0]+' %'],['cobro30','Marcó como pagado el '+p[1]+' % final']].forEach(([k,t])=>{const z=c[k];if(z&&x.leg&&x.leg[k]==='Recibido')L.push({rol:z.who===x.comercial?'comercial':'oficina',who:PEOPLE[z.who]?z.who:null,what:t,w:z.w,done:true});});}}catch(e){}return L;};}
+
+/* --- Pulsaciones --- */
+function neFin(x,e){setPath(x,'fin.estado',e);(x.fin.gest=x.fin.gest||[]).push({w:now(),t:'Financiación: '+e.toLowerCase()+' (lo marca '+first(me)+')'});}
+document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('button[data-ne]');if(!b)return;ev.preventDefault();ev.stopPropagation();const x=pcX(),a=b.dataset.ne;if(!x||b.disabled)return;
+ if(a==='navuelve'||a==='naarchiva'){if(!naPuede(x)||x.stage!=='visita'||!naOk(x))return;const s=x.visita.sinAc,m=s.mot+(s.nota?': '+s.nota:'');
+  if(a==='navuelve'){if(!confirm('¿Pasar este cliente a captación para que le vuelvan a llamar?'))return;x.stage='lead';if(x.impEst)x.impEst='reintentar';log(x,'Vuelve a captación para llamarle otra vez',m);toast('Pasado a captación. Ya sale en Leads.');}
+  else{if(!confirm('¿Archivar este cliente? Dejará de salir en los pendientes.'))return;x.stage='descartado';log(x,'Archivado tras la visita sin acuerdo',m);toast('Cliente archivado.');}
+  save();render();return;}
+ if(!nePuede(x))return;const L=x.leg||{};let pc=false;
+ if(a==='reabre'){if(x.stage!=='rechazado')return;x.stage=x.pago&&x.leg?'tramitacion':'enviado';log(x,'Expediente reabierto: el cliente quiere seguir');toast('Expediente reabierto.');}
+ else if(!x.pago||!x.leg||!['tramitacion','cerrado'].includes(x.stage))return;
+ else if(a==='c70'||a==='todo'||a==='c30'){if(!neCobra(x))return;if(a!=='c30'&&L.cobro70!=='Recibido')setPath(x,'leg.cobro70','Recibido');if(a!=='c70'&&L.cobro30!=='Recibido')setPath(x,'leg.cobro30','Recibido');toast('✔ Pago marcado. El proceso sigue adelante.');}
+ else if(a==='des70'||a==='des30'){const k=a==='des70'?'cobro70':'cobro30';if(!confirm('¿Quitar la marca de pagado?'))return;if(k==='cobro70'&&L.cobro30==='Recibido')setPath(x,'leg.cobro30','—');setPath(x,'leg.'+k,'—');toast('Marca de pagado quitada.');}
+ else if(!x.fin)return;
+ else if(a==='aprob'){neFin(x,'Aprobada');toast('✔ Financiación aprobada. El proceso sigue adelante.');}
+ else if(a==='deneg'){if(!confirm('¿La entidad ha denegado la financiación?'))return;neFin(x,'Denegada');toast('Financiación denegada. Elige cómo sigue el cliente.');}
+ else if(a==='desfin'){if(!confirm('¿Quitar la marca de financiación aprobada?'))return;neFin(x,'En trámite');toast('La financiación vuelve a estar en trámite.');}
+ else if(a==='repite'){neFin(x,'Solicitada');toast('Financiación solicitada de nuevo.');}
+ else if(a==='contado'){if(!confirm('¿El cliente paga todo al contado, sin financiación?'))return;const v=x.fin,o=x.pago;x.pago={forma:'Contado',finAnt:{fin:v,forma:o.forma,plazo:o.plazo||null,importe:o.importe||null}};
+  /* lo que ya hubiera pagado por transferencia en Mixto era solo una parte: se vuelve a marcar sobre el total */
+  if(o.cobros)x.pago.finAnt.cobros=o.cobros;const ya=L.cobro70==='Recibido'||L.cobro30==='Recibido';L.cobro70='—';L.cobro30='—';delete x.fin;delete x.pagoMix;log(x,'Forma de pago cambiada a Contado','Financiación denegada'+(ya?'. Antes había pagado una parte por transferencia: descontarla':''));
+  if(x.finSeg&&!x.finSeg.finalizado){x.finSeg.conclusion=x.finSeg.conclusion||'Denegada: el cliente paga al contado';x.finSeg.finalizado={w:now(),who:me};(x.finSeg.hist=x.finSeg.hist||[]).push({w:now(),who:me,a:'finalizado (Denegado)',n:'El cliente paga al contado'});}
+  pc=true;toast('Ahora paga al contado.');}
+ else if(a==='nosigue'){if(!confirm('¿El cliente no sigue adelante? El expediente pasa a Rechazado (se puede reabrir).'))return;x.stage='rechazado';log(x,'El cliente rechaza','Financiación denegada');toast('Marcado como rechazado.');}
+ else return;
+ save();render();if(pc)try{if(pcPuede(x)&&pcMal(x))pcSync(x);}catch(e){console.error(e);}},true);
+/* Visita sin acuerdo: antes se quedaba en «Visita agendada» para siempre */
+{const _ndNe=naDetPinta;naDetPinta=function(){const r=_ndNe.apply(this,arguments);try{const x=pcX(),d=$id('naDet');if(x&&d&&x.stage==='visita'&&naPuede(x)&&!d.querySelector('[data-ne]'))d.insertAdjacentHTML('beforeend','<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+neB('navuelve','📞 Que captación le vuelva a llamar','sm')+neB('naarchiva','🗂 Archivar cliente','sm ghost')+'</div>');}catch(e){}return r;};}
+/* NE-FIN */
 </script>
 
 </body>
