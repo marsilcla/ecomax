@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-Jgrn8nc2Dk8fzhwZ4oN+vZRqStb105lEjSw3Gc2Hk2I='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-xEJsiOuHWxo0theDkWIg8f34IdIwiqRUfw/QHIOSqQ0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4062,7 +4062,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
    le sale la primera, arriba de la pantalla, hasta que la marca como leída. También le llega un aviso al móvil (función push).
    Tabla eq_notas {id,empresa_id,de,para,texto,grupo,created_at,leida_at,adjuntos[{fid,n,t,sz}]}; SQL en servidor/notas-entre-usuarios.sql y notas-adjuntos.sql.
    Adjuntos (imágenes y PDF) en el almacén eq-archivos, ruta empresa/fid. El borrador (texto y personas) se guarda en localStorage eqNtBorr-<uid>. */
-const NT={rows:[],yo:null,canal:null,falta:false,tab:'nueva',sel:new Set(),txt:'',t:0,cargando:false,ver:'mias',adj:[],sinAdj:false};
+const NT={rows:[],yo:null,canal:null,falta:false,tab:'nueva',sel:new Set(),txt:'',t:0,cargando:false,ver:'mias',adj:[],sinAdj:false,hilo:null,hPrev:'env',htxt:'',hadj:[]};
 const NT_MAXMB=20,NT_SEL='id,de,para,texto,grupo,created_at,leida_at';
 function ntBorrK(){return 'eqNtBorr-'+me;}
 function ntBorrGuarda(){try{if(!me)return;if(NT.txt.trim()||NT.sel.size)localStorage.setItem(ntBorrK(),JSON.stringify({txt:NT.txt,sel:[...NT.sel],w:Date.now()}));else localStorage.removeItem(ntBorrK());}catch(e){}}
@@ -4083,6 +4083,10 @@ function ntCss(){if($id('ntCss'))return;const s=document.createElement('style');
  '.nt-adjs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.nt-adj{display:inline-flex;border:1px solid var(--line,#ccc);border-radius:10px;overflow:hidden;background:var(--panel,#fff)}'+
  '.nt-adj button{border:0;background:transparent;color:inherit;font:inherit;font-size:13.5px;padding:6px 10px;cursor:pointer}.nt-adj .nt-adj-d{border-left:1px solid var(--line,#ccc);font-weight:600;color:var(--brand,#1f6f43)}.nt-adj small{opacity:.7}'+
  '.nt-sub{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.nt-sub .nt-f{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line,#ccc);border-radius:10px;padding:4px 8px;font-size:13px}.nt-sub .nt-f button{border:0;background:transparent;color:#b3261e;cursor:pointer;font-size:14px}'+
+ '.nt-hl{display:flex;flex-direction:column;gap:8px;max-height:min(46vh,420px);overflow:auto;padding:4px 2px;margin:8px 0}.nt-m{max-width:85%;border-radius:14px;padding:8px 11px;border:1px solid var(--line,#ddd)}'+
+ '.nt-m.yo{align-self:flex-end;background:#e7f4ec;border-color:#b7dcc5}.nt-m.el{align-self:flex-start;background:var(--panel,#fff)}[data-theme=dark] .nt-m.yo{background:#1d3a2a;border-color:#2f6046}'+
+ '.nt-m .nt-h{font-size:12px;opacity:.75;display:flex;gap:10px;justify-content:space-between}.nt-m .nt-t{white-space:pre-wrap;word-break:break-word;margin-top:2px}.nt-m .nt-st{font-size:12px;margin-top:4px;text-align:right}'+
+ '#ntHTxt{width:100%;min-height:80px;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:inherit}'+
  '.nt-ok{color:#2e7d32;font-weight:600}.nt-no{color:#b26a00;font-weight:600}.nt-err{background:#fde8e8;border:1px solid #e8a0a0;color:#8a1c1c;border-radius:10px;padding:8px 10px;margin:8px 0}';
  document.head.appendChild(s);}
 function ntNom(k){const n=String((PEOPLE[k]&&PEOPLE[k].name)||'Alguien');return n.charAt(0).toUpperCase()+n.slice(1);}
@@ -4117,11 +4121,45 @@ function ntPinta(){if(!me){$id('ntTop')?.remove();return;}ntCss();
  else{if(!top&&cr){cr.insertAdjacentHTML('beforebegin','<div id="ntTop" role="alert" aria-live="polite"></div>');top=$id('ntTop');}
   if(top)top.innerHTML=L.slice(0,5).map(n=>'<div class="nt-card" data-id="'+n.id+'"><div class="nt-h"><b>📩 Nota de '+esc(ntNom(n.de))+'</b><span>'+esc(ntCuando(n.created_at))+'</span></div>'+
    '<div class="nt-t">'+esc(n.texto)+'</div>'+ntAdjHtml(n)+'<div class="nt-a"><button type="button" class="btn sm primary" data-nt="leida" data-id="'+n.id+'">✔ Leída</button>'+
-   (PEOPLE[n.de]?'<button type="button" class="btn sm ghost" data-nt="resp" data-id="'+n.id+'">↩ Responder</button>':'')+'</div></div>').join('')+
+   (PEOPLE[n.de]?'<button type="button" class="btn sm ghost" data-nt="resp" data-id="'+n.id+'">↩ Responder</button>'+ntHiloBtn(n,n.de):'')+'</div></div>').join('')+
    (L.length>5?'<button type="button" class="btn sm ghost" data-nt="abrir" data-tab="rec">Ver las '+L.length+' notas sin leer</button>':'');}
- if($id('ntW')){if(NT.tab==='nueva'){const t=$id('ntWb')?.querySelector('[data-tab="rec"]');if(t)t.textContent='📥 Recibidas'+(L.length?' ('+L.length+')':'');}else ntWinBody();}}
+ if($id('ntW')){if(NT.tab==='hilo'){ntHLista();}else if(NT.tab==='nueva'){const t=$id('ntWb')?.querySelector('[data-tab="rec"]');if(t)t.textContent='📥 Recibidas'+(L.length?' ('+L.length+')':'');}else ntWinBody();}}
+function ntHiloDe(n){const g=String(n.grupo||'');if(g.charAt(0)==='h'){const i=g.indexOf('.');return i>1?g.slice(1,i):g.slice(1);}return g||('i'+n.id);}
+function ntHiloMsgs(h,k){return NT.rows.filter(n=>ntHiloDe(n)===h&&((n.de===me&&n.para===k)||(n.de===k&&n.para===me))).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||a.id-b.id);}
+function ntHiloN(n,k){return ntHiloMsgs(ntHiloDe(n),k).length;}
+function ntHiloBtn(n,k){if(!PEOPLE[k]||k===me)return '';const c=ntHiloN(n,k);return '<button type="button" class="btn sm ghost" data-nt="hilo" data-h="'+esc(ntHiloDe(n))+'" data-k="'+esc(k)+'">💬 Continuar conversación con '+esc(ntNom(k))+(c>1?' ('+c+')':'')+'</button>';}
+function ntHBorrK(){return 'eqNtBorrH-'+me;}
+function ntHBorrGuarda(){try{if(!me||!NT.hilo)return;if(NT.htxt.trim())localStorage.setItem(ntHBorrK(),JSON.stringify({h:NT.hilo.h,k:NT.hilo.k,txt:NT.htxt,w:Date.now()}));else localStorage.removeItem(ntHBorrK());}catch(e){}}
+function ntHAbre(h,k){if(!(NT.tab==='hilo'&&NT.hilo&&NT.hilo.h===h&&NT.hilo.k===k)){if(NT.tab!=='hilo')NT.hPrev=NT.tab;NT.hilo={h,k};NT.hadj=[];NT.htxt='';
+  try{const d=JSON.parse(localStorage.getItem(ntHBorrK())||'null');if(d&&d.h===h&&d.k===k)NT.htxt=String(d.txt||'');}catch(_){}}
+ if($id('ntW')){NT.tab='hilo';ntWinBody();}else ntWin('hilo');ntHLeeTodo();setTimeout(()=>{const ta=$id('ntHTxt');if(ta){ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length);}catch(_){}}},50);}
+function ntHLeeTodo(){if(!NT.hilo)return;ntHiloMsgs(NT.hilo.h,NT.hilo.k).filter(n=>n.para===me&&!n.leida_at).forEach(n=>ntLeida(n.id));}
+function ntHListaHtml(){const H=NT.hilo,L=ntHiloMsgs(H.h,H.k);if(!L.length)return '<div class="empty">Todavía no hay mensajes en esta conversación.</div>';
+ return L.map(n=>{const yo=n.de===me;return '<div class="nt-m '+(yo?'yo':'el')+'"><div class="nt-h"><b>'+(yo?'Tú':esc(ntNom(n.de)))+'</b><span>'+esc(ntCuando(n.created_at))+'</span></div><div class="nt-t">'+esc(n.texto)+'</div>'+ntAdjHtml(n)+
+  (yo?'<div class="nt-st">'+(n.leida_at?'<span class="nt-ok">✔ Leída '+esc(ntCuando(n.leida_at))+'</span>':'<span class="nt-no">● Sin leer</span>')+'</div>':'')+'</div>';}).join('');}
+function ntHLista(){const l=$id('ntHList');if(!l||!NT.hilo)return;const abajo=l.scrollHeight-l.scrollTop-l.clientHeight<40;l.innerHTML=ntHListaHtml();if(abajo)l.scrollTop=l.scrollHeight;ntHLeeTodo();}
+function ntHiloBody(){const H=NT.hilo,k=H.k;
+ return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm ghost" data-nt="tab" data-tab="'+esc(NT.hPrev||'env')+'">← Volver</button><b>💬 Conversación con '+esc(ntNom(k))+'</b></div>'+
+  '<div class="nt-hl" id="ntHList">'+ntHListaHtml()+'</div>'+
+  (PEOPLE[k]?'<textarea id="ntHTxt" maxlength="2000" placeholder="Escribe para seguir la conversación con '+esc(ntNom(k))+'…">'+esc(NT.htxt)+'</textarea>'+
+  '<div class="nt-sub"><button type="button" class="btn sm ghost" data-nt="adj">📎 Adjuntar imagen o PDF</button><input type="file" id="ntFile" accept="image/*,application/pdf" multiple hidden>'+
+   NT.hadj.map((f,i)=>'<span class="nt-f">'+(String(f.type).startsWith('image/')?'🖼':'📄')+' '+esc(f.name)+' <small>'+ntTam(f.size)+'</small><button type="button" data-nt="quitaAdj" data-i="'+i+'" title="Quitar">✕</button></span>').join('')+'</div>'+
+  '<span class="err hide" id="ntErr"></span><div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="btn primary" data-nt="henviar">📨 Enviar</button></div>':'<p class="hint">Esta persona ya no está en el equipo.</p>');}
+async function ntHEnviar(btn){const H=NT.hilo;if(!H)return;const ta=$id('ntHTxt');if(ta)NT.htxt=ta.value;let txt=NT.htxt.trim();const k=H.k;
+ if(!PEOPLE[k])return ntErr('Esta persona ya no está en el equipo.');if(!txt&&!NT.hadj.length)return ntErr('Escribe el mensaje.');ntErr('');
+ if(NT.hadj.length&&NT.sinAdj)return ntErr('Los adjuntos aún no están activados en el servidor. Quita los archivos para enviar solo el texto.');
+ if(!txt)txt='📎 '+NT.hadj.map(f=>f.name).join(', ');btn.disabled=true;const t0=btn.textContent;
+ try{let adj=null;if(NT.hadj.length){adj=[];for(let i=0;i<NT.hadj.length;i++){btn.textContent='Subiendo '+(i+1)+' de '+NT.hadj.length+'…';adj.push(await ntSube(NT.hadj[i]));}}
+  btn.textContent='Enviando…';const grupo='h'+H.h+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const {data,error}=await SB.from('eq_notas').insert([Object.assign({empresa_id:EMP,de:me,para:k,texto:txt,grupo},adj?{adjuntos:adj}:{})]).select(NT.sinAdj?NT_SEL:NT_SEL+',adjuntos');
+  if(error)throw error;(data||[]).forEach(n=>{if(!NT.rows.some(r=>r.id===n.id))NT.rows.unshift(n);});
+  try{SB.functions.invoke('push',{body:{accion:'enviar',avisos:(data||[]).map(n=>({uid:n.para,titulo:'💬 '+ntNom(me)+' te ha contestado',texto:txt+(adj?' · 📎 '+adj.length+' adjunto'+(adj.length>1?'s':''):''),tag:'nota-'+n.id}))}});}catch(_){}
+  NT.htxt='';NT.hadj=[];ntHBorrGuarda();ntWinBody();const l=$id('ntHList');if(l)l.scrollTop=l.scrollHeight;setTimeout(()=>$id('ntHTxt')?.focus(),30);}
+ catch(e){btn.disabled=false;btn.textContent=t0;ntErr('No se ha enviado: '+((e&&e.message)||e));}}
 function ntWin(tab){ntCss();if(tab)NT.tab=tab;lcWin('ntW','✉️ Notas','<div id="ntWb"></div>');ntWinBody();if(!NT.t||Date.now()-NT.t>20000)ntCarga();}
-function ntWinBody(){const b=$id('ntWb');if(!b)return;const ta0=$id('ntTxt'),foco=ta0&&document.activeElement===ta0,c0=ta0?[ta0.selectionStart,ta0.selectionEnd,ta0.scrollTop]:null;if(ta0)NT.txt=ta0.value;const T=NT.tab,mias=NT.rows.filter(n=>n.para===me||n.de===me);
+function ntWinBody(){const b=$id('ntWb');if(!b)return;const ta0=$id('ntTxt'),foco=ta0&&document.activeElement===ta0,c0=ta0?[ta0.selectionStart,ta0.selectionEnd,ta0.scrollTop]:null;if(ta0)NT.txt=ta0.value;if(NT.tab==='hilo'&&NT.hilo){const hta=$id('ntHTxt');if(hta)NT.htxt=hta.value;const hf=hta&&document.activeElement===hta;b.innerHTML=ntHiloBody();const l=$id('ntHList');if(l)l.scrollTop=l.scrollHeight;
+  const t2=$id('ntHTxt');if(t2){t2.addEventListener('input',()=>{NT.htxt=t2.value;ntHBorrGuarda();});if(hf){t2.focus();try{t2.setSelectionRange(t2.value.length,t2.value.length);}catch(_){}}}return;}
+ const T=NT.tab,mias=NT.rows.filter(n=>n.para===me||n.de===me);
  const nl=ntSinLeer().length;
  let h='<div class="nt-tabs"><button type="button" class="btn sm'+(T==='nueva'?' on':'')+'" data-nt="tab" data-tab="nueva">✏️ Nueva nota</button>'+
   '<button type="button" class="btn sm'+(T==='rec'?' on':'')+'" data-nt="tab" data-tab="rec">📥 Recibidas'+(nl?' ('+nl+')':'')+'</button>'+
@@ -4141,10 +4179,10 @@ function ntWinBody(){const b=$id('ntWb');if(!b)return;const ta0=$id('ntTxt'),foc
   if(T==='env'){/* agrupa por envío (misma nota a varias personas) */const M=new Map();L.forEach(n=>{const k=n.grupo||('i'+n.id);if(!M.has(k))M.set(k,[]);M.get(k).push(n);});
    h+=M.size?[...M.values()].map(g=>{const n=g[0];return '<div class="nt-it"><div class="nt-h"><span>Para <b>'+esc(g.map(z=>ntNom(z.para)).join(', '))+'</b></span><span>'+esc(ntCuando(n.created_at))+'</span></div><div class="nt-t">'+esc(n.texto)+'</div>'+ntAdjHtml(n)+
     '<div style="margin-top:6px;font-size:13px">'+g.map(z=>z.leida_at?'<span class="nt-ok">✔ Leída por '+esc(ntNom(z.para))+' · '+esc(ntCuando(z.leida_at))+'</span>':'<span class="nt-no">● '+esc(ntNom(z.para))+' aún no la ha leído</span>').join('<br>')+'</div>'+
-    '<div style="text-align:right;margin-top:6px"><button type="button" class="btn sm ghost" data-nt="borrar" data-ids="'+g.map(z=>z.id).join(',')+'">🗑 Borrar</button></div></div>';}).join(''):'<div class="empty">Aún no has enviado ninguna nota.</div>';}
+    '<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-top:6px">'+g.map(z=>ntHiloBtn(z,z.para)).join('')+'<button type="button" class="btn sm ghost" data-nt="borrar" data-ids="'+g.map(z=>z.id).join(',')+'">🗑 Borrar</button></div></div>';}).join(''):'<div class="empty">Aún no has enviado ninguna nota.</div>';}
   else h+=L.length?L.map(n=>'<div class="nt-it'+(!n.leida_at&&n.para===me?' nl':'')+'"><div class="nt-h"><span>'+(T==='todas'?'<b>'+esc(ntNom(n.de))+'</b> → <b>'+esc(ntNom(n.para))+'</b>':'De <b>'+esc(ntNom(n.de))+'</b>')+'</span><span>'+esc(ntCuando(n.created_at))+'</span></div><div class="nt-t">'+esc(n.texto)+'</div>'+ntAdjHtml(n)+
    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px">'+(n.leida_at?'<span class="nt-ok">✔ Leída '+esc(ntCuando(n.leida_at))+'</span>':'<span class="nt-no">● Sin leer</span>')+
-   '<span style="display:flex;gap:6px">'+(n.para===me&&!n.leida_at?'<button type="button" class="btn sm primary" data-nt="leida" data-id="'+n.id+'">✔ Leída</button>':'')+(n.para===me&&PEOPLE[n.de]?'<button type="button" class="btn sm ghost" data-nt="resp" data-id="'+n.id+'">↩ Responder</button>':'')+
+   '<span style="display:flex;gap:6px">'+(n.para===me&&!n.leida_at?'<button type="button" class="btn sm primary" data-nt="leida" data-id="'+n.id+'">✔ Leída</button>':'')+(n.para===me&&PEOPLE[n.de]?'<button type="button" class="btn sm ghost" data-nt="resp" data-id="'+n.id+'">↩ Responder</button>'+ntHiloBtn(n,n.de):'')+
    (T==='todas'?'<button type="button" class="btn sm ghost" data-nt="borrar" data-ids="'+n.id+'">🗑</button>':'')+'</span></div></div>').join(''):'<div class="empty">No hay notas.</div>';}
  b.innerHTML=h;const ta=$id('ntTxt');if(ta){ta.addEventListener('input',()=>{NT.txt=ta.value;ntBorrGuarda();});if(c0){try{ta.scrollTop=c0[2];if(foco){ta.focus();ta.setSelectionRange(c0[0],c0[1]);}}catch(_){}}}}
 function ntErr(t){const e=$id('ntErr');if(!e){if(t)toast(esc(t));return;}e.textContent=t||'';e.classList.toggle('hide',!t);}
@@ -4157,7 +4195,7 @@ async function ntSube(f){const p=await ntPrepara(f),fid='n'+Date.now().toString(
  if(error)throw new Error('no se ha podido subir «'+p.n+'» ('+(error.message||error)+')');try{FS.put(fid,p.blob);}catch(_){}
  return {fid,n:p.n,t:p.t,sz:p.blob.size};}
 function ntAddFiles(L){const no=[];for(const f of L){const ok=/^image\//.test(f.type)||f.type==='application/pdf'||/\.(pdf|jpe?g|png|heic|heif|webp|gif)$/i.test(f.name||'');
-  if(!ok){no.push(f.name+' (solo imágenes o PDF)');continue;}if(f.size>NT_MAXMB*1048576){no.push(f.name+' (más de '+NT_MAXMB+' MB)');continue;}if(NT.adj.length>=10){no.push(f.name+' (máximo 10 archivos)');continue;}NT.adj.push(f);}
+  if(!ok){no.push(f.name+' (solo imágenes o PDF)');continue;}if(f.size>NT_MAXMB*1048576){no.push(f.name+' (más de '+NT_MAXMB+' MB)');continue;}const A=NT.tab==='hilo'?NT.hadj:NT.adj;if(A.length>=10){no.push(f.name+' (máximo 10 archivos)');continue;}A.push(f);}
  ntWinBody();if(no.length)ntErr('No se han añadido: '+no.join(', ')+'.');}
 async function ntEnviar(btn){const ta=$id('ntTxt');if(ta)NT.txt=ta.value;let txt=NT.txt.trim();const P=[...NT.sel].filter(k=>PEOPLE[k]&&k!==me);
  if(!P.length)return ntErr('Elige a quién mandas la nota.');if(!txt&&!NT.adj.length)return ntErr('Escribe la nota.');ntErr('');
@@ -4186,13 +4224,15 @@ async function ntBorrar(ids){if(!ids.length||!confirm(ids.length>1?'¿Borrar est
  try{const {error}=await SB.from('eq_notas').delete().in('id',ids);if(error)throw error;NT.rows=NT.rows.filter(r=>!ids.includes(r.id));ntPinta();toast('Nota borrada.');}
  catch(e){toast('No se ha podido borrar la nota.');}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nt]');if(!b)return;const a=b.dataset.nt;e.preventDefault();e.stopPropagation();
- if($id('ntTxt'))NT.txt=$id('ntTxt').value;
+ if($id('ntTxt'))NT.txt=$id('ntTxt').value;if($id('ntHTxt'))NT.htxt=$id('ntHTxt').value;
  if(a==='abrir'){ntWin(b.dataset.tab||(ntSinLeer().length?'rec':'nueva'));return;}
  if(a==='tab'){NT.tab=b.dataset.tab;ntWinBody();return;}
  if(a==='p'){const k=b.dataset.k;NT.sel.has(k)?NT.sel.delete(k):NT.sel.add(k);ntBorrGuarda();ntWinBody();return;}
  if(a==='todos'){const G=ntGente();NT.sel=G.every(k=>NT.sel.has(k))?new Set():new Set(G);ntBorrGuarda();ntWinBody();return;}
  if(a==='adj'){const i=$id('ntFile');if(i){i.value='';i.click();}return;}
- if(a==='quitaAdj'){NT.adj.splice(+b.dataset.i,1);ntWinBody();return;}
+ if(a==='quitaAdj'){(NT.tab==='hilo'?NT.hadj:NT.adj).splice(+b.dataset.i,1);ntWinBody();return;}
+ if(a==='hilo'){ntHAbre(b.dataset.h,b.dataset.k);return;}
+ if(a==='henviar'){ntHEnviar(b);return;}
  if(a==='ver'||a==='desc'){ntAbre(b.dataset.fid,b.dataset.n,b.dataset.t,a==='desc');return;}
  if(a==='enviar'){ntEnviar(b);return;}
  if(a==='leida'){ntLeida(+b.dataset.id);return;}
@@ -4201,8 +4241,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const i=e.target;if(!i||i.id!=='ntFile')return;ntAddFiles([...(i.files||[])]);});
 {const _rtNt=renderTop;renderTop=function(){const r=_rtNt.apply(this,arguments);try{ntPinta();}catch(e){}return r;};}
 /* Arranque: al iniciar sesión carga las notas y escucha las nuevas; cada minuto y al volver a la app vuelve a mirar */
-{let ntYo=null;setInterval(()=>{try{if(me!==ntYo){ntYo=me;NT.rows=[];NT.sel=new Set();NT.txt='';NT.adj=[];NT.tab='nueva';if(NT.canal){try{SB.removeChannel(NT.canal);}catch(_){}NT.canal=null;}
-  if(me){ntCarga();ntCanal();if(ntBorrCarga()&&!$id('ntW')){ntWin('nueva');toast('✏️ Tu nota a medio escribir sigue aquí.');}}else{$id('ntW')?.remove();ntPinta();}}
+{let ntYo=null;setInterval(()=>{try{if(me!==ntYo){ntYo=me;NT.rows=[];NT.sel=new Set();NT.txt='';NT.adj=[];NT.tab='nueva';NT.hilo=null;NT.htxt='';NT.hadj=[];if(NT.canal){try{SB.removeChannel(NT.canal);}catch(_){}NT.canal=null;}
+  if(me){ntCarga();ntCanal();if(ntBorrCarga()&&!$id('ntW')){ntWin('nueva');toast('✏️ Tu nota a medio escribir sigue aquí.');}
+   else{try{const d=JSON.parse(localStorage.getItem(ntHBorrK())||'null');if(d&&d.h&&PEOPLE[d.k]&&String(d.txt||'').trim()&&!$id('ntW')){ntHAbre(d.h,d.k);toast('✏️ Tu mensaje a medio escribir sigue aquí.');}}catch(_){}}}else{$id('ntW')?.remove();ntPinta();}}
  else if(me&&Date.now()-NT.t>60000)ntCarga();}catch(e){}},2000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me)ntCarga();});}
 /* NT-FIN */
