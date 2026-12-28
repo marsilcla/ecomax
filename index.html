@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-9MY4eWXkPwFmnn9EaMpsIjfU/QPosLMCMnB9Eo0+qL8='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-c/ipquvHRKmg4v2nkTqgQP0qBXllphlKYakrnDj3BHo='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4800,6 +4800,60 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
  if(a==='abre'){$id('dtDia')?.remove();openExp(x.id,'leg');if(sel===x.id&&view!=='exp'&&!$id('detail')){view='exp';render(true);}return;}
  const d=DT_DOCS.find(z=>z.k===b.dataset.k);if(d&&dtPuede(x)&&!DT.sube)dtElige(x,d,a==='foto');},true);
 /* DT-FIN */
+/* IN-INICIO · Instaladores: ven el proceso de la instalación, pero no los datos del expediente ni los documentos o PDF.
+   Solo pueden abrir las fotos y los vídeos de la visita y de la obra. En «Fotos de la instalación terminada» se abre la cámara. */
+function inSoy(){try{return role()==='instalador';}catch(e){return false;}}
+/* La copia del servidor (eq_archivo_ok) debe usar la misma regla: servidor/instaladores-solo-fotos.sql */
+function inFotoOk(f){return !!f&&/^(image|video)\//.test(f.t||'')&&/^(Foto|V[ií]deo) de la (visita|instalaci[oó]n)/i.test(f.cat||'')&&!/(^|[^a-zñ])(dni|nie|ibi|cups|recibo|factura|contrato|presupuesto)([^a-zñ]|$)/i.test(f.n||'');}
+function inTxt(s){return String(s==null?'':s).replace(/\s*\((?:al )?(?:contado|financiado|mixto)[^)]*\)/gi,'').replace(/\s*[·,:]?\s*(?:contado|financiado|mixto)\b(?:\s+\d+\s*meses)?/gi,'').replace(/\s*[·:]?\s*(?:por\s+)?\d[\d.]*(?:,\d+)?\s*€/g,'');}
+function inNo(){toast('Los documentos solo los pueden abrir oficina y el comercial.');}
+const IN_NOTA='<p class="hint" style="margin:0 0 12px">🔒 Aquí ves cómo va el proceso. Los datos y los documentos del cliente los llevan oficina y el comercial.</p>';
+function inFila(ico,t,p,f){return '<div class="file'+(f?' has-file" data-act="verArchivo" data-fid="'+attr(f)+'" role="button" tabindex="0"':'"')+'><span class="ico '+(f?'img':'doc')+'">'+ico+'</span><div><div class="fn">'+esc(t)+'</div><div class="hint">'+esc(p)+'</div></div></div>';}
+function inRes(x){const c=x.cliente||{},d=(a,b)=>'<div><dt>'+a+'</dt><dd>'+esc(b||'—')+'</dd></div>',l=x.leg||{};
+ return '<div class="sec"><h4>Cliente</h4><dl class="kv">'+d('Teléfono',c.tel)+d('Dirección',c.calle)+d('Código postal',c.cp)+d('Población',c.pueblo)+d('Comarca',c.comarca)+'</dl></div>'+
+ '<div class="sec"><h4>Qué se instala</h4><dl class="kv">'+d('Equipos',sumario(x))+d(l.inst==='Instalada'?'Instalada el':'Fecha de instalación',fDate(l.fechaInst))+'</dl></div>'+
+ '<div class="sec"><h4>Quién interviene</h4><div class="people">'+(x.comercial&&PEOPLE[x.comercial]?person(x.comercial,'comercial'):'')+instEquipo(x).filter(k=>PEOPLE[k]).map(k=>person(k,'instalación')).join('')+'</div></div>';}
+function inDocs(x){const F=x.files||[],ok=F.filter(inFotoOk);
+ const fotos=(x.fotos||[]).map(f=>inFila('IMG',typeof f==='string'?f:f.n,'Ficha de visita')).concat(ok.map(f=>inFila(f.t.startsWith('video/')?'VÍD':'IMG',f.n,catName(f.cat)+' · '+first(f.who)+' · '+f.w,f.fid)));
+ const pasos=x.leg?LEGSTEPS.map(([k,t])=>inFila('🔒',t,x.leg[k]==='Hecho'?'Hecho':filesOf(x,'leg:'+k).length?'Documento subido':x.leg[k]||'Pendiente')):[];
+ return IN_NOTA+'<div class="sec"><h4>Fotos y vídeos ('+fotos.length+')</h4>'+(fotos.length?'<div class="files">'+fotos.join('')+'</div>':'<div class="empty">Todavía no hay fotos.</div>')+'</div>'+
+ (pasos.length?'<div class="sec"><h4>Cómo van los documentos</h4><div class="files">'+pasos.join('')+'</div></div>':'');}
+/* Historial: solo las líneas de la obra y las suyas; sin importes, pagos ni datos personales */
+function inHist(x){const suya=l=>l.who===me||PEOPLE[l.who]&&PEOPLE[l.who].role==='instalador',obra=/instala|incidencia/i,priv=/financ|pago|pagad|cobr|\bDNI\b|cuenta|banc|datos del cliente|firma|saltoki|taclia|presupuesto|precio|documentos? (subido|adjuntado)|D\.N\.I/i;
+ const L=(x.log||[]).filter(l=>suya(l)||!priv.test(l.a||''));
+ return IN_NOTA+'<ol class="tl">'+L.map(l=>'<li><span class="t">'+esc(l.w)+' · '+esc(first(l.who))+'</span><br>'+esc(suya(l)?l.a:inTxt(l.a))+(l.c&&(suya(l)||obra.test(l.a||''))?'<span class="c">“'+esc(suya(l)?l.c:inTxt(l.c))+'”</span>':'')+'</li>').join('')+'</ol>';}
+{const _r=tabRes;tabRes=function(x){return inSoy()?inRes(x):_r.apply(this,arguments);};
+const _d=tabDocs;tabDocs=function(x){return inSoy()?inDocs(x):_d.apply(this,arguments);};
+const _h=tabHist;tabHist=function(x){return inSoy()?inHist(x):_h.apply(this,arguments);};
+const _f=tabFicha;tabFicha=function(x){return inSoy()&&x?_f.call(this,Object.assign({},x,{files:(x.files||[]).filter(inFotoOk)})):_f.apply(this,arguments);};
+/* Trazabilidad: los pasos y quién los hizo, sin las llamadas al cliente ni la forma de pago */
+const _t=tabTraz;tabTraz=function(x){if(!inSoy()||!x)return _t.apply(this,arguments);
+ return String(_t.call(this,Object.assign({},x,{llamadas:[],finSeg:null,fin:null}))).replace(/(<span class="what">)([^<]*)/g,(m,a,b)=>a+inTxt(b));};
+/* Legalización: el estado de cada paso, con el documento marcado pero sin abrirlo */
+const _l=tabLeg;tabLeg=function(x){if(!inSoy()||!x||!x.leg)return _l.apply(this,arguments);
+ const y=Object.assign({},x,{leg:Object.assign({},x.leg,{cee1pago:''})});
+ return IN_NOTA+String(_l.call(this,y)).replace(/<div><dt>Ref\. catastral<\/dt>[\s\S]*?<\/dd><\/div>/,'').replace(/<div class="fchips">[\s\S]*?<\/div>/g,'<small class="in-doc">🔒 Documento subido</small>');};
+const _hp=haPuede;haPuede=function(){return inSoy()?false:_hp.apply(this,arguments);};
+const _v=verArchivo;verArchivo=async function(x,fid){if(inSoy()&&!inFotoOk(((x&&x.files)||[]).find(f=>f.fid===fid)))return inNo();return _v.apply(this,arguments);};
+const _o=openProp;openProp=function(){return inSoy()?inNo():_o.apply(this,arguments);};}
+/* Fotos de la instalación: la cámara, como en la ficha de visita de los comerciales (menú #cvMenu del bloque CV).
+   Se van sumando y se guardan por expediente, para no perderlas si la pantalla se vuelve a pintar. */
+const IN_F={};
+function inPinta(){const i=$id('fotosInst');if(!i)return;const L=IN_F[sel]||[];
+ if(i.files.length!==L.length||[...i.files].some((f,n)=>f!==L[n])){const d=new DataTransfer();L.forEach(f=>d.items.add(f));i.files=d.files;}
+ let b=$id('inPrev');if(!b){b=document.createElement('div');b.id='inPrev';b.className='photos';i.closest('label').insertAdjacentElement('afterend',b);}
+ b.querySelectorAll('img').forEach(m=>URL.revokeObjectURL(m.src));
+ b.style.margin=L.length?'8px 0':'0';
+ b.innerHTML=L.map((f,n)=>'<div class="ph has-img" style="position:relative"><img alt="'+attr(f.name)+'" src="'+URL.createObjectURL(f)+'"><button type="button" data-inx="'+n+'" aria-label="Quitar '+attr(f.name)+'" style="position:absolute;top:4px;right:4px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(8,12,24,.72);color:#fff;font-size:16px;cursor:pointer">✕</button></div>').join('');}
+function inSuma(id,N){const L=IN_F[id]=IN_F[id]||[],k=f=>f.name+'|'+f.size+'|'+f.lastModified,v=new Set(L.map(k));N.forEach(f=>{if(!v.has(k(f))){v.add(k(f));L.push(f);}});if(sel===id)inPinta();}
+{const _s=cvSuma;let _id=null;cvSuma=function(k,L){if(k!=='fotosInst')return _s.apply(this,arguments);inSuma(_id==null?sel:_id,L);toast('✔ Foto añadida. Pulsa otra vez para hacer más.');};
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+ if(t.id==='fotosInst'){_id=sel;if(CV.paso||!cvMovil())return;e.preventDefault();cvMenu('fotosInst');const m=$id('cvMenu');m.setAttribute('aria-label','Fotos de la instalación');m.querySelector('strong').textContent='Fotos de la instalación';m.querySelector('[data-cv=archivos]').textContent='🖼️ Elegir de la galería';return;}
+ const x=t.closest('[data-inx]');if(x){e.preventDefault();e.stopPropagation();(IN_F[sel]||[]).splice(+x.dataset.inx,1);inPinta();}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='fotosInst')return;CV.abierta=0;inSuma(_id==null?sel:_id,[...t.files]);},true);}
+{const _rd=renderDetail;renderDetail=function(){const r=_rd.apply(this,arguments);
+ try{const x=E.find(y=>y.id===sel);if(x&&x.leg&&x.leg.inst==='Instalada')delete IN_F[sel];inPinta();}catch(e){}return r;};}
+/* IN-FIN */
 </script>
 
 </body>
