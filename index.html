@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-bGvSeQggg/6q5AHdI4P3UMT1rg79PjyTriDfsegZcgI='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-9MY4eWXkPwFmnn9EaMpsIjfU/QPosLMCMnB9Eo0+qL8='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4716,6 +4716,90 @@ function neCierraSeg(x,n){const f=x.finSeg;if(!f||f.finalizado)return false;f.co
  const r=_caNe.call(this,a,b);try{if(Array.isArray(r)&&n&&o&&n.stage==='tramitacion'&&n.leg&&o.leg&&n.pago&&n.pago.forma==='Contado'&&n.leg.cobro70==='Recibido'&&o.leg.cobro70!=='Recibido'&&!n.leg.fechaInst)
   Object.keys(PEOPLE).forEach(u=>{if(u!==me&&!PEOPLE[u].off&&PEOPLE[u].role==='fininst'&&!r.some(q=>q.uid===u))r.push({uid:u,titulo:'Pagado · programar la instalación',texto:(n.cliente&&n.cliente.nombre)||('Cliente '+n.id),tag:'pago-'+n.id,eid:n.id});});}catch(e){}return r;};}
 /* NE-FIN */
+/* DT-INICIO · Documentos del cliente para los trámites: D.N.I., recibo del IBI y recibo de la luz.
+   Van en x.files con las categorías de DT_DOCS. También valen los que ya estaban adjuntos: el DNI de la financiación y los documentos cuyo nombre lo dice.
+   - Pestaña Legalización: se piden justo antes de «Notificación al ayuntamiento».
+   - Antes de firmar (en pantalla o a distancia): alerta con lo que falta. No bloquea la firma.
+   - Con el presupuesto ya firmado o aceptado, la alerta se queda en el expediente y sale una vez al día al comercial, a oficina y a quien lleva las legalizaciones hasta que estén los tres. */
+const DT_DOCS=[
+ {k:'dni',t:'D.N.I.',s:'Las dos caras',cat:'DNI del cliente',otra:/^Financiación · DNI/,re:/(^|[^a-z])(dni|nie|nif)([^a-z]|$)/i},
+ {k:'ibi',t:'IBI',s:'Último recibo del impuesto',cat:'Recibo del IBI',re:/(^|[^a-z])ibi([^a-z]|$)/i},
+ {k:'luz',t:'Recibo de la luz',s:'Una factura reciente',cat:'Recibo de la luz',re:/(^|[^a-z])(luz|llum)([^a-z]|$)|(factura|fra|recibo|rebut)[^a-z].{0,25}el[eèé]ctric/i}];
+const DT={paso:false,sube:false};
+function dtRol(){try{return !!me&&!!PEOPLE[me]&&!['instalador','comparativas'].includes(role());}catch(e){return false;}}
+function dtPuede(x){return !!x&&dtRol()&&x.stage!=='cerrado'&&(role()!=='comercial'||x.comercial===me||esLegal()||saEs());}
+/* las opciones de un mismo cliente comparten sus documentos */
+function dtGrupo(x){const g=x.grupo||x.id;return [x,...E.filter(z=>z!==x&&(z.grupo||z.id)===g)];}
+function dtVale(d,f){const c=f.cat||'';return c===d.cat||!!(d.otra&&d.otra.test(c))||(/^Documento/.test(c)&&d.re.test(f.n||''));}
+function dtFiles(x,d){return (x.files||[]).filter(f=>dtVale(d,f));}
+function dtTiene(x,d){return dtGrupo(x).some(z=>dtFiles(z,d).length>0||(z.docs||[]).some(n=>typeof n==='string'&&d.re.test(n)));}
+function dtFalta(x){return DT_DOCS.filter(d=>!dtTiene(x,d));}
+function dtLista(L){return dtUne(L.map(d=>d.t));}
+function dtUne(L){return L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L[0]||'';}
+function dtFirmado(x){return !!(x&&!x.finAlta&&!x.impBorrado&&(x.stage==='tramitacion'||(['aprobado','enviado'].includes(x.stage)&&x.acep&&x.acep.firma)));}
+function dtCss(){if($id('dtCss'))return;const s=document.createElement('style');s.id='dtCss';s.textContent=
+'#dtBox{border:1px solid #d9822b;border-left-width:5px;background:rgba(217,130,43,.12);border-radius:12px;padding:12px 14px;margin:0 0 14px}#dtBox h3{margin:0 0 4px;font-size:16px}#dtBox p{margin:0 0 8px}'+
+'.dt-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line,#dde3ea)}.dt-row .dt-b{display:flex;gap:6px;flex-wrap:wrap}.dt-row small{display:block;opacity:.75}'+
+'.dt-pie{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}#dtW .lc-win-b,#dtDia .lc-win-b{max-height:70vh;overflow:auto}#dtW,#dtDia{width:min(460px,calc(100vw - 16px))}';document.head.appendChild(s);}
+function dtBotones(x,d){return dtPuede(x)?(cvMovil()?'<button type="button" class="btn sm" data-dt="foto" data-k="'+d.k+'" data-id="'+x.id+'" aria-label="Hacer foto: '+d.t+'">📷 Foto</button>':'')+'<button type="button" class="btn sm ghost" data-dt="subir" data-k="'+d.k+'" data-id="'+x.id+'" aria-label="Subir: '+d.t+'">Subir</button>':'';}
+function dtFilas(x,L){return L.map(d=>'<div class="dt-row"><div><b>'+d.t+'</b><small>'+d.s+'</small></div><div class="dt-b">'+dtBotones(x,d)+'</div></div>').join('');}
+
+/* --- Pestaña Legalización --- */
+function dtSec(x){dtCss();const n=DT_DOCS.length-dtFalta(x).length;
+ return '<div class="sec" id="dtSec"><h4>Documentos del cliente · '+n+'/'+DT_DOCS.length+'</h4><div class="checks">'+DT_DOCS.map(d=>{const ok=dtTiene(x,d);
+  return '<div class="chk"><div class="l">'+d.t+'<small>'+d.s+'</small>'+fchips(dtFiles(x,d))+'</div><div class="ro" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end"><span class="pill '+(ok?'p-ok">Adjuntado':'p-warn">Falta')+'</span>'+dtBotones(x,d)+'</div></div>';}).join('')+'</div></div>';}
+{const _tlDt=tabLeg;tabLeg=function(x){const h=_tlDt.apply(this,arguments);try{if(!dtRol()||typeof h!=='string')return h;const m='<div class="sec"><h4>Legalización y certificados';
+ return h.includes(m)?h.replace(m,()=>dtSec(x)+m):dtSec(x)+h;}catch(e){console.error('documentos',e);return h;}};}
+/* el DNI y los recibos no se enseñan a los instaladores */
+{const _tdDt=tabDocs;tabDocs=function(x){try{if(role()==='instalador'&&(x.files||[]).some(f=>DT_DOCS.some(d=>dtVale(d,f))))return _tdDt.call(this,{...x,files:x.files.filter(f=>!DT_DOCS.some(d=>dtVale(d,f)))});}catch(e){console.error('documentos',e);}return _tdDt.apply(this,arguments);};}
+
+/* --- Alerta fija en el expediente, encima de la hoja de aceptación --- */
+function dtPinta(){try{const d=$id('detail'),x=pcX();$id('dtBox')?.remove();if(!d||!x||x.finAlta||!dtRol()||!['aprobado','enviado','tramitacion'].includes(x.stage))return;const F=dtFalta(x);if(!F.length)return;dtCss();
+ const h='<div id="dtBox" role="alert"><h3>⚠️ '+(F.length===1?'Falta un documento':'Faltan documentos')+' del cliente</h3><p class="hint">'+(dtFirmado(x)?'Hacen falta para los trámites. Esta alerta sale cada día hasta que estén adjuntos.':'Pídeselos al cliente. Puede firmar igualmente y adjuntarlos después.')+'</p>'+dtFilas(x,F)+'</div>';
+ const b=$id('haBox'),s=d.querySelector('ol.steps')||d.querySelector('.d-meta');if(b)b.insertAdjacentHTML('beforebegin',h);else if(s)s.insertAdjacentHTML('afterend',h);}catch(e){console.error('documentos',e);}}
+{const _rdDt=renderDetail;renderDetail=function(){const r=_rdDt.apply(this,arguments);dtPinta();return r;};}
+
+/* --- Alerta antes de firmar. En window para ir antes que los botones de la hoja --- */
+function dtAvisa(x,que){const F=dtFalta(x),rem=que==='remoto';if(!F.length){$id('dtW')?.remove();return;}dtCss();
+ const w=lcWin('dtW','⚠️ Faltan documentos','<p style="margin:0 0 10px">Antes de firmar: falta'+(F.length>1?'n':'')+' <b>'+dtLista(F)+'</b> de '+esc((x.cliente&&x.cliente.nombre)||'este cliente')+'. Puedes adjuntarlos ahora o seguir con la firma. La alerta saldrá cada día hasta que estén.</p>'+dtFilas(x,F)+
+ '<div class="dt-pie"><button type="button" class="btn ghost" data-dt="cierra">Cancelar</button><button type="button" class="btn primary" data-dt="sigue">'+(rem?'Enviar a firmar igualmente':'Firmar igualmente')+'</button></div>');w.dataset.id=x.id;w.dataset.que=que;w.querySelector('[data-dt="sigue"]').focus();}
+window.addEventListener('click',e=>{if(DT.paso)return;const b=e.target&&e.target.closest&&e.target.closest('[data-ha="abrir"],[data-hr="enviar"]');if(!b)return;const x=pcX();
+ if(!x||!dtRol()||(x.acep&&x.acep.firma)||!dtFalta(x).length)return;e.preventDefault();e.stopPropagation();dtAvisa(x,b.dataset.hr?'remoto':'hoja');},true);
+
+/* --- Subir --- */
+function dtElige(x,d,foto){document.querySelectorAll('input[data-dtin]').forEach(i=>i.remove());const i=document.createElement('input');i.type='file';i.dataset.dtin=d.k;i.tabIndex=-1;i.setAttribute('aria-hidden','true');i.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+ if(foto){i.accept='image/*';i.setAttribute('capture','environment');}else{i.accept='image/*,application/pdf';i.multiple=true;}
+ i.addEventListener('change',()=>{CV.abierta=0;const L=[...i.files].map(f=>foto?cvNombre(f,false):f);i.remove();if(L.length)dtSube(x.id,d,L);});i.addEventListener('cancel',()=>{CV.abierta=0;i.remove();});
+ document.body.appendChild(i);CV.abierta=Date.now();i.click();}
+async function dtSube(id,d,L){const x=E.find(z=>z.id===id);if(!x||!dtPuede(x)||DT.sube)return;DT.sube=true;toast('Subiendo…');
+ try{const r=await addFiles(x,d.cat,L);if(!r.length){toast('No se ha podido guardar el archivo ('+(addFiles.lastErr||'motivo desconocido')+'). Inténtalo otra vez con conexión.');return;}
+  log(x,d.t+': documento subido ('+r.map(f=>f.n).join(', ')+')');save();const F=dtFalta(x);
+  toast(r.length<L.length?'Subidos '+r.length+' de '+L.length+'. Alguno no se ha podido guardar.':F.length?'✔ '+d.t+' adjuntado. Falta: '+dtLista(F)+'.':'✔ Ya están los tres documentos.');
+  renderTop();if(sel===x.id&&$id('detail'))renderDetail();const w=$id('dtW');if(w&&+w.dataset.id===x.id){if(F.length)dtAvisa(x,w.dataset.que);else dtSigue(w);}if($id('dtDia'))dtDiaPinta();
+ }catch(e){console.error('documentos',e);toast('No se ha podido guardar el archivo. Inténtalo otra vez.');}finally{DT.sube=false;}}
+function dtSigue(w){const q=w.dataset.que,id=+w.dataset.id;w.remove();if(sel!==id)return;const b=document.querySelector('#detail '+(q==='remoto'?'[data-hr="enviar"]':'[data-ha="abrir"]'));if(!b)return;DT.paso=true;try{b.click();}finally{DT.paso=false;}}
+
+/* --- Alerta diaria --- */
+function dtMios(){if(!dtRol())return [];const of=role()==='oficina',lg=esLegal();return E.filter(x=>dtFirmado(x)&&(of||x.comercial===me||(lg&&!!x.leg))&&dtFalta(x).length>0);}
+function dtHoy(){const d=new Date(),z=n=>('0'+n).slice(-2);return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
+function dtDiaPinta(){const L=dtMios();if(!L.length){$id('dtDia')?.remove();return false;}dtCss();
+ lcWin('dtDia','⚠️ Documentos pendientes · '+L.length+(L.length===1?' cliente':' clientes'),'<p style="margin:0 0 8px">Presupuestos firmados o aceptados a los que les faltan documentos. Esta alerta sale cada día hasta que se adjunten.</p>'+
+ L.map(x=>'<div class="dt-row"><div><b>'+esc((x.cliente&&x.cliente.nombre)||('Cliente '+x.id))+'</b><small>Falta: '+esc(dtLista(dtFalta(x)))+(x.comercial&&x.comercial!==me?' · '+esc(first(x.comercial)):'')+'</small></div><div class="dt-b"><button type="button" class="btn sm primary" data-dt="abre" data-id="'+x.id+'">Abrir</button></div></div>').join('')+
+ '<div class="dt-pie"><button type="button" class="btn ghost" data-dt="cierra">Recordármelo mañana</button></div>');return true;}
+/* una vez al día por persona y dispositivo; espera si se está firmando, rellenando algo o con otra ventana abierta */
+function dtDia(){try{if(!dtRol()||document.visibilityState!=='visible'||cvOcupada())return;const k='eqDtDia-'+me,h=dtHoy();if(localStorage.getItem(k)===h)return;
+ const a=document.activeElement;if((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||$id('fFicha')||$id('haM')||$id('haPad')||$id('modalSlot')?.firstElementChild||document.querySelector('.lc-win'))return;
+ if(dtDiaPinta())localStorage.setItem(k,h);}catch(e){console.error('documentos',e);}}
+setInterval(dtDia,20000);document.addEventListener('visibilitychange',()=>setTimeout(dtDia,1500));
+{const _rDt=render;render=function(){const r=_rDt.apply(this,arguments);clearTimeout(DT.t);DT.t=setTimeout(dtDia,1200);return r;};}
+
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-dt]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.dt;
+ if(a==='cierra'){b.closest('.lc-win')?.remove();return;}
+ if(a==='sigue'){dtSigue(b.closest('.lc-win'));return;}
+ const x=E.find(z=>z.id===+b.dataset.id);if(!x)return;
+ if(a==='abre'){$id('dtDia')?.remove();openExp(x.id,'leg');if(sel===x.id&&view!=='exp'&&!$id('detail')){view='exp';render(true);}return;}
+ const d=DT_DOCS.find(z=>z.k===b.dataset.k);if(d&&dtPuede(x)&&!DT.sube)dtElige(x,d,a==='foto');},true);
+/* DT-FIN */
 </script>
 
 </body>
