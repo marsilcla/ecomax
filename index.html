@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-E9eoeSDatYb0bTsKSf6A/Qak4NNqHP7yVJSBK0bSlA0='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-rxVNyjbTrpCA3q6FP/tApSP6gxqoFDxjJy1MbBODWZQ='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -5037,6 +5037,17 @@ document.addEventListener('change',e=>{if(!e.target||e.target.id!=='edIbi')retur
 function ibiGuarda(x){const s=$id('edIbi');if(!s||!x)return;const no=!(edRead(x).incl||[]).some(ibiEs);if(no===!!x.ibiNo)return;if(no)x.ibiNo=true;else delete x.ibiNo;
  document.querySelectorAll('#hxBox [data-hx="c2"]').forEach(t=>{t.value=ibiHoja(t.value,no);});log(x,'Bonificación del IBI: '+(no?'no incluida':'incluida')+' en el presupuesto');}
 /* ==== IBI-FIN ==== */
+/* ==== PIE-INICIO: la 1ª página del presupuesto cabe siempre encima del pie azul ====
+   Se mide hasta dónde llega el texto y, si pasaría por debajo del pie (y=1458), se reduce lo justo todo lo de arriba (centrado). El pie no cambia. */
+{const _bp=buildPresPDF;buildPresPDF=function(x,...r){const J=window.jspdf;if(!J||!J.jsPDF)return _bp.call(this,x,...r);const O=J.jsPDF,TOPE=1440;
+ const W=function(...a){const d=new O(...a),tx=d.text,rc=d.rect;let fin=0,hecho=false;
+  d.text=function(t,px,py,o,...q){try{if(!hecho&&typeof py==='number'){const L=Array.isArray(t)?t:o&&o.maxWidth?d.splitTextToSize(String(t),o.maxWidth):[t];fin=Math.max(fin,py+(L.length-1)*d.getFontSize()*d.getLineHeightFactor());}}catch(e){}return tx.call(this,t,px,py,o,...q);};
+  d.rect=function(px,py,w,h,...q){if(!hecho&&px===0&&py===1458&&w===1024){hecho=true;try{
+    if(fin>TOPE){const k=TOPE/fin,p=d.internal.pages[1],c=d.getFillColor();p.unshift('q',k.toFixed(5)+' 0 0 '+k.toFixed(5)+' '+((1-k)*512).toFixed(3)+' '+((1-k)*1536).toFixed(3)+' cm');d.internal.write('Q');d.setFillColor(c);}}catch(e){console.error('pie',e);}}
+   return rc.call(this,px,py,w,h,...q);};
+  return d;};
+ window.jspdf=Object.assign({},J,{jsPDF:W});try{return _bp.call(this,x,...r);}finally{window.jspdf=J;}};}
+/* ==== PIE-FIN ==== */
 </script>
 
 </body>
