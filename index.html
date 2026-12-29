@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-au95vdVO256qVNKQUAhSr5Xy344W+Fz/eL0+Hl2x6jY='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-tOnhGtR7zm4AyPsm7iTN/G65kjfkntRpE5DouKCG9wI=' 'sha256-YzHBXiYzVvTf7hBxTaPmPt07l3o/xOQwBSG6Z6i925A=' 'sha256-Gdwz1p23PHZbEMh6OP3CKt3ppJ6bNynkKpbHH2Y2DbE=' 'sha256-IqO+vl94Ce80jH9zhIbL5mU5wuzB7OGkKLS9qEWhuHg='; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://analisi.transparenciacatalunya.cat https://ygytxcsdrufrwguhaear.supabase.co wss://ygytxcsdrufrwguhaear.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://ygytxcsdrufrwguhaear.supabase.co; media-src 'self' blob:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.innerHTML=""}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4867,7 +4867,9 @@ const OFI_CSS='.ofi{grid-column:1/-1;display:flex;flex-direction:column;gap:10px
  '.ofi-c .ofinfo,.ofi-on .ofinfo{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.ofi-c .ofthumb,.ofi-on .ofthumb{object-position:top}.ofi-on{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--accent,#1f3c96);border-radius:12px;padding:10px}.ofi-on .ofi-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}'+
  '#fFicha .ofi-f input,#fFicha .ofi-f select{border-color:var(--accent,#1f3c96);box-shadow:0 0 0 1px var(--accent,#1f3c96)}.ofi-big{width:100%;height:auto;border-radius:10px;display:block}';
 const ofiDe=id=>id?OFERTAS.find(o=>String(o.id)===String(id))||null:null;
-const ofiLead=()=>!!$id('fLead');
+const ofiLead=()=>!!($id('fLead')||$id('ofiLd'));
+/* lead ya creado (a mano, de Excel o de la hoja de Google) que se está viendo */
+const ofiX=()=>{const b=$id('ofiLd');return b?E.find(z=>String(z.id)===b.dataset.eid)||null:null;};
 /* qué casillas de interés marca la oferta en un lead */
 const ofiChk=o=>{const f=o.fv||{};return [+f.placas>0&&'lFv',+f.batN>0&&'lBat',/^s/i.test(f.cargador||'')&&'lCar'].filter(Boolean);};
 const ofiSel=()=>ofiDe($id('ofSelIn')?.value);
@@ -4900,7 +4902,7 @@ function ofiGuarda(){const h=$id('ofSelIn');if(h)h.dispatchEvent(new Event('inpu
 /* quita la oferta y vacía solo lo que sigue como lo puso ella */
 function ofiQuita(){const o=ofiSel();if(!o)return;if(ofiLead()){ofiChk(o).forEach(k=>{if($id(k))$id(k).checked=false;});$id('ofSelIn').value='';return;}ofiCampos(o).forEach(([id,q])=>{const el=$id(id);if(el&&ofiIgual(el.value,q))el.value='';});
  if(ofiSinPl()&&$id('fvAg')?.value==='No aplica (plana o suelo)')$id('fvAg').value='';$id('ofSelIn').value='';}
-function ofiElige(id){const o=ofiDe(id);if(!o)return;ofiPrepara(o);ofiPinta();ofiGuarda();toast(ofiLead()?'Oferta apuntada: «'+o.nombre+'».':'Ficha rellenada con «'+o.nombre+'».');$id('ofi').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function ofiElige(id){const o=ofiDe(id);if(!o)return;ofiPrepara(o);ofiPinta();ofiGuarda();ofiApunta(o);toast(ofiLead()?'Oferta apuntada: «'+o.nombre+'».':'Ficha rellenada con «'+o.nombre+'».');$id('ofi').scrollIntoView({behavior:'smooth',block:'nearest'});}
 function ofiPrepara(o){ofiQuita();$id('ofSelIn').value=o.id;OFI.tab='of';if(ofiLead()){ofiChk(o).forEach(k=>{if($id(k))$id(k).checked=true;});return;}const c=$id('tFv');if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));}
  ofiCampos(o).forEach(([k,v])=>ofiPon(k,v));if(!(+(o.fv||{}).batN>0)){$id('fvBatK').value='';$id('fvBatM').value='';}
  if(ofiSinPl()&&$id('fvAg')&&!$id('fvAg').value)$id('fvAg').value='No aplica (plana o suelo)';}
@@ -4909,11 +4911,11 @@ function ofiCss(){if($id('ofiCss'))return;const s=document.createElement('style'
  ofiCss();
  OFI.tab='med';h=h.replace('<fieldset><legend>Qué quiere</legend>',m=>m+'<input type="hidden" id="ofSelIn" value=""><div class="ofi" id="ofi"></div>');
  }catch(e){console.error('ofi form',e);}return h;};}
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#fFicha [data-ofi],#fLead [data-ofi]');if(!b)return;e.preventDefault();const a=b.dataset.ofi;
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#fFicha [data-ofi],#fLead [data-ofi],#ofiLd [data-ofi]');if(!b)return;e.preventDefault();const a=b.dataset.ofi;
  if(a==='pon')return ofiElige(b.dataset.ofid);
  if(a==='ver'){const o=ofiSel();if(o){lcWin('ofiW',o.nombre,ofFlyerHTML(o,'ofi-big'));ofHidrata();}return;}
  if(a==='of'){OFI.tab='of';return ofiPinta();}
- if(a==='otra'||a==='med'){const h=!!ofiSel();ofiQuita();OFI.tab=a==='med'?'med':'of';ofiPinta();if(h)ofiGuarda();}});
+ if(a==='otra'||a==='med'){const h=!!ofiSel();ofiQuita();OFI.tab=a==='med'?'med':'of';ofiPinta();if(h)ofiGuarda();if(a==='med')ofiApunta(null);}});
 ['input','change'].forEach(t=>document.addEventListener(t,e=>{if(e.target&&e.target.id!=='ofSelIn'&&e.target.closest&&e.target.closest('#fFicha')&&$id('ofiAv'))ofiMarca();}));
 /* va después de los que revisan la ficha: si falta algo no se llega aquí */
 document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='fFicha')return;const o=ofiSel();OFI_SNAP=o?{o,cambios:ofiCambios(o),pot:ofiIgual($id('fvW')?.value,String((o.fv||{}).potPlaca||540))}:null;},true);
@@ -4935,9 +4937,14 @@ document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='fFicha')retu
 {const _tf=tabFicha;tabFicha=function(x){const h=_tf.apply(this,arguments);try{const d=x&&(x.oferta||x.ofertaBase);if(!d||role()==='instalador')return h;const o=ofiDe(d.id);
  return '<div class="sec"><h4>🏷️ Oferta elegida</h4><div style="display:flex;gap:12px;align-items:center">'+(o?ofFlyerHTML(o,'ofthumb'):'')+'<div><b>'+esc(d.nombre)+'</b><br>'+eur(d.precio)+' IVA incluido'+(d.cambios?'<br><span class="hint">Con cambios: '+esc(d.cambios.join(', '))+'</span>':'')+'</div></div></div>'+h;
  }catch(e){return h;}};}
-{const _rd=renderDetail;renderDetail=function(){const r=_rd.apply(this,arguments);try{if(document.querySelector('#detail img.ofthumb[data-fid]:not([src])'))ofHidrata();}catch(e){}return r;};}
+{const _rd=renderDetail;renderDetail=function(){const r=_rd.apply(this,arguments);try{const b=$id('ofiLd');if(b&&!$id('ofi').firstChild){if(OFI.ld!==b.dataset.eid)OFI.tab='med';OFI.ld=b.dataset.eid;ofiPinta();}if(document.querySelector('#detail img.ofthumb[data-fid]:not([src])'))ofHidrata();}catch(e){}return r;};}
 {const _ab=actionBox;actionBox=function(x){const h=_ab.apply(this,arguments);try{const d=x&&x.ofertaBase;if(d&&x.stage==='preparacion'&&role()==='oficina')
  return '<div class="action ofaviso"><h3>🏷️ Oferta con cambios</h3><p>El cliente quiere la <b>'+esc(d.nombre)+'</b> ('+eur(d.precio)+'), con cambios: '+esc((d.cambios||[]).join(', '))+'. Pon el precio que toque; este sí pasa por el visto bueno de Gonzalo.</p></div>'+h;}catch(e){}return h;};}
+/* guarda la oferta en un lead ya creado; solo añade x.quiereOf, no toca lo que usa la hoja enlazada ni la importación (teléfono, correo, imp) */
+function ofiApunta(o){const x=ofiX();if(!x||!ofiLdPuede(x))return;const a=x.quiereOf;if(o?a&&String(a.id)===String(o.id):!a)return;
+ try{lcTrabaja(x);}catch(e){}
+ if(o){x.quiereOf={id:o.id,nombre:o.nombre,precio:o.precio,w:now(),who:me};log(x,'Quiere la oferta: '+o.nombre+' ('+ofPrecio(o)+')');}else{delete x.quiereOf;log(x,'Ya no quiere la oferta: '+a.nombre);toast('Oferta quitada del lead.');}save();}
+function ofiLdPuede(x){return !!x&&ppSoyCapt()&&['lead','visita'].includes(x.stage);}
 /* --- «+ Nuevo lead» --- */
 {const _lf=leadForm;leadForm=function(){let h=_lf.apply(this,arguments);try{ofiCss();OFI.tab='med';
  h=h.replace(/<div class="chips"><label><input type="checkbox" id="lFv">/,m=>'<input type="hidden" id="ofSelIn" value=""><div class="ofi" id="ofi"></div>'+m);}catch(e){console.error('ofi lead',e);}return h;};}
@@ -4945,7 +4952,8 @@ let OFI_LEAD=null;
 document.addEventListener('submit',e=>{if(e.target&&e.target.id==='fLead')OFI_LEAD=ofiSel();},true);
 {const _bl=bindLead;bindLead=function(){const r=_bl.apply(this,arguments);try{ofiPinta();const f=$id('fLead'),antes=new Set(E.map(z=>z.id));if(f)f.addEventListener('submit',()=>{try{const o=OFI_LEAD;OFI_LEAD=null;if(!o)return;
   const x=E.find(z=>!antes.has(z.id));if(!x)return;x.quiereOf={id:o.id,nombre:o.nombre,precio:o.precio,w:now(),who:me};log(x,'Quiere la oferta: '+o.nombre+' ('+ofPrecio(o)+')');save();render(true);}catch(e){console.error('ofi lead submit',e);}});}catch(e){console.error('ofi lead bind',e);}return r;};}
-{const _tr=tabRes;tabRes=function(x){const h=_tr.apply(this,arguments);try{const d=x&&x.quiereOf;if(!d||x.oferta||x.ofertaBase||role()==='instalador')return h;const o=ofiDe(d.id);
+{const _tr=tabRes;tabRes=function(x){const h=_tr.apply(this,arguments);try{if(ofiLdPuede(x)){ofiCss();return '<div class="sec" id="ofiLd" data-eid="'+esc(x.id)+'"><h4>🏷️ Qué quiere: a medida u oferta</h4><input type="hidden" id="ofSelIn" value="'+attr(x.quiereOf?x.quiereOf.id:'')+'"><div class="ofi" id="ofi"></div></div>'+h;}
+ const d=x&&x.quiereOf;if(!d||x.oferta||x.ofertaBase||role()==='instalador')return h;const o=ofiDe(d.id);
  return '<div class="sec" id="ofiRes"><h4>🏷️ Oferta que quiere el cliente</h4><div style="display:flex;gap:12px;align-items:center">'+(o?ofFlyerHTML(o,'ofthumb'):'')+'<div><b>'+esc(d.nombre)+'</b><br>'+eur(d.precio)+' IVA incluido'+(o?'<br><span class="hint">'+esc(ofResumen(o))+'</span>':'')+'</div></div></div>'+h;}catch(e){return h;}};}
 /* «Pedir presupuesto»: con oferta no hace falta el cuestionario y oficina recibe los equipos y el precio. Con comercial va como oferta; sin comercial sigue el camino normal */
 {const _pr=ppRelleno;ppRelleno=function(x){return !!(x&&x.quiereOf&&ofiDe(x.quiereOf.id))||_pr.apply(this,arguments);};}
